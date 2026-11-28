@@ -1,0 +1,559 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>What's UP! Architecture Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky bar with language switch, single reading column (max 1080px), diagrams as lane rows of step chips */
+:root{
+  --bg:#f6f8f7; --surface:#ffffff; --fg:#13201a; --muted:#5d6b64; --line:#dbe3df;
+  --green:#06a64b; --green-soft:#e3f6ea; --ai:#7038d8; --ai-soft:#efe7fd;
+  --amber:#a15c00; --amber-soft:#fdf0d8; --blue:#1f5fbf; --blue-soft:#e2ecfb;
+  --red:#b42318; --red-soft:#fde6e3; --code-bg:#f0f3f2;
+  --f-body:"Inter","Noto Sans TC",system-ui,sans-serif;
+  --f-head:"Inter","Noto Sans TC",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece8; --muted:#94a39b; --line:#2a3832;
+  --green:#3ad27a; --green-soft:#16301f; --ai:#b493ff; --ai-soft:#2a2140;
+  --amber:#f0b45a; --amber-soft:#33270f; --blue:#7fb0ff; --blue-soft:#18263d;
+  --red:#ff8a7a; --red-soft:#3a1a16; --code-bg:#111a16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece8; --muted:#94a39b; --line:#2a3832;
+  --green:#3ad27a; --green-soft:#16301f; --ai:#b493ff; --ai-soft:#2a2140;
+  --amber:#f0b45a; --amber-soft:#33270f; --blue:#7fb0ff; --blue-soft:#18263d;
+  --red:#ff8a7a; --red-soft:#3a1a16; --code-bg:#111a16; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 var(--f-body);margin:0}
+a{color:var(--blue)}
+code,pre{font-family:var(--f-mono);font-size:.86em}
+:not(pre)>code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.55;margin:10px 0}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(28px,5vw,42px);font-weight:900;margin:.2em 0 .35em}
+h2{font-size:26px;font-weight:800;margin:0 0 14px}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:.5em 0}
+/* language modes */
+body.m-zh .en{display:none!important}
+body.m-en .zh{display:none!important}
+body.m-both .en{color:var(--muted)}
+body.m-both p>.en,body.m-both li>.en,body.m-both td>.en,body.m-both .blk>.en,body.m-both dd>.en,body.m-both .cap>.en{display:block;font-size:.93em}
+body.m-both h1 .en,body.m-both h2 .en,body.m-both h3 .en{display:block;font-size:.58em;font-weight:500;margin-top:.15em}
+body.m-both h3 .en{font-size:.8em}
+body.m-both .chip .en{display:block;font-size:.82em}
+/* bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--green)}
+nav{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:3px 8px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--bg);color:var(--fg)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding-bottom:80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{padding-block:44px 24px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.lead{font-size:18px;max-width:780px}
+section{padding-block:36px;border-top:1px solid var(--line)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.card h3{margin-top:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:6px 0 14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:2px solid}
+/* lanes */
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.lane-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+.lane-h b{font-size:15px}
+.lane-h small{color:var(--muted);font-size:12.5px;font-family:var(--f-mono)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.35;min-width:0;max-width:220px}
+.chip b{display:block;font-size:13.5px}
+.chip code{font-size:11.5px;color:var(--muted);background:none;border:0;padding:0}
+.chip.ai{border-color:var(--ai);background:var(--ai-soft)}
+.chip.kb{border-color:var(--green);background:var(--green-soft)}
+.chip.st{border-color:var(--amber);background:var(--amber-soft)}
+.chip.user{border-color:var(--blue);background:var(--blue-soft)}
+.chip.human{border-style:dashed}
+.arr{align-self:center;color:var(--muted);font-size:16px}
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
+.branch{border-radius:10px;padding:8px 12px;font-size:14px}
+.branch.ok{background:var(--green-soft)}
+.branch.low{background:var(--amber-soft)}
+.branch.care{background:var(--ai-soft)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+/* walkthrough */
+.steps{counter-reset:s;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--fg);color:var(--bg)}
+.step>div{min-width:0}
+.step pre{margin:6px 0 0;font-size:12.5px}
+/* states */
+.states{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 14px}
+.s{font-family:var(--f-mono);font-size:12.5px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface)}
+.s.g{border-color:var(--green)} .s.a{border-color:var(--amber)} .s.r{border-color:var(--red)} .s.p{border-color:var(--ai)}
+.rule{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border-bottom:0}
+.rule .ic{font-size:22px;text-align:center}
+/* files */
+details.file{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.file>summary{cursor:pointer;list-style:none;padding:11px 16px;display:grid;grid-template-columns:minmax(150px,210px) 1fr auto;gap:12px;align-items:baseline}
+details.file>summary::-webkit-details-marker{display:none}
+details.file>summary::after{content:"+";color:var(--muted);font-weight:700}
+details.file[open]>summary::after{content:"−"}
+details.file>summary code{background:none;border:0;padding:0;font-weight:500;color:var(--fg)}
+details.file .body{padding:0 16px 14px;min-width:0}
+details.file .body ul{margin:.3em 0;padding-left:1.2em}
+@media(max-width:600px){details.file>summary{grid-template-columns:1fr auto}details.file>summary .desc{grid-column:1/-1;grid-row:2}}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.tag.ai{background:var(--ai);color:var(--surface)}
+.tag.io{background:var(--blue-soft);color:var(--blue)}
+.callout{border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.callout.ok{border-color:var(--green);background:var(--green-soft)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px}
+.res .ok{color:var(--green);font-weight:700}
+.res .warn{color:var(--amber);font-weight:700}
+ol.q li{margin-bottom:8px}
+footer{max-width:1080px;margin:0 auto;color:var(--muted);font-size:13px;padding-block:20px 50px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<meta name="description" content="What's UP! 長庚大小事 LINE Bot 的架構與程式碼導覽：三條流程、資料保存、Ticket 生命週期、程式碼地圖、設計決策與執行方式。學生課程專案，非官方服務。 Architecture and code tour of the What's UP! CGU LINE bot: three flows, storage, ticket lifecycle, code map, design decisions and how to run it. Student project, not official.">
+<meta name="author" content="iamkylee@gmail.com">
+<style id="ls-style">
+.ls-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font:500 13px/1.4 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);background:var(--surface2,var(--bg,#f4f5f8));border-bottom:1px solid var(--line,#d6dae3);color:var(--muted,#586174)}
+.ls-top a{color:var(--accent,#2640c4);text-decoration:none;font-weight:700}
+.ls-top a:hover,.ls-top a:focus-visible{text-decoration:underline}
+.ls-foot{max-width:960px;margin:40px auto 0;padding:20px 16px 36px;border-top:1px solid var(--line,#d6dae3);font:13px/1.8 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);color:var(--muted,#586174)}
+.ls-foot p{margin:.3em 0}
+.ls-foot a{color:var(--accent,#2640c4)}
+.ls-links{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.ls-links li{border:1px solid var(--line,#d6dae3);border-radius:10px;padding:12px 14px;background:var(--surface,transparent)}
+.ls-links a{font-weight:700}
+.ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
+</style>
+<style>.ls-top a,.ls-foot a{color:var(--blue,#1d4ed8)}.ls-foot{max-width:1000px}</style>
+</head><body>
+<div class="ls-top"><a href="../index.html"><span class="zh">← 學習空間</span><span class="en">← Learning Space</span></a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
+<div class="bar"><div class="bar-in">
+  <div class="brand"><span class="dot"></span><span class="zh">長庚大小事 · 架構說明</span><span class="en">What's UP! · Architecture</span></div>
+  <nav aria-label="Sections">
+    <a href="#overview"><span class="zh">總覽</span><span class="en">Overview</span></a>
+    <a href="#arch"><span class="zh">架構</span><span class="en">Architecture</span></a>
+    <a href="#storage"><span class="zh">資料保存</span><span class="en">Storage</span></a>
+    <a href="#walk"><span class="zh">一題的旅程</span><span class="en">Walkthrough</span></a>
+    <a href="#tickets"><span class="zh">Ticket</span><span class="en">Tickets</span></a>
+    <a href="#code"><span class="zh">程式碼</span><span class="en">Code map</span></a>
+    <a href="#decisions"><span class="zh">設計決策</span><span class="en">Decisions</span></a>
+    <a href="#run"><span class="zh">執行</span><span class="en">Run it</span></a>
+    <a href="#discuss"><span class="zh">待討論</span><span class="en">To discuss</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-m="zh" aria-pressed="false">中文</button>
+    <button type="button" data-m="en" aria-pressed="false">English</button>
+    <button type="button" data-m="both" aria-pressed="true">雙語 Both</button>
+  </div>
+</div></div>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">GenAI Term Project · Fall 2026 · <code>whatsup_bot/</code></div>
+  <h1><span class="zh">What's UP! 長庚大小事：架構與程式碼導覽</span><span class="en">What's UP! CGU bot: architecture and code tour</span></h1>
+  <p class="lead">
+    <span class="zh">這份文件說明 <code>whatsup_bot/</code> 怎麼運作、每個檔案負責什麼，以及哪些地方還需要大家一起決定。它以原本的 <code>rag_space/app.py</code> 為基礎，改成資料會永久保存、可接 LINE、會自己補知識的服務。</span>
+    <span class="en">This page explains how <code>whatsup_bot/</code> works, what each file does, and which points the team still needs to decide. It builds on the original <code>rag_space/app.py</code> and turns it into a service that keeps its data across restarts, talks to LINE, and fills its own knowledge gaps.</span>
+  </p>
+  <div class="pills">
+    <span class="pill">Python 3.10+</span><span class="pill">FastAPI</span><span class="pill">Chroma (persistent)</span><span class="pill">SQLite</span><span class="pill">BM25 + jieba</span><span class="pill">APScheduler</span><span class="pill">LINE Messaging API</span><span class="pill">Gradio admin</span><span class="pill">MercuryAPI: gpt-oss-120b · gemma · bge-m3</span>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <h2><span class="zh">總覽：跟原本的 app.py 差在哪</span><span class="en">Overview: what changed from app.py</span></h2>
+  <div class="tw"><table>
+    <tr><th></th><th>rag_space/app.py</th><th>whatsup_bot</th></tr>
+    <tr><td><span class="zh">向量庫</span><span class="en">Vector store</span></td><td><span class="zh"><code>EphemeralClient</code>，關掉就不見</span><span class="en"><code>EphemeralClient</code>, gone on restart</span></td><td><span class="zh"><code>PersistentClient</code> + SQLite，重啟仍在</span><span class="en"><code>PersistentClient</code> + SQLite, survives restarts</span></td></tr>
+    <tr><td><span class="zh">資料來源</span><span class="en">Data sources</span></td><td><span class="zh">手動上傳、貼網址</span><span class="en">Manual upload or pasted URLs</span></td><td><span class="zh"><code>sources.yaml</code> 排程爬取（每日／每週／每學期），後台也能手動加入</span><span class="en">Scheduled crawl from <code>sources.yaml</code> (daily / weekly / per semester), plus manual adds in the admin</span></td></tr>
+    <tr><td><span class="zh">檢索</span><span class="en">Retrieval</span></td><td><span class="zh">單一向量檢索</span><span class="en">Single dense search</span></td><td><span class="zh">改寫成繁中＋英文 → BM25 ＋ 三路向量 → RRF 融合 → 過期降權</span><span class="en">Rewrite to zh-TW + English → BM25 + three dense queries → RRF fusion → expired items down-weighted</span></td></tr>
+    <tr><td><span class="zh">回答語言</span><span class="en">Answer language</span></td><td><span class="zh">繁中</span><span class="en">zh-TW only</span></td><td><span class="zh">跟使用者同一種語言，附來源與日期</span><span class="en">The user's own language, with sources and dates</span></td></tr>
+    <tr><td><span class="zh">找不到答案時</span><span class="en">No answer found</span></td><td><span class="zh">回覆「文件中沒有相關資訊」</span><span class="en">Replies "not in the documents"</span></td><td><span class="zh">開 Ticket → AI 研究 → 驗證 → 推播 → 回饋 → 晉升正式庫</span><span class="en">Opens a ticket → AI research → verification → push → feedback → promotion</span></td></tr>
+    <tr><td><span class="zh">介面</span><span class="en">Interface</span></td><td>Gradio</td><td><span class="zh">LINE（學生）＋ Gradio 管理後台 <code>/admin</code></span><span class="en">LINE for students + Gradio admin at <code>/admin</code></span></td></tr>
+  </table></div>
+  <p class="blk"><span class="zh">沿用的部分：MercuryAPI 設定、文字正規化（部首、全形字）、SSRF 防護、PDF 讀取、切段方式。</span><span class="en">Reused as-is: MercuryAPI settings, text normalization (CJK radicals, full-width characters), SSRF protection, PDF reading, and the chunking setup.</span></p>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch">
+  <h2><span class="zh">系統架構：三條流程</span><span class="en">Architecture: three flows</span></h2>
+  <p class="blk"><span class="zh">整個服務是一個 Python 行程：FastAPI 接 LINE webhook 與管理後台，APScheduler 在背景跑爬蟲與 Ticket。紫色是呼叫 LLM 的步驟。</span><span class="en">The whole service is one Python process: FastAPI serves the LINE webhook and the admin UI, while APScheduler runs crawling and ticket jobs in the background. Purple steps call an LLM.</span></p>
+  <div class="legend">
+    <span><i class="sw" style="border-color:var(--ai);background:var(--ai-soft)"></i><span class="zh">GenAI 步驟</span><span class="en">GenAI step</span></span>
+    <span><i class="sw" style="border-color:var(--green);background:var(--green-soft)"></i>Production KB</span>
+    <span><i class="sw" style="border-color:var(--amber);background:var(--amber-soft)"></i>Staging KB</span>
+    <span><i class="sw" style="border-color:var(--blue);background:var(--blue-soft)"></i><span class="zh">使用者接觸點</span><span class="en">User touchpoint</span></span>
+    <span><i class="sw" style="border-color:var(--line);border-style:dashed"></i><span class="zh">人工</span><span class="en">Human</span></span>
+  </div>
+
+  <div class="lane">
+    <div class="lane-h"><b><span class="zh">① 知識庫建置</span><span class="en">① Knowledge ingestion</span></b><small>scheduler.py → ingest.py → kb.py</small></div>
+    <div class="flow">
+      <div class="chip"><b>sources.yaml</b><span class="zh">要爬哪些頁面、多久一次</span><span class="en">Which pages, how often</span></div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">排程</span><span class="en">Scheduler</span></b><span class="zh">每日 03:00／週一 04:00／2/1、8/1</span><span class="en">Daily 03:00 / Mon 04:00 / Feb 1, Aug 1</span></div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">爬蟲</span><span class="en">Crawler</span></b><span class="zh">robots.txt、限速、跟進列表頁連結</span><span class="en">robots.txt, rate limit, follows list-page links</span></div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">內容雜湊</span><span class="en">Content hash</span></b><span class="zh">沒變就跳過</span><span class="en">Skip if unchanged</span></div><span class="arr">→</span>
+      <div class="chip ai"><b><span class="zh">LLM 標註</span><span class="en">LLM annotation</span></b><span class="zh">中英摘要、類別、截止日、失效日</span><span class="en">zh/en summary, category, deadline, expiry</span></div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">切段＋bge-m3</span><span class="en">Chunk + bge-m3</span></b><span class="zh">摘要也是一段</span><span class="en">Summary is a chunk too</span></div><span class="arr">→</span>
+      <div class="chip kb"><b>Production KB</b><span class="zh">Chroma＋SQLite</span><span class="en">Chroma + SQLite</span></div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-h"><b><span class="zh">② 即時問答</span><span class="en">② Real-time Q&amp;A</span></b><small>main.py → bot.py → rag.py → kb.py</small></div>
+    <div class="flow">
+      <div class="chip user"><b><span class="zh">學生在 LINE 提問</span><span class="en">Student asks on LINE</span></b><span class="zh">任何語言</span><span class="en">Any language</span></div><span class="arr">→</span>
+      <div class="chip"><b>/callback</b><span class="zh">驗證簽章，先回 200</span><span class="en">Verify signature, return 200 first</span></div><span class="arr">→</span>
+      <div class="chip ai"><b><span class="zh">一次改寫</span><span class="en">One-shot rewrite</span></b><span class="zh">語言、繁中、英文、意圖、類別（含詞彙表）</span><span class="en">Language, zh, en, intent, category (uses glossary)</span></div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">混合檢索</span><span class="en">Hybrid search</span></b>BM25(zh) + dense(zh, en, <span class="zh">原文</span><span class="en">original</span>) → RRF</div><span class="arr">→</span>
+      <div class="chip ai"><b><span class="zh">回答＋信心</span><span class="en">Answer + confidence</span></b><span class="zh">JSON：grounded、answer、cited</span><span class="en">JSON: grounded, answer, cited</span></div>
+    </div>
+    <div class="fork">
+      <div class="branch ok"><b>✔ <span class="zh">有依據</span><span class="en">Grounded</span></b> <span class="zh">以母語回覆＋來源＋👍/👎；staging 資料標「待確認」，高風險類別加警語</span><span class="en">Reply in the user's language + sources + 👍/👎; staging items marked "pending", high-risk topics get a warning</span></div>
+      <div class="branch low"><b>✘ <span class="zh">低信心</span><span class="en">Low confidence</span></b> <span class="zh">開 Ticket（相似問題合併），回覆「已建立查詢單」</span><span class="en">Open a ticket (similar ones merge) and reply "ticket opened"</span></div>
+      <div class="branch care"><b>💛 <span class="zh">情緒／危機</span><span class="en">Wellbeing / crisis</span></b> <span class="zh">轉介輔導中心與緊急電話，不存對話</span><span class="en">Refer to counseling and emergency numbers; nothing is stored</span></div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-h"><b><span class="zh">③ Ticket 補完與回饋迴圈（每 10 分鐘）</span><span class="en">③ Ticket and feedback loop (every 10 min)</span></b><small>tickets.py → line_api.py</small></div>
+    <div class="flow">
+      <div class="chip"><b><span class="zh">Ticket 佇列</span><span class="en">Ticket queue</span></b><span class="zh">優先度＝詢問人數</span><span class="en">Priority = number of askers</span></div><span class="arr">→</span>
+      <div class="chip ai"><b><span class="zh">研究代理</span><span class="en">Research agent</span></b><span class="zh">從種子頁挑連結、抓兩層、找最相關段落、草擬答案</span><span class="en">Pick links from seed pages, fetch up to 2 hops, rank passages, draft answer</span></div><span class="arr">→</span>
+      <div class="chip ai"><b>LLM-as-a-Judge</b><span class="zh">gemma（不同模型）0–1 分；無官方來源上限 0.5</span><span class="en">gemma (a different model), 0–1; capped at 0.5 without an official source</span></div><span class="arr">→</span>
+      <div class="chip human"><b><span class="zh">人工審核</span><span class="en">Admin review</span></b><span class="zh">分數不足或高風險才需要</span><span class="en">Only for low score or high-risk</span></div><span class="arr">→</span>
+      <div class="chip st"><b>Staging KB</b><span class="zh">可被檢索但標「待確認」</span><span class="en">Searchable, flagged "pending"</span></div><span class="arr">→</span>
+      <div class="chip user"><b><span class="zh">推播給每個問過的人</span><span class="en">Push to every asker</span></b><span class="zh">各自的語言</span><span class="en">In each one's language</span></div><span class="arr">→</span>
+      <div class="chip user"><b>👍 / 👎</b></div><span class="arr">→</span>
+      <div class="chip kb"><b><span class="zh">晉升</span><span class="en">Promote</span></b>Production KB</div>
+    </div>
+  </div>
+</section>
+
+<!-- STORAGE -->
+<section id="storage">
+  <h2><span class="zh">資料保存：重啟後什麼還在</span><span class="en">Storage: what survives a restart</span></h2>
+  <p class="blk"><span class="zh">所有狀態都在 <code>DATA_DIR</code>（預設 <code>whatsup_bot/data/</code>）。Docker 部署時把這個目錄掛成 volume 即可。</span><span class="en">All state lives in <code>DATA_DIR</code> (default <code>whatsup_bot/data/</code>). With Docker, mount that directory as a volume.</span></p>
+  <div class="grid g2">
+    <div class="card">
+      <h3><code>data/chroma/</code> · <span class="zh">向量</span><span class="en">vectors</span></h3>
+      <div class="tw"><table>
+        <tr><th>collection</th><th><span class="zh">內容</span><span class="en">Holds</span></th></tr>
+        <tr><td><code>production</code></td><td><span class="zh">正式知識庫的段落向量</span><span class="en">Chunk vectors of the trusted KB</span></td></tr>
+        <tr><td><code>staging</code></td><td><span class="zh">Ticket 補完、尚未晉升的答案</span><span class="en">Ticket answers not yet promoted</span></td></tr>
+        <tr><td><code>tickets</code></td><td><span class="zh">Ticket 問題向量，用來合併相似問題</span><span class="en">Ticket question vectors, for merging duplicates</span></td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3><code>data/whatsup.db</code> · SQLite</h3>
+      <div class="tw"><table>
+        <tr><th>table</th><th><span class="zh">內容</span><span class="en">Holds</span></th></tr>
+        <tr><td><code>documents</code></td><td><span class="zh">每份文件：網址、雜湊、摘要、截止日、失效日、所在 KB</span><span class="en">Per document: URL, hash, summaries, deadline, expiry, which KB</span></td></tr>
+        <tr><td><code>chunks</code></td><td><span class="zh">所有段落文字（BM25 從這裡重建）</span><span class="en">All chunk text (BM25 is rebuilt from here)</span></td></tr>
+        <tr><td><code>tickets</code> · <code>ticket_askers</code></td><td><span class="zh">Ticket 狀態、候選答案、分數、詢問者</span><span class="en">Ticket state, draft answer, score, askers</span></td></tr>
+        <tr><td><code>feedback</code> · <code>answers</code></td><td><span class="zh">👍/👎、意見、回答紀錄</span><span class="en">👍/👎, comments, answer log</span></td></tr>
+        <tr><td><code>glossary</code></td><td><span class="zh">CGU 詞彙表</span><span class="en">CGU glossary</span></td></tr>
+        <tr><td><code>messages</code> · <code>user_state</code></td><td><span class="zh">每人最近對話、是否在等 👎 意見</span><span class="en">Recent turns per user; waiting-for-comment state</span></td></tr>
+        <tr><td><code>crawl_log</code> · <code>kv</code></td><td><span class="zh">爬蟲紀錄、排程時間</span><span class="en">Crawl log, job timestamps</span></td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="callout ok"><span class="zh">BM25 索引不存檔：每次啟動與每次爬完，從 SQLite 的 <code>chunks</code> 重建，幾千段大約一秒。這樣只有兩個真正的資料來源（SQLite、Chroma），不會不同步。</span><span class="en">The BM25 index is not saved. It is rebuilt from the SQLite <code>chunks</code> table at startup and after each crawl, about one second for a few thousand chunks. That keeps exactly two sources of truth (SQLite and Chroma), so they cannot drift apart.</span></div>
+</section>
+
+<!-- WALKTHROUGH -->
+<section id="walk">
+  <h2><span class="zh">一題的旅程：越南文問交通車</span><span class="en">One question, end to end: shuttle bus in Vietnamese</span></h2>
+  <p class="blk"><span class="zh">以下是 11/26 實際測試的輸出（用真實官網資料）。</span><span class="en">Real output from the Nov 26 test run against live CGU pages.</span></p>
+  <div class="steps">
+    <div class="step"><div>
+      <b><span class="zh">LINE 送來 webhook</span><span class="en">LINE sends a webhook</span></b>
+      <p><span class="zh"><code>main.py</code> 驗證 <code>X-Line-Signature</code>，把事件丟到背景工作後馬上回 200。<code>bot.handle_event</code> 先送出「輸入中…」動畫。</span><span class="en"><code>main.py</code> checks <code>X-Line-Signature</code>, queues the event as a background task and returns 200 right away. <code>bot.handle_event</code> starts the typing animation.</span></p>
+      <pre>Xe đưa đón của trường chạy lúc mấy giờ?</pre>
+    </div></div>
+    <div class="step"><div>
+      <b><span class="zh">一次改寫</span><span class="en">One-shot rewrite</span></b> <span class="tag ai">LLM</span>
+      <p><span class="zh"><code>rag.rewrite()</code> 一次呼叫就拿到語言、繁中與英文版本、意圖與類別。不做「越→英→中」兩段翻譯。</span><span class="en"><code>rag.rewrite()</code> gets the language, zh and en versions, intent and category in a single call. No vi→en→zh chain.</span></p>
+      <pre>{"lang": "vi", "zh": "校園交通車幾點發車？",
+ "en": "What time does the university shuttle bus depart?",
+ "intent": "question", "category": "transport"}</pre>
+    </div></div>
+    <div class="step"><div>
+      <b><span class="zh">混合檢索</span><span class="en">Hybrid search</span></b>
+      <p><span class="zh"><code>kb.search()</code> 跑四個排名清單：繁中 BM25、繁中向量、英文向量、越南文原文向量，各取前 20，用 RRF（k=60）合併，同時搜 production 與 staging。</span><span class="en"><code>kb.search()</code> builds four ranked lists: zh BM25, zh dense, en dense, and dense on the original Vietnamese. It takes the top 20 of each, fuses them with RRF (k=60), and searches production and staging together.</span></p>
+      <pre>max_sim = 0.667   →  above MIN_SIM (0.45), go on
+[production] 長庚大學 交通資訊  0.667
+[production] 長庚大學 交通資訊  0.655 ...</pre>
+    </div></div>
+    <div class="step"><div>
+      <b><span class="zh">回答與信心判斷</span><span class="en">Answer and confidence</span></b> <span class="tag ai">LLM</span>
+      <p><span class="zh">模型只能用參考資料，用越南文回答，並回傳 <code>grounded</code>。<code>true</code> 才回覆；否則開 Ticket。</span><span class="en">The model may only use the retrieved passages, answers in Vietnamese and returns <code>grounded</code>. Only <code>true</code> goes out as an answer; otherwise a ticket opens.</span></p>
+      <pre>Xe đưa đón của trường sẽ chạy hàng ngày bắt đầu từ ngày 7-9-2026 ...
+📎 Nguồn
+1. 長庚大學 交通資訊
+https://www.cgu.edu.tw/generalaffairs/Contents?nodeId=12887</pre>
+    </div></div>
+    <div class="step"><div>
+      <b><span class="zh">存紀錄、附 👍/👎</span><span class="en">Log it, attach 👍/👎</span></b>
+      <p><span class="zh">回答寫入 <code>answers</code>，對話寫入 <code>messages</code>（之後追問會用到）。回覆附上 quick reply 按鈕；對正式庫答案按 👎 會開 Ticket。</span><span class="en">The answer goes into <code>answers</code> and the turn into <code>messages</code> for follow-ups. The reply carries quick-reply buttons; 👎 on a production answer opens a ticket.</span></p>
+    </div></div>
+  </div>
+</section>
+
+<!-- TICKETS -->
+<section id="tickets">
+  <h2><span class="zh">Ticket 生命週期與晉升規則</span><span class="en">Ticket lifecycle and promotion rules</span></h2>
+  <div class="states">
+    <span class="s">new</span><span class="arr">→</span><span class="s p">researching</span><span class="arr">→</span><span class="s p">verifying</span><span class="arr">→</span><span class="s">review</span><span class="arr">→</span><span class="s a">answered</span><span class="arr">→</span><span class="s g">promoted</span>
+    <span class="arr">·</span><span class="s r">reopened</span><span class="s r">rejected</span>
+  </div>
+  <p class="blk"><span class="zh"><code>review</code> 只有在分數低於 0.8、屬於高風險類別，或研究代理找不到資料時才會出現。<code>answered</code> 代表已放進 Staging 並推播。</span><span class="en"><code>review</code> happens only when the score is below 0.8, the topic is high-risk, or the agent found nothing. <code>answered</code> means it is in Staging and has been pushed.</span></p>
+  <div class="card">
+    <div class="rule"><div class="ic">👍</div><div><b><span class="zh">有讚</span><span class="en">Thumbs up</span></b><p><span class="zh">至少 1 個 👍 且沒有 👎 → 晉升正式庫。高風險類別需要管理員核可且 2 個 👍。</span><span class="en">At least one 👍 and no 👎 → promote. High-risk topics need admin approval and two 👍.</span></p></div></div>
+    <div class="rule"><div class="ic">👎</div><div><b><span class="zh">倒讚</span><span class="en">Thumbs down</span></b><p><span class="zh">立刻從 Staging 移除（不再被檢索），Ticket 重開，並請使用者輸入意見；意見寫進 Ticket 紀錄。</span><span class="en">Removed from Staging at once (no longer retrievable), the ticket reopens, and the user is asked for a comment that goes into the ticket notes.</span></p></div></div>
+    <div class="rule"><div class="ic">⏳</div><div><b><span class="zh">沒有回應</span><span class="en">No response</span></b><p><span class="zh">7 天後，若驗證分數 ≥ 0.8 且有官方來源 → 晉升。高風險類別一定要人工核可。每天 05:00 檢查。</span><span class="en">After 7 days, if the score is ≥ 0.8 and there is an official source → promote. High-risk topics always need admin approval. Checked daily at 05:00.</span></p></div></div>
+  </div>
+  <p class="blk"><span class="zh">高風險類別：<code>visa</code>、<code>residence_permit</code>、<code>tuition</code>、<code>scholarship</code>、<code>graduation</code>（在 <code>config.HIGH_RISK_CATEGORIES</code>）。</span><span class="en">High-risk categories: <code>visa</code>, <code>residence_permit</code>, <code>tuition</code>, <code>scholarship</code>, <code>graduation</code> (in <code>config.HIGH_RISK_CATEGORIES</code>).</span></p>
+  <h3><span class="zh">晉升怎麼做</span><span class="en">How promotion works</span></h3>
+  <p class="blk"><span class="zh">不重新 embed：<code>kb.move_document()</code> 從 staging 取出向量，原封不動寫進 production，再刪掉 staging 那份，SQLite 的 <code>kb</code> 欄位一起更新。</span><span class="en">No re-embedding: <code>kb.move_document()</code> reads the vectors from staging, writes them unchanged into production, deletes the staging copy and updates the <code>kb</code> column in SQLite.</span></p>
+<pre>got = _cols[kb].get(ids=ids, include=["embeddings", "documents", "metadatas"])
+metas = [{**m, "kb": to_kb} for m in got["metadatas"]]
+_cols[to_kb].upsert(ids=got["ids"], embeddings=got["embeddings"],
+                    documents=got["documents"], metadatas=metas)
+_cols[kb].delete(ids=ids)</pre>
+</section>
+
+<!-- CODE MAP -->
+<section id="code">
+  <h2><span class="zh">程式碼地圖</span><span class="en">Code map</span></h2>
+  <p class="blk"><span class="zh">點開每個檔案看主要函式。<span class="tag ai">LLM</span> 表示會呼叫模型，<span class="tag io">I/O</span> 表示會連外部服務。</span><span class="en">Open a file to see its main functions. <span class="tag ai">LLM</span> calls a model; <span class="tag io">I/O</span> talks to an outside service.</span></p>
+<pre>whatsup_bot/
+├── main.py            FastAPI entry: /callback, /admin, /healthz, starts scheduler
+├── sources.yaml       crawl sources + research seed pages
+├── glossary.yaml      initial glossary (imported once)
+├── whatsup/
+│   ├── config.py   store.py   kb.py   textutil.py   ingest.py
+│   ├── rag.py      tickets.py line_api.py bot.py   scheduler.py   admin_ui.py
+├── scripts/evaluate.py   Experiment 1: A/B/C retrieval comparison
+├── Dockerfile · docker-compose.yml · .env.example · README.md</pre>
+
+  <details class="file"><summary><code>main.py</code><span class="desc"><span class="zh">服務進入點</span><span class="en">Service entry point</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh">啟動時：匯入詞彙表（只有第一次）、重建 BM25、啟動排程</span><span class="en">On startup: import the glossary (first run only), rebuild BM25, start the scheduler</span></li>
+      <li><span class="zh"><code>POST /callback</code>：驗證 LINE 簽章，事件交給背景工作</span><span class="en"><code>POST /callback</code>: verify the LINE signature, hand events to background tasks</span></li>
+      <li><span class="zh"><code>/admin</code> 掛上 Gradio；設了 <code>ADMIN_PASSWORD</code> 就需要登入</span><span class="en"><code>/admin</code> mounts Gradio; login required when <code>ADMIN_PASSWORD</code> is set</span></li>
+      <li><span class="zh">只能 1 個 worker（排程與 Chroma 內嵌都在同一行程）</span><span class="en">Must run with one worker (the scheduler and embedded Chroma share the process)</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/config.py</code><span class="desc"><span class="zh">所有環境變數與門檻</span><span class="en">All env vars and thresholds</span></span></summary><div class="body">
+    <p><span class="zh">先讀 <code>whatsup_bot/.env</code>，再讀上一層 <code>.env</code>（所以原本的 <code>CGU_API_KEY</code> 直接可用）。重要門檻：<code>MIN_SIM=0.45</code>、<code>AUTO_STAGE_SCORE=0.8</code>、<code>TICKET_DEDUP_SIM=0.88</code>、<code>SILENT_PROMOTE_DAYS=7</code>。</span><span class="en">Reads <code>whatsup_bot/.env</code>, then the parent <code>.env</code>, so the existing <code>CGU_API_KEY</code> just works. Key thresholds: <code>MIN_SIM=0.45</code>, <code>AUTO_STAGE_SCORE=0.8</code>, <code>TICKET_DEDUP_SIM=0.88</code>, <code>SILENT_PROMOTE_DAYS=7</code>.</span></p>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/llm.py</code><span class="desc"><span class="tag ai">LLM</span><span class="zh">模型用戶端與 JSON 解析</span><span class="en">Model clients and JSON parsing</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>llm</code>（gpt-oss-120b）、<code>judge_llm</code>（gemma）、<code>embeddings</code>（bge-m3）</span><span class="en"><code>llm</code> (gpt-oss-120b), <code>judge_llm</code> (gemma), <code>embeddings</code> (bge-m3)</span></li>
+      <li><span class="zh"><code>ask_json()</code>：要求模型輸出 JSON，容忍 ```json 包裝與前後文字，失敗重試一次</span><span class="en"><code>ask_json()</code>: asks for JSON, tolerates ```json fences and extra text, retries once</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/store.py</code><span class="desc"><span class="zh">SQLite 資料表與存取</span><span class="en">SQLite schema and helpers</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh">WAL 模式、全域鎖、<code>transaction()</code></span><span class="en">WAL mode, a global lock, <code>transaction()</code></span></li>
+      <li><span class="zh"><code>user_hash()</code>：LINE userId 加鹽 SHA-256</span><span class="en"><code>user_hash()</code>: salted SHA-256 of the LINE userId</span></li>
+      <li><span class="zh">對話記憶：每人保留 30 則，只取 6 小時內的 4 輪</span><span class="en">Conversation memory: keeps 30 messages per user, uses the last 4 turns within 6 hours</span></li>
+      <li><span class="zh"><code>delete_user()</code>：對應 <code>/delete</code> 指令</span><span class="en"><code>delete_user()</code>: backs the <code>/delete</code> command</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/kb.py</code><span class="desc"><span class="zh">知識庫與混合檢索</span><span class="en">Knowledge base and hybrid search</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>upsert_document()</code>：先算向量，成功才刪舊資料再寫入（失敗不會留下半套）</span><span class="en"><code>upsert_document()</code>: embeds first, then replaces old rows, so a failure leaves nothing half-written</span></li>
+      <li><span class="zh"><code>search()</code>：多路排名 → RRF → 過期 ×0.5、staging ×0.9</span><span class="en"><code>search()</code>: multiple ranked lists → RRF → expired ×0.5, staging ×0.9</span></li>
+      <li><span class="zh"><code>move_document()</code>：晉升；<code>ticket_similar()</code>：Ticket 去重</span><span class="en"><code>move_document()</code>: promotion; <code>ticket_similar()</code>: ticket dedupe</span></li>
+    </ul>
+<pre>for lst in ranked_lists:
+    for rank, cid in enumerate(lst):
+        fused[cid] = fused.get(cid, 0.0) + 1.0 / (RRF_K + rank + 1)</pre>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/textutil.py</code><span class="desc"><span class="tag io">I/O</span><span class="zh">抓網頁、正規化、切段</span><span class="en">Fetch, normalize, chunk</span></span></summary><div class="body">
+    <p><span class="zh">從 app.py 搬過來，新增：robots.txt 檢查、同網域限速（<code>CRAWL_DELAY</code>）、萃取連結（列表頁要用）、<code>is_official()</code> 判斷是否為 cgu.edu.tw。</span><span class="en">Moved from app.py, with additions: robots.txt checks, per-host rate limiting (<code>CRAWL_DELAY</code>), link extraction for list pages, and <code>is_official()</code> for cgu.edu.tw.</span></p>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/ingest.py</code><span class="desc"><span class="tag ai">LLM</span><span class="zh">爬蟲與寫入知識庫</span><span class="en">Crawl and index</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>crawl_source()</code>：有 <code>follow</code> regex 的來源視為列表頁，跟進符合的公告連結；已爬過的公告不重抓</span><span class="en"><code>crawl_source()</code>: a source with a <code>follow</code> regex is a list page; matching announcement links are followed, and known ones are skipped</span></li>
+      <li><span class="zh"><code>annotate()</code>：LLM 產生標題、中英摘要、類別、對象、公告日、截止日、失效日</span><span class="en"><code>annotate()</code>: the LLM extracts title, zh/en summaries, category, audience, dates, deadline and expiry</span></li>
+      <li><span class="zh"><code>build_pieces()</code>：「標題＋中英摘要」一段，加上原文切段；英文問題因此也找得到中文公告</span><span class="en"><code>build_pieces()</code>: one "title + zh/en summary" chunk plus the original text chunks, so English questions can match Chinese notices</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/rag.py</code><span class="desc"><span class="tag ai">LLM</span><span class="zh">問答主流程</span><span class="en">Main Q&amp;A pipeline</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>answer()</code>：LINE 與後台「測試問答」共用的唯一入口</span><span class="en"><code>answer()</code>: the single entry point shared by LINE and the admin test chat</span></li>
+      <li><span class="zh"><code>rewrite()</code>、<code>format_context()</code>（標示待確認／已過期）、<code>wellbeing_reply()</code></span><span class="en"><code>rewrite()</code>, <code>format_context()</code> (flags pending / expired), <code>wellbeing_reply()</code></span></li>
+      <li><span class="zh"><code>MSG</code>：常用固定訊息的多語版本，省一次 LLM 呼叫</span><span class="en"><code>MSG</code>: canned messages in several languages, saving an LLM call</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/tickets.py</code><span class="desc"><span class="tag ai">LLM</span><span class="zh">Ticket、研究代理、Judge、晉升</span><span class="en">Tickets, research agent, judge, promotion</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>open_ticket()</code>：相似度 ≥ 0.88 的未結 Ticket 會合併</span><span class="en"><code>open_ticket()</code>: merges into an open ticket with similarity ≥ 0.88</span></li>
+      <li><span class="zh"><code>research()</code>：種子頁連結 → LLM 挑 6 個 → 抓取 → 不夠再往下一層 → 取最相關 6 段 → 草擬</span><span class="en"><code>research()</code>: seed-page links → LLM picks 6 → fetch → one more hop if thin → top 6 passages → draft</span></li>
+      <li><span class="zh"><code>judge()</code>、<code>process()</code>、<code>stage_and_notify()</code>、<code>record_feedback()</code>、<code>silent_promote()</code></span><span class="en"><code>judge()</code>, <code>process()</code>, <code>stage_and_notify()</code>, <code>record_feedback()</code>, <code>silent_promote()</code></span></li>
+      <li><span class="zh">後台操作：<code>admin_approve()</code>、<code>admin_answer()</code>、<code>admin_reject()</code></span><span class="en">Admin actions: <code>admin_approve()</code>, <code>admin_answer()</code>, <code>admin_reject()</code></span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/line_api.py</code> · <code>bot.py</code><span class="desc"><span class="tag io">I/O</span><span class="zh">LINE 收發</span><span class="en">LINE in and out</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh"><code>line_api</code>：直接打 HTTP（reply、push、loading、簽章驗證），不依賴 SDK 版本</span><span class="en"><code>line_api</code>: plain HTTP calls (reply, push, loading, signature check), no SDK version lock-in</span></li>
+      <li><span class="zh"><code>bot</code>：處理文字、👍/👎 postback、加好友、<code>/help</code>、<code>/delete</code>，以及「👎 後等使用者輸入意見」</span><span class="en"><code>bot</code>: handles text, 👍/👎 postbacks, follow events, <code>/help</code>, <code>/delete</code>, and waits for a comment after 👎</span></li>
+      <li><span class="zh">postback 格式：<code>fb=up&amp;t=ticket&amp;id=12</code></span><span class="en">Postback format: <code>fb=up&amp;t=ticket&amp;id=12</code></span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>whatsup/scheduler.py</code> · <code>admin_ui.py</code><span class="desc"><span class="zh">排程與管理後台</span><span class="en">Jobs and admin UI</span></span></summary><div class="body">
+    <ul>
+      <li><span class="zh">排程：<code>crawl_daily</code>、<code>crawl_weekly</code>、<code>crawl_semester</code>、<code>tickets</code>（10 分鐘）、<code>silent_promote</code>；用鎖避免同時跑兩次</span><span class="en">Jobs: <code>crawl_daily</code>, <code>crawl_weekly</code>, <code>crawl_semester</code>, <code>tickets</code> (10 min), <code>silent_promote</code>; locks prevent overlapping runs</span></li>
+      <li><span class="zh">後台分頁：測試問答（含除錯資訊）、資料來源與爬蟲、知識庫、Ticket 審核、詞彙表</span><span class="en">Admin tabs: test chat (with debug info), sources and crawl, knowledge base, ticket review, glossary</span></li>
+    </ul>
+  </div></details>
+
+  <details class="file"><summary><code>scripts/evaluate.py</code><span class="desc"><span class="zh">實驗一：檢索方法比較</span><span class="en">Experiment 1: retrieval comparison</span></span></summary><div class="body">
+    <p><span class="zh">輸入 CSV（<code>question,expected_url,lang</code>），輸出「方法 × 語言」的 Hit@K 與 MRR。A＝多語向量（原文）、B＝翻成繁中後 BM25＋向量、C＝完整混合式。</span><span class="en">Takes a CSV (<code>question,expected_url,lang</code>) and prints Hit@K and MRR per method and language. A = dense on the original text, B = translate to zh then BM25 + dense, C = full hybrid.</span></p>
+  </div></details>
+</section>
+
+<!-- DECISIONS -->
+<section id="decisions">
+  <h2><span class="zh">設計決策與理由</span><span class="en">Design decisions and why</span></h2>
+  <div class="grid g2">
+    <div class="card"><h3><span class="zh">為什麼用混合檢索</span><span class="en">Why hybrid retrieval</span></h3><p><span class="zh">只用多語向量，小語種與校內縮寫容易對不準；只翻譯再檢索，翻錯就整個找錯。兩者都跑、用 RRF 合併，原文向量是翻譯出錯時的保險。</span><span class="en">Dense-only struggles with smaller languages and campus jargon; translate-only fails completely when the translation is wrong. Running both and fusing with RRF keeps the original-text query as a safety net.</span></p></div>
+    <div class="card"><h3><span class="zh">為什麼 Judge 用不同模型</span><span class="en">Why a different judge model</span></h3><p><span class="zh">同一個模型評自己寫的答案，容易放水。研究代理用 gpt-oss-120b，Judge 用 gemma；程式另外檢查來源網域，沒有官方來源分數最多 0.5。</span><span class="en">A model grading its own answer tends to be lenient. The agent uses gpt-oss-120b and the judge uses gemma; code also checks the source domain and caps the score at 0.5 without an official source.</span></p></div>
+    <div class="card"><h3><span class="zh">為什麼要 Staging</span><span class="en">Why a staging KB</span></h3><p><span class="zh">AI 補來的答案先讓提問者看到（標示待確認），收集回饋後才進正式庫。錯的答案只會影響少數人，而且 👎 一次就下架。</span><span class="en">AI-found answers reach the askers first, flagged as pending, and enter production only after feedback. A wrong answer reaches few people and one 👎 takes it down.</span></p></div>
+    <div class="card"><h3><span class="zh">為什麼 SQLite + 內嵌 Chroma</span><span class="en">Why SQLite + embedded Chroma</span></h3><p><span class="zh">課程專案規模（幾千段）不需要另外架資料庫服務，一個資料夾就能備份與搬家。代價是只能單一行程；要擴充時可換 pgvector 或 Qdrant。</span><span class="en">At course-project scale (a few thousand chunks) a separate database server is overkill; one folder is easy to back up and move. The trade-off is a single process; pgvector or Qdrant can replace it later.</span></p></div>
+    <div class="card"><h3><span class="zh">為什麼一次改寫</span><span class="en">Why a single rewrite call</span></h3><p><span class="zh">語言偵測、繁中、英文、意圖、類別全部一次拿到，每題只多一次 LLM 呼叫。意圖同時負責分流福祉訊息與打招呼。</span><span class="en">Language, zh, en, intent and category come back in one call, so each question costs one extra LLM call. Intent also routes wellbeing messages and greetings.</span></p></div>
+    <div class="card"><h3><span class="zh">隱私</span><span class="en">Privacy</span></h3><p><span class="zh">只存加鹽雜湊。推播需要原始 userId，所以只暫存在 <code>ticket_askers</code>，推播成功就清掉。福祉訊息不寫入任何紀錄。</span><span class="en">Only salted hashes are stored. Pushing needs the raw userId, so it is kept in <code>ticket_askers</code> until the push succeeds and then cleared. Wellbeing messages are never recorded.</span></p></div>
+  </div>
+</section>
+
+<!-- RUN -->
+<section id="run">
+  <h2><span class="zh">怎麼執行</span><span class="en">How to run it</span></h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3><span class="zh">本機</span><span class="en">Locally</span></h3>
+<pre>cd whatsup_bot
+pip install -r requirements.txt
+cp .env.example .env   # CGU_API_KEY
+python main.py
+# → http://127.0.0.1:8000/admin</pre>
+      <p><span class="zh">第一次先到「資料來源與爬蟲」選 <code>all</code> 爬一次，再到「測試問答」用各種語言提問。</span><span class="en">First open "Sources and crawl", choose <code>all</code> and crawl once, then try the "Test chat" tab in any language.</span></p>
+    </div>
+    <div class="card">
+      <h3><span class="zh">串 LINE 與部署</span><span class="en">LINE and deployment</span></h3>
+<pre>ngrok http 8000
+# Webhook URL: https://&lt;host&gt;/callback
+
+docker compose up -d --build
+# ./data is a volume → data survives</pre>
+      <p><span class="zh">在 LINE Developers 取得 Channel secret 與 access token 填進 <code>.env</code>，關掉自動回應訊息。公開部署一定要設 <code>ADMIN_PASSWORD</code>。</span><span class="en">Get the channel secret and access token from LINE Developers, put them in <code>.env</code>, and turn off auto-reply messages. Always set <code>ADMIN_PASSWORD</code> on a public deployment.</span></p>
+    </div>
+  </div>
+  <h3><span class="zh">11/26 測試結果</span><span class="en">Test results, Nov 26</span></h3>
+  <div class="card res">
+    <span class="ok">✔</span><span><span class="zh">爬取 2 個來源、4 份文件、21 段</span><span class="en">Crawled 2 sources, 4 documents, 21 chunks</span></span>
+    <span class="ok">✔</span><span><span class="zh">英文、越南文問交通車：以原語言回答並附來源</span><span class="en">Shuttle question in English and Vietnamese: answered in that language with sources</span></span>
+    <span class="ok">✔</span><span><span class="zh">「可以帶貓進宿舍嗎」：沒有亂編，開了 Ticket</span><span class="en">"Can I bring my cat to the dorm?": no made-up answer, a ticket was opened</span></span>
+    <span class="ok">✔</span><span><span class="zh">「好孤單、想家」：轉介輔導中心</span><span class="en">"I feel lonely and homesick": referred to counseling</span></span>
+    <span class="ok">✔</span><span><span class="zh">重啟行程後：知識庫、Ticket、詞彙表、對話紀錄都還在</span><span class="en">After a process restart: KB, tickets, glossary and history were all still there</span></span>
+    <span class="ok">✔</span><span><span class="zh">Ticket 研究 → Judge 1.0 → Staging；人工回答 → 👍 → 晉升正式庫</span><span class="en">Ticket research → judge 1.0 → staging; admin answer → 👍 → promoted</span></span>
+    <span class="ok">✔</span><span><span class="zh">Webhook 簽章：正確 200、錯誤 400</span><span class="en">Webhook signature: valid 200, invalid 400</span></span>
+    <span class="warn">!</span><span><span class="zh">中文問發車時間被判定低信心：時刻表是圖片，文字抓不到</span><span class="en">The Chinese shuttle question was judged low-confidence: the timetable is an image, so there is no text to find</span></span>
+    <span class="warn">!</span><span><span class="zh">尚未在真實 LINE channel 上測試推播</span><span class="en">Push messages are not yet tested on a real LINE channel</span></span>
+  </div>
+</section>
+
+<!-- DISCUSS -->
+<section id="discuss">
+  <h2><span class="zh">待討論事項</span><span class="en">Open questions for the team</span></h2>
+  <ol class="q">
+    <li><span class="zh"><b>來源清單</b>：<code>sources.yaml</code> 目前只有最新消息、學雜費、交通、聯絡資訊、行事曆。國際處、宿舍、註冊組的頁面網址需要有人整理。</span><span class="en"><b>Source list</b>: <code>sources.yaml</code> only covers news, tuition, transport, contacts and the calendar. Someone needs to collect URLs for the international office, dorms and registry.</span></li>
+    <li><span class="zh"><b>圖片與掃描 PDF</b>：時刻表、部分公告是圖片。要不要用 gemma 的看圖能力做 OCR？</span><span class="en"><b>Images and scanned PDFs</b>: timetables and some notices are images. Should we use gemma's vision support for OCR?</span></li>
+    <li><span class="zh"><b>門檻值</b>：<code>MIN_SIM=0.45</code>、Judge 0.8 是初步數字，要用測試集調整。</span><span class="en"><b>Thresholds</b>: <code>MIN_SIM=0.45</code> and the 0.8 judge cut-off are first guesses; tune them on the test set.</span></li>
+    <li><span class="zh"><b>測試集</b>：需要 100–150 題（中、英、越、印尼），每題標正確網址，才能跑 <code>scripts/evaluate.py</code>。外籍組員可以幫忙寫母語題目。</span><span class="en"><b>Test set</b>: we need 100–150 questions (zh, en, vi, id), each with the correct URL, to run <code>scripts/evaluate.py</code>. International teammates can write questions in their own languages.</span></li>
+    <li><span class="zh"><b>Rerank</b>：MercuryAPI 沒有 rerank 端點，目前只用 RRF。要不要在本機跑 bge-reranker？</span><span class="en"><b>Reranking</b>: MercuryAPI has no rerank endpoint, so we only use RRF. Should we run bge-reranker locally?</span></li>
+    <li><span class="zh"><b>部署位置</b>：需要固定 HTTPS 網址與可保存資料的磁碟（Cloud Run 要搭配外部儲存；HF Space 要開 Persistent Storage）。</span><span class="en"><b>Hosting</b>: we need a stable HTTPS URL and persistent disk (Cloud Run needs external storage; an HF Space needs Persistent Storage).</span></li>
+    <li><span class="zh"><b>福祉訊息文案</b>：輔導中心的正確網址、服務時間、英文服務資訊需要確認。</span><span class="en"><b>Wellbeing copy</b>: the counseling center's exact URL, hours and English-language service details need checking.</span></li>
+  </ol>
+  <h3><span class="zh">建議分工（對應提案角色）</span><span class="en">Suggested ownership (by proposal role)</span></h3>
+  <div class="tw"><table>
+    <tr><th><span class="zh">角色</span><span class="en">Role</span></th><th><span class="zh">負責檔案</span><span class="en">Files</span></th><th><span class="zh">下一步</span><span class="en">Next step</span></th></tr>
+    <tr><td>Data Engineer</td><td><code>sources.yaml</code> · <code>ingest.py</code> · <code>textutil.py</code></td><td><span class="zh">補齊來源、處理圖片與 JS 頁面</span><span class="en">Complete sources; handle images and JS pages</span></td></tr>
+    <tr><td>GenAI / RAG Engineer</td><td><code>rag.py</code> · <code>kb.py</code> · <code>tickets.py</code></td><td><span class="zh">調 prompt 與門檻、加 rerank</span><span class="en">Tune prompts and thresholds; add reranking</span></td></tr>
+    <tr><td>Backend &amp; LINE</td><td><code>main.py</code> · <code>bot.py</code> · <code>line_api.py</code> · Docker</td><td><span class="zh">串真實 channel、部署、Flex Message</span><span class="en">Connect a real channel, deploy, Flex Messages</span></td></tr>
+    <tr><td>Evaluation &amp; Multilingual QA</td><td><code>scripts/evaluate.py</code> · <code>glossary.yaml</code></td><td><span class="zh">建測試集、跑 A/B/C 比較、補詞彙表</span><span class="en">Build the test set, run the A/B/C comparison, grow the glossary</span></td></tr>
+    <tr><td>PM &amp; Product</td><td><code>admin_ui.py</code> · README</td><td><span class="zh">問卷、試用、報告整合</span><span class="en">Survey, pilot, report</span></td></tr>
+  </table></div>
+</section>
+
+</main>
+<footer><span class="zh">What's UP! 長庚大小事 · GenAI 期末專題 · 本頁說明 <code>whatsup_bot/</code> 的程式碼</span><span class="en">What's UP! CGU · GenAI term project · describes the code in <code>whatsup_bot/</code></span></footer>
+
+<script>
+(function(){
+  var modes=["zh","en","both"];
+  function set(m){
+    if(modes.indexOf(m)<0) m="both";
+    document.body.classList.remove("m-zh","m-en","m-both");
+    document.body.classList.add("m-"+m);
+    document.documentElement.lang = m==="en" ? "en" : "zh-Hant";
+    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed", String(b.dataset.m===m));});
+    try{localStorage.setItem("whatsup-lang",m);}catch(e){}
+  }
+  var h=(location.hash||"").slice(1), saved=null;
+  try{saved=localStorage.getItem("whatsup-lang");}catch(e){}
+  set(modes.indexOf(h)>=0 ? h : (saved||"both"));
+  document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.m);});});
+  window.addEventListener("hashchange",function(){var x=location.hash.slice(1); if(modes.indexOf(x)>=0) set(x);});
+})();
+</script>
+
+<footer class="ls-foot" aria-label="Author and license">
+  <p class="zh"><b>作者：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。</p>
+  <p class="en"><b>Author: <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> | Created with Claude's help; reviewed and shared by the author.</p>
+  <p class="zh">本頁是學生課程專案的架構說明，<b>不是長庚大學的官方服務或公告</b>；內容描述的是開發中的程式，並非已上線的服務。請勿把頻道密鑰、access token 或密碼放進公開程式碼。</p>
+  <p class="en">This page describes the architecture of a student course project. <b>It is not an official Chang Gung University service or announcement</b>, and the code described is under development, not a live service. Never commit channel secrets, access tokens or passwords to public code.</p>
+  <p class="zh">內容採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。文中提到的產品、模型與套件名稱（LINE、FastAPI、Chroma 等）屬各自所有者，不在上述授權範圍內。</p>
+  <p class="en">Content is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: you may use, share and adapt it with credit to iamkylee@gmail.com and a link to <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>, and by noting any changes. Product, model and package names mentioned (LINE, FastAPI, Chroma, etc.) belong to their respective owners and are not covered by this license.</p>
+  <p class="zh">需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。發現錯誤歡迎到 <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a> 回報。</p>
+  <p class="en">For citation or licensing questions, contact <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>. Corrections welcome via <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+  <p><a href="../index.html"><span class="zh">← 回到「學習空間」目錄</span><span class="en">← Back to Learning Space</span></a></p>
+</footer>
+</body></html>

@@ -1,5 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Faster R-CNN 互動教學</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Faster R-CNN 互動教學</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -141,12 +140,19 @@ pre code{background:none;padding:0}
 .q .ex{font-size:14.5px;background:var(--sunk);border-radius:8px;padding:9px 12px}
 .score{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 footer{margin-top:48px;color:var(--muted);font-size:13px}
-.tl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.tl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
 @media (max-width:720px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tl>div{display:flex;flex-direction:column;gap:4px;padding:8px;border-top:3px solid var(--ink);background:var(--sheet);border-radius:0 0 8px 8px;min-width:0}
 .tl b{font-family:var(--f-mono);font-size:13px}
 .tl .k{font-size:12.5px;padding:2px 7px;border-radius:6px;border-left:3px solid;background:var(--sunk);overflow-wrap:anywhere}
 .tl .o{border-color:var(--muted)}.tl .t{border-color:var(--row)}.tl .n{border-color:var(--pen)}.tl .a{border-color:var(--col)}.tl .f{border-color:var(--good)}.tl .b{border-color:var(--rule)}
+.s2d{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0}
+.s2d-h,.s2d-c{font-size:12.5px;color:var(--muted);margin-bottom:4px;text-align:center}
+.s2d-c{margin-top:4px}
+.s2d-g{display:grid;gap:3px}.s2d-g.g4{grid-template-columns:repeat(4,30px)}.s2d-g.g2{grid-template-columns:repeat(2,30px)}
+.s2d-g span{height:30px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:12px;border:1.5px solid;border-radius:5px;color:var(--ink)}
+.s2d-chs{display:flex;flex-wrap:wrap;gap:12px}
+.s2d-arrow{font-size:22px;color:var(--muted)}
 .strip{display:flex;flex-wrap:wrap;gap:3px}
 .strip span{width:30px;height:26px;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--muted)}
 .strip span.on{background:var(--col-soft);border-color:var(--col);color:var(--col);font-weight:700}
@@ -177,7 +183,8 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
 .ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
 </style>
 <style>:root{--line:var(--rule);--accent:var(--row);--bg:var(--paper);--surface2:var(--sunk)}.ls-foot{max-width:960px}</style>
-</head><body>
+</head>
+<body>
 <div class="ls-top"><a href="../index.html">← 學習空間</a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
 <div class="shell">
 <aside class="side" aria-label="目錄">
@@ -193,7 +200,7 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     <div>
       <h1>從 Anchor 到 YOLO：Faster R-CNN 互動教學</h1>
       <p class="lead">寫給「看了 RPN、proposals 卻怎麼都兜不起來」的人。我們用一個簡化的教學範例：<b>224×224 的影像、7×7 的特徵圖、每格 9 個 anchor</b> 當主線，每一步都有可以操作的示範：自己擺 anchor、拉 dx dy dw dh、一步一步做 NMS、看 RoI Pooling 怎麼取最大值。</p>
-      <p class="lead">最後一篇說明 <b>SSD 怎麼把 RPN 直接變成偵測頭、SSD 和 YOLOv1 差在哪、YOLO 又怎麼改造 anchor</b>，所以這一頁也是看懂單階段偵測器的起點。顏色約定：<span class="r">藍色＝anchor（預先擺好的模板框）</span>、<span class="c">琥珀色＝網路預測出來的框</span>、<span style="color:var(--good);font-weight:600">綠色＝標註框（正確答案）</span>、<span class="pen">紅色＝常見錯誤</span>。</p>
+      <p class="lead">最後一篇說明 <b>SSD 怎麼把 RPN 直接變成偵測頭、SSD 和 YOLOv1 差在哪、YOLO 又怎麼改造 anchor，YOLOv2 消融實驗裡的每一項改進、YOLOv3 的 FPN、YOLOv4 的訓練技巧，以及 mAP 這些評估指標怎麼算</b>，所以這一頁也是看懂單階段偵測器的起點。顏色約定：<span class="r">藍色＝anchor（預先擺好的模板框）</span>、<span class="c">琥珀色＝網路預測出來的框</span>、<span style="color:var(--good);font-weight:600">綠色＝標註框（正確答案）</span>、<span class="pen">紅色＝常見錯誤</span>。</p>
     </div>
     <div class="hero-fig" aria-label="Faster R-CNN 五個步驟">
       <div class="steps" style="margin:0">
@@ -350,7 +357,7 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
         <tr><td>Faster R-CNN</td><td class="num">69.9（加上 VOC 2012 訓練資料：73.2）</td><td class="num">約 0.2 秒（含候選框）</td></tr>
       </tbody>
     </table></div>
-    <div class="prose"><p>（mAP：mean Average Precision，偵測最常用的準確率指標，越高越好，詳見第 20 節。除非特別註明，都是只用 VOC 2007 的訓練資料。）</p></div>
+    <div class="prose"><p>（mAP：mean Average Precision，偵測最常用的指標，越高越好，怎麼算詳見第 24 節。除非特別註明，都是只用 VOC 2007 的訓練資料。）</p></div>
     <div class="box key"><b class="t">一句話記住</b><p>如果把 Faster R-CNN 的 RPN 換回 Selective Search，剩下的部分就是 Fast R-CNN。所以「RPN + RoI Pooling」就是「Faster 的新東西 + Fast 的舊東西」。</p></div>
   </section>
 
@@ -751,7 +758,7 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
   <section class="sec" id="s16">
     <div class="label">第 16 節</div>
     <h2>SSD：把 RPN 直接當成偵測頭</h2>
-    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>SSD: Single Shot MultiBox Detector</b>，Wei Liu 等人，arXiv 2015 年 12 月、ECCV 2016。SSD = <b>S</b>ingle <b>S</b>hot（一次前向）MultiBox <b>D</b>etector。詳見第 20 節。</p></div>
+    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>SSD: Single Shot MultiBox Detector</b>，Wei Liu 等人，arXiv 2015 年 12 月、ECCV 2016。SSD = <b>S</b>ingle <b>S</b>hot（一次前向）MultiBox <b>D</b>etector。詳見第 26 節。</p></div>
     <div class="prose">
       <p>「把 RPN 當成偵測頭（use RPN as detection head）」，就是上一節的想法真的做出來的樣子。SSD（Single Shot MultiBox Detector，2016）在 VGG-16 的 <code>Conv4_3</code> 特徵圖（38×38×512）上，直接接一個 3×3 卷積，輸出：</p>
     </div>
@@ -844,7 +851,7 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
   <section class="sec" id="s17">
     <div class="label">第 17 節</div>
     <h2>SSD 與 YOLOv1 的技術差異</h2>
-    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>You Only Look Once: Unified, Real-Time Object Detection</b>，Joseph Redmon 等人，arXiv 2015 年 6 月、CVPR 2016。YOLO = <b>Y</b>ou <b>O</b>nly <b>L</b>ook <b>O</b>nce（整張圖只看一次）。它和 Faster R-CNN 同一個月上 arXiv，比 SSD 早半年；SSD 論文的架構比較圖（Figure 2）把 YOLO 當成主要對手。詳見第 20 節。</p></div>
+    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>You Only Look Once: Unified, Real-Time Object Detection</b>，Joseph Redmon 等人，arXiv 2015 年 6 月、CVPR 2016。YOLO = <b>Y</b>ou <b>O</b>nly <b>L</b>ook <b>O</b>nce（整張圖只看一次）。它和 Faster R-CNN 同一個月上 arXiv，比 SSD 早半年；SSD 論文的架構比較圖（Figure 2）把 YOLO 當成主要對手。詳見第 26 節。</p></div>
     <div class="prose">
       <p>兩者都是單階段（一次前向就輸出結果），正式發表都在 2016 年（YOLOv1 在 CVPR 2016 年 6 月，SSD 在 ECCV 2016 年 10 月），但設計差很多。SSD 論文的 Figure 2 把兩者畫在一起比較，可以看出三個重點：<strong>骨幹不同</strong>、<strong>SSD 用多種解析度、YOLOv1 只用一張特徵圖</strong>、<strong>SSD 的預測數量多很多（8732 對 98）</strong>。下面完整比較：</p>
     </div>
@@ -971,6 +978,827 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     <div class="box tip"><b class="t">你在 YOLO 會再看到的東西</b><p>IoU、anchor、\(e^{t}\) 縮放、正負樣本分配、NMS，全部是這一頁講過的。差別只是把兩階段壓成一階段，以及在多個尺度的特徵圖上各放一組 anchor。</p></div>
   </section>
 
+  <section class="sec" id="s19">
+    <div class="label">第 19 節</div>
+    <h2>YOLOv2 的消融實驗：每一項改進在做什麼</h2>
+    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>YOLO9000: Better, Faster, Stronger</b>，Joseph Redmon、Ali Farhadi，arXiv 2016 年 12 月、CVPR 2017。論文分成三部分：Better（更準，本節）、Faster（更快，新的骨幹 Darknet-19）、Stronger（更多類別，YOLO9000）。</p></div>
+    <div class="prose">
+      <p><strong>消融實驗（ablation study）</strong>是把一個系統的組件一個一個加上去（或拿掉），看每一個組件帶來多少差別。YOLOv2 論文的 Table 2 從 YOLOv1（63.4 mAP）出發，每一欄多加一項改進，最後到 78.6 mAP。數字都是 PASCAL VOC 2007 test 的 mAP。</p>
+    </div>
+    <div class="tbl"><table id="v2-tbl">
+      <thead><tr><th></th><th>YOLO</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>⑥</th><th>⑦</th><th>YOLOv2</th></tr></thead>
+      <tbody>
+        <tr><td>batch norm</td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>hi-res classifier</td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>convolutional</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>anchor boxes</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>new network</td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>dimension priors</td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>location prediction</td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>passthrough</td><td></td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>multi-scale</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+        <tr><td>hi-res detector</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>✓</td></tr>
+        <tr><td><b>VOC2007 mAP</b></td><td class="num">63.4</td><td class="num">65.8</td><td class="num">69.5</td><td class="num">69.2</td><td class="num">69.6</td><td class="num">74.4</td><td class="num">75.4</td><td class="num">76.8</td><td class="num"><b>78.6</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>（YOLO9000 論文 Table 2。①～⑦ 是中間版本，本頁為了方便說明而加上的編號。）</p></div>
+    <div class="demo">
+      <h4>示範：一欄一欄往右走，看每一步加了什麼、mAP 變多少</h4>
+      <div class="btns" id="v2-step"></div>
+      <div class="two"><div class="cv"><canvas id="cv-v2"></canvas></div><div class="out" id="v2-out"></div></div>
+    </div>
+    <div class="box key"><b class="t">為什麼 ⑤ 之後「anchor boxes」反而沒有勾？</b><p>表格裡的「anchor boxes」指的是<strong>照搬 Faster R-CNN 的做法</strong>：人手挑的 anchor 形狀，加上沒有限制的中心位移 \(A_x+A_w d_x\)。從 ⑤ 開始，這兩件事被「dimension priors」（用 k-means 挑形狀）和「location prediction」（用 sigmoid 把中心鎖在格子內）取代了。所以 YOLOv2 <b>仍然有 anchor</b>，只是 anchor 的形狀和參數化方式都換掉了。</p></div>
+
+    <h3>① Batch Normalization：65.8（+2.4）</h3>
+    <div class="prose">
+      <p><strong>做了什麼</strong>：在每一層卷積後面加上批次正規化（Batch Normalization，BN），並且<strong>拿掉 YOLOv1 的 dropout</strong>。</p>
+      <p><strong>BN 怎麼算</strong>：對每個通道，用這一批（batch）資料的平均 \(\mu\) 和變異數 \(\sigma^2\) 把數值標準化，再用兩個可以學的參數 \(\gamma\)（縮放）、\(\beta\)（平移）調回來：</p>
+    </div>
+    <div class="formula">\[ \hat x=\frac{x-\mu_\text{batch}}{\sqrt{\sigma^2_\text{batch}+\epsilon}},\qquad y=\gamma\,\hat x+\beta \]</div>
+    <div class="prose">
+      <p>（\(\epsilon\) 是很小的數，避免除以 0。測試時改用訓練期間累積的平均和變異數。）</p>
+      <p><strong>為什麼有效</strong>：每一層的輸入分佈比較穩定，可以用較大的學習率、收斂更快；每一批的統計量都有一點雜訊，本身就有正則化的效果，所以不再需要 dropout 也不會過擬合。論文說加上 BN 提升「超過 2%」mAP。</p>
+      <p><strong>實作細節</strong>：卷積後面接 BN 時，卷積本身的偏差（bias）可以省略，因為 BN 的 \(\beta\) 已經負責平移。</p>
+    </div>
+
+    <h3>② 高解析度分類器（hi-res classifier）：69.5（+3.7）</h3>
+    <div class="prose">
+      <p><strong>問題</strong>：偵測網路的骨幹通常先在 ImageNet 上做分類預訓練。YOLOv1 預訓練時用 224×224，接著直接換成 448×448 做偵測，網路必須<strong>同時</strong>適應兩件事：更高的解析度，和新的任務。</p>
+      <p><strong>做法</strong>：分類網路先照常在 224×224 上訓練，再<strong>用 448×448 的 ImageNet 影像微調 10 個 epoch</strong>，讓卷積核先習慣高解析度，最後才拿去做偵測。</p>
+      <p><strong>效果</strong>：論文說「將近 4%」mAP，是整張表裡單項提升第二大的。代價只有預訓練多跑 10 個 epoch，推論速度完全不變。</p>
+    </div>
+
+    <h3>③ 全卷積 + anchor boxes：69.2（−0.3），但召回率 81% → 88%</h3>
+    <div class="prose">
+      <p>這一欄同時做了兩件事：</p>
+      <ul>
+        <li><strong>convolutional（全卷積）</strong>：拿掉 YOLOv1 最後的兩層全連接，改用卷積直接輸出。也拿掉一層池化，讓輸出解析度高一點；輸入從 448 改成 416，總步長 32，輸出 <b>13×13</b>（奇數格，正中央有一格，理由見第 18 節）。</li>
+        <li><strong>anchor boxes</strong>：每格放 anchor，<strong>每個 anchor 各自預測類別和 objectness</strong>。YOLOv1 是每格只有一組類別機率、2 個框共用；現在類別跟著框走，同一格裡的不同物體可以是不同類別（第 17 節的人和瓶子問題就解決了）。</li>
+      </ul>
+      <p><strong>為什麼 mAP 反而降了一點？</strong>預測框從 98 個變成超過一千個，模型能找到的物體變多（召回率從 81% 升到 88%），但多出來的框也帶來更多誤判，精確率稍微下降，兩者抵銷後 mAP 從 69.5 小降到 69.2。論文的看法是：召回率上升代表「之後還有很多進步空間」，後面幾步就是在補精確率。</p>
+    </div>
+
+    <h3>④ 新骨幹 Darknet-19：69.6（+0.4）</h3>
+    <div class="prose">
+      <p>這一項主要是為了<strong>速度</strong>（論文的 Faster 部分），準確率只多 0.4。Darknet-19 有 <b>19 層卷積、5 層最大池化</b>，設計原則：</p>
+      <ul>
+        <li>主要用 3×3 卷積，每次池化後通道數加倍（和 VGG 一樣）。</li>
+        <li>3×3 之間夾 1×1 卷積壓縮通道數，減少計算量（Network in Network 的做法）。</li>
+        <li>分類時最後用全域平均池化（global average pooling），不用全連接層。</li>
+        <li>每層都有 BN。</li>
+      </ul>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>骨幹</th><th>處理一張 224×224 影像的運算量</th><th>ImageNet top-5 準確率</th></tr></thead>
+      <tbody>
+        <tr><td>VGG-16（卷積層）</td><td class="num">306.9 億次</td><td class="num">90.0%</td></tr>
+        <tr><td>YOLOv1 自訂網路</td><td class="num">85.2 億次</td><td class="num">88.0%</td></tr>
+        <tr><td><b>Darknet-19</b></td><td class="num"><b>55.8 億次</b></td><td class="num"><b>91.2%</b>（top-1 72.9%）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>做偵測時，拿掉 Darknet-19 最後一層分類用的卷積，改接 3 層 3×3（1024 通道）卷積，再接一層 1×1 卷積輸出 13×13×125（VOC：5 個 anchor × (5 + 20)）。</p></div>
+
+    <h3>⑤ dimension priors + location prediction：74.4（+4.8）</h3>
+    <div class="prose"><p>這是整張表<strong>提升最大</strong>的一步，兩件事一起做。</p></div>
+    <h4 style="margin:14px 0 6px">dimension priors：用 k-means 挑 anchor 的形狀</h4>
+    <div class="prose">
+      <p>Faster R-CNN 的 anchor 形狀是人手挑的。如果一開始挑得接近真實物體的形狀，網路要學的修正量就小，比較好學。YOLOv2 把訓練集所有標註框的寬高拿來做 k-means 分群，每一群的中心就是一個 anchor。</p>
+      <p>關鍵是<strong>距離怎麼定義</strong>。如果用一般的歐氏距離，大框之間的距離天生比較大，分群會被大框主導。YOLOv2 改用 IoU：</p>
+    </div>
+    <div class="formula">\[ d(\text{box},\text{centroid})=1-\text{IoU}(\text{box},\text{centroid}) \]</div>
+    <div class="prose"><p>這裡的 IoU 只比形狀：把兩個框的中心對齊再算。兩個框越像，IoU 越接近 1，距離越接近 0。論文 Table 1 的結果（標註框與最接近的 anchor 的平均 IoU）：</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th>anchor 數</th><th>平均 IoU</th></tr></thead>
+      <tbody>
+        <tr><td>k-means，歐氏距離（SSE）</td><td class="num">5</td><td class="num">58.7</td></tr>
+        <tr><td>k-means，1 − IoU 距離</td><td class="num">5</td><td class="num"><b>61.0</b></td></tr>
+        <tr><td>Faster R-CNN 人手挑的 anchor</td><td class="num">9</td><td class="num">60.9</td></tr>
+        <tr><td>k-means，1 − IoU 距離</td><td class="num">9</td><td class="num">67.2</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>5 個 k-means anchor 的平均 IoU（61.0）已經和人手挑的 9 個（60.9）差不多。論文選 \(k=5\)，在模型複雜度和召回率之間取平衡。</p></div>
+    <div class="demo">
+      <h4>示範：在模擬的標註框上跑 k-means，比較兩種距離</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="km-k">k</label><input type="range" id="km-k" min="1" max="9" value="5"><output id="km-kv"></output></div>
+        <div class="btns" id="km-d"></div>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-km"></canvas></div><div class="out" id="km-out"></div></div>
+      <p class="hint">每個點是一個標註框的（寬, 高），以影像邊長的比例表示；方框是 anchor 的實際形狀（從左下角畫起）。資料是模擬的：一群直立的人、一群橫的車、很多小物體和少數大物體。比較看看：歐氏距離常常把好幾個 anchor 花在稀疏的大框上，小框的 IoU 就比較差。</p>
+    </div>
+
+    <h4 style="margin:14px 0 6px">location prediction：把中心鎖在格子內</h4>
+    <div class="prose">
+      <p>照搬 Faster R-CNN 的中心修正 \(x=A_x+A_w\,d_x\) 時，\(d_x\) 沒有上下限：\(d_x=1\) 就把框往右推一整個 anchor 寬。訓練初期權重是隨機的，框可能被推到圖上任何地方，論文說模型因此很不穩定，要花很久才能學到合理的位置。</p>
+      <p>YOLOv2 改成預測<strong>相對於所在格子</strong>的位置，並用 sigmoid 限制在 0 到 1：</p>
+    </div>
+    <div class="formula">\[ b_x=\sigma(t_x)+c_x,\quad b_y=\sigma(t_y)+c_y,\quad b_w=p_w\,e^{t_w},\quad b_h=p_h\,e^{t_h},\quad P(\text{物體})\cdot\text{IoU}(b,\text{物體})=\sigma(t_o) \]</div>
+    <div class="prose">
+      <p>（\(c_x,c_y\)：格子左上角，以格為單位；\(p_w,p_h\)：k-means 挑出的 anchor 寬高；\(t\)：網路輸出；\(\sigma(t_o)\)：objectness，代表「有物體的機率 × 預測框和物體的 IoU」。）</p>
+      <p><strong>算一個例子</strong>：格子 \((c_x,c_y)=(6,6)\)（13×13 的正中央），網路輸出 \(t_x=0.4\)，\(\sigma(0.4)=0.599\)，所以 \(b_x=6.599\) 格，換成像素是 \(6.599\times32=211.2\)。不管 \(t_x\) 多大，\(b_x\) 都在 6 到 7 格之間，也就是 192 到 224 像素。</p>
+    </div>
+
+    <h3>⑥ passthrough 層：75.4（+1.0）</h3>
+    <div class="prose">
+      <p><strong>問題</strong>：13×13 的特徵圖對大物體夠用，但小物體在這麼粗的格子裡容易被忽略。SSD 的解法是在多張特徵圖上各自預測；YOLOv2 只在 13×13 預測，但<strong>把前面更細的 26×26 特徵「搬」過來一起用</strong>。</p>
+      <p><strong>做法</strong>：取 26×26×512 的特徵圖，把每個 2×2 的相鄰位置<strong>疊到通道方向</strong>（space-to-depth，也叫 reorg）：寬高各減半，通道變 4 倍，得到 13×13×2048，再和原本 13×13 的特徵沿通道方向串接（concatenate）。這樣不丟任何數值，只是換個排法，讓 13×13 的每一格都帶著原本 2×2 個細格子的資訊。</p>
+    </div>
+    <div class="demo">
+      <h4>示範：space-to-depth 怎麼把 4×4×1 變成 2×2×4</h4>
+      <div class="s2d" id="s2d"></div>
+      <p class="hint">左邊每個 2×2 區塊裡的四個位置（四種顏色）各自被收集成一個通道。26×26×512 套同樣的規則，就變成 13×13×(512×4) = 13×13×2048。論文說這一項帶來約 1% 的提升。（官方 Darknet 實作是先用 1×1 卷積把 512 壓到 64 通道，再做 space-to-depth 得到 13×13×256，概念相同。）</p>
+    </div>
+    <div class="box tip"><b class="t">passthrough 不是 ResNet 的捷徑</b><p>ResNet 的捷徑是把兩個<b>同形狀</b>的特徵<b>相加</b>；passthrough 是先重排形狀，再沿通道<b>串接</b>。概念上比較接近 DenseNet 的串接，或 FPN 那種「把細的特徵帶到粗的特徵圖」的想法。</p></div>
+
+    <h3>⑦ 多尺度訓練（multi-scale training）：76.8（+1.4）</h3>
+    <div class="prose">
+      <p>因為 YOLOv2 已經是全卷積（沒有全連接層），它可以接受任何是 32 倍數的輸入大小。訓練時<strong>每 10 個 batch 就隨機換一次輸入大小</strong>，從 {320, 352, …, 608} 這 10 種中挑。輸入 320 時輸出 10×10，608 時輸出 19×19，用的是同一組權重。</p>
+      <p>這等於一種資料增強：網路看過各種解析度的物體，對大小變化更穩健。而且<strong>同一個模型可以在測試時選不同大小</strong>：輸入小就快，輸入大就準。</p>
+    </div>
+    <div class="demo">
+      <h4>示範：輸入大小、輸出格數和速度的關係</h4>
+      <div class="ctrls"><div class="ctrl"><label for="ms-s">輸入大小</label><input type="range" id="ms-s" min="0" max="9" value="3"><output id="ms-sv"></output></div></div>
+      <div class="two"><div class="cv"><canvas id="cv-ms"></canvas></div><div class="out" id="ms-out"></div></div>
+      <p class="hint">圖中的五個點是論文 Table 3：同一個訓練好的 YOLOv2，只改測試時的輸入大小，在 VOC 2007 上的 mAP 和速度（Titan X GPU）。</p>
+    </div>
+
+    <h3>最後一欄 hi-res detector：78.6（+1.8）</h3>
+    <div class="prose">
+      <p>不是新的技術，而是測試時把輸入放大到 <b>544×544</b>（輸出 17×17）。模型和權重都和 416 版一樣，因為多尺度訓練時已經看過這種大小。代價是速度：416 時每秒 67 張、76.8 mAP；544 時每秒 40 張、78.6 mAP。論文摘要裡的兩組數字就是這兩個設定。</p>
+    </div>
+
+    <h3>整理：每一項屬於哪一類</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>改進</th><th>類型</th><th>mAP 變化</th><th>影響推論速度嗎</th></tr></thead>
+      <tbody>
+        <tr><td>batch norm</td><td>訓練與正則化</td><td class="num">+2.4</td><td>幾乎不影響（BN 可以併入卷積權重）</td></tr>
+        <tr><td>hi-res classifier</td><td>預訓練方式</td><td class="num">+3.7</td><td>不影響</td></tr>
+        <tr><td>convolutional + anchor boxes</td><td>輸出結構</td><td class="num">−0.3（召回 +7%）</td><td>輸入 448 → 416，略快</td></tr>
+        <tr><td>new network</td><td>骨幹</td><td class="num">+0.4</td><td><b>大幅加快</b>（運算量少約 35%）</td></tr>
+        <tr><td>dimension priors + location prediction</td><td>框的表示方式</td><td class="num">+4.8</td><td>不影響</td></tr>
+        <tr><td>passthrough</td><td>特徵融合</td><td class="num">+1.0</td><td>略增</td></tr>
+        <tr><td>multi-scale</td><td>訓練資料增強</td><td class="num">+1.4</td><td>不影響</td></tr>
+        <tr><td>hi-res detector</td><td>測試設定</td><td class="num">+1.8</td><td>變慢（67 → 40 FPS）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn"><b class="t">讀消融表的注意事項</b><p>每一欄的提升是「在前面所有改進都已經加上之後」再加這一項的效果，順序換了，數字也會不同，所以不能把各項單獨相加去推算「只加某一項會變多少」。另外，③ 和 ⑤ 都是兩項一起加的，表格本身無法分開它們各自的貢獻。</p></div>
+  </section>
+
+  <section class="sec" id="s20">
+    <div class="label">第 20 節</div>
+    <h2>YOLOv3：Darknet-53 與 FPN 多尺度預測</h2>
+    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>YOLOv3: An Incremental Improvement</b>，Joseph Redmon、Ali Farhadi，arXiv 2018 年 4 月（技術報告）。多尺度預測的想法來自 <b>Feature Pyramid Networks for Object Detection</b>（FPN），Tsung-Yi Lin 等人，arXiv 2016 年 12 月、CVPR 2017。</p></div>
+    <div class="prose"><p>YOLOv3 的標題就說明了它的定位：「一點一點的改進」。它沒有全新的想法，而是把當時好用的技巧組合起來。和 YOLOv2 相比的主要改變：</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>YOLOv2</th><th>YOLOv3</th></tr></thead>
+      <tbody>
+        <tr><td>骨幹</td><td>Darknet-19（19 層卷積）</td><td><b>Darknet-53</b>（53 層卷積，加入殘差連接）</td></tr>
+        <tr><td>預測用的特徵圖</td><td>1 張（13×13），加上 passthrough</td><td><b>3 張</b>（13×13、26×26、52×52），用 FPN 式的上採樣串接</td></tr>
+        <tr><td>anchor</td><td>5 個（k-means）</td><td>9 個（k-means），每個尺度分 3 個</td></tr>
+        <tr><td>類別預測</td><td>softmax（一個框只能屬於一類）</td><td>每類各一個 <b>sigmoid</b>（二元交叉熵），一個框可以同時屬於多類</td></tr>
+        <tr><td>每個尺度的輸出（COCO）</td><td>13×13×(5×85)</td><td>N×N×(3×(4+1+80)) = N×N×255</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Darknet-53：更深，但仍然快</h3>
+    <div class="prose">
+      <p>Darknet-53 由 3×3 和 1×1 卷積交替組成，並加上 ResNet 式的<strong>殘差連接</strong>（每兩層卷積的輸出加回它們的輸入），所以可以堆到 53 層還訓練得動。它<strong>不用池化</strong>，改用 stride 2 的卷積縮小特徵圖。論文的比較（ImageNet，256×256 輸入，Titan X）：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>骨幹</th><th>Top-1</th><th>Top-5</th><th>運算量（十億次）</th><th>FPS</th></tr></thead>
+      <tbody>
+        <tr><td>Darknet-19</td><td class="num">74.1</td><td class="num">91.8</td><td class="num">7.29</td><td class="num">171</td></tr>
+        <tr><td>ResNet-101</td><td class="num">77.1</td><td class="num">93.7</td><td class="num">19.7</td><td class="num">53</td></tr>
+        <tr><td>ResNet-152</td><td class="num">77.6</td><td class="num">93.8</td><td class="num">29.4</td><td class="num">37</td></tr>
+        <tr><td><b>Darknet-53</b></td><td class="num">77.2</td><td class="num">93.8</td><td class="num">18.7</td><td class="num"><b>78</b></td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>準確率和 ResNet-152 差不多，速度快約 2 倍。</p></div>
+
+    <h3>為什麼需要特徵金字塔</h3>
+    <div class="prose">
+      <p>CNN 越深的層，<strong>語意越強</strong>（知道「這是一隻狗」）但<strong>解析度越低</strong>（一格對應很大一塊，小物體被壓成一兩個像素）；越淺的層解析度高，但只懂邊緣、紋理這類低階特徵。偵測要同時找大物體和小物體，就需要「又高解析度、又有強語意」的特徵。FPN 論文比較了四種做法：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>做法</th><th>怎麼做</th><th>問題</th></tr></thead>
+      <tbody>
+        <tr><td>影像金字塔</td><td>把輸入縮放成好幾個大小，各跑一次網路</td><td>準，但計算量是好幾倍，太慢</td></tr>
+        <tr><td>單一特徵圖</td><td>只用最後一層預測（YOLOv1、v2、Faster R-CNN）</td><td>小物體容易漏掉</td></tr>
+        <tr><td>多層各自預測</td><td>在不同深度的特徵圖上各自預測（SSD）</td><td>淺層解析度高但語意弱，小物體的預測不夠好</td></tr>
+        <tr><td><b>FPN</b></td><td>把深層的語意<b>往下傳</b>到淺層，再在每一層預測</td><td>幾乎不增加計算量，每一層都兼具解析度和語意</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>FPN 的結構：由下而上、由上而下、橫向連接</h3>
+    <div class="steps">
+      <div><div><strong>由下而上（bottom-up）</strong>：就是骨幹網路本身。每次縮小一半得到一層，例如步長 4、8、16、32 的 C2、C3、C4、C5（C 代表骨幹每個階段最後的輸出）。</div></div>
+      <div><div><strong>由上而下（top-down）</strong>：從最深、最粗的一層開始，<b>上採樣 2 倍</b>（原始 FPN 用最近鄰插值），把強語意帶到下一個解析度。</div></div>
+      <div><div><strong>橫向連接（lateral connection）</strong>：骨幹同解析度的那一層 \(C_i\) 先用 1×1 卷積把通道數統一（原始 FPN 用 256），再和上採樣的結果<b>逐元素相加</b>。最後用 3×3 卷積消除上採樣造成的鋸齒感，得到 \(P_i\)。</div></div>
+    </div>
+    <div class="formula">\[ P_5=\text{Conv}_{1\times1}(C_5),\qquad P_i=\text{Conv}_{3\times3}\Big(\text{Up}_{\times2}(P_{i+1})+\text{Conv}_{1\times1}(C_i)\Big),\quad i=4,3,2 \]</div>
+    <div class="demo">
+      <h4>示意圖：FPN 與 YOLOv3 的版本</h4>
+      <div class="btns" id="fpn-mode"></div>
+      <div class="cv"><canvas id="cv-fpn"></canvas></div>
+      <p class="hint">左邊一欄是骨幹（由下而上），右邊一欄是由上而下的路徑。原始 FPN 用「相加」合併，每一層都輸出 256 通道；YOLOv3 用「串接」合併，並只在三個尺度預測。</p>
+    </div>
+    <h3>YOLOv3 怎麼用這個想法</h3>
+    <div class="prose">
+      <p>YOLOv3 在 416×416 輸入下的流程：</p>
+    </div>
+    <div class="steps">
+      <div><div>Darknet-53 走到最深處（步長 32），經過幾層卷積後輸出 <b>13×13×255</b>：負責<b>大物體</b>。</div></div>
+      <div><div>把那幾層卷積的特徵（在輸出層之前）先 1×1 卷積再<b>上採樣 2 倍</b>變成 26×26，和 Darknet-53 中間步長 16 的特徵圖<b>沿通道串接</b>，再經過幾層卷積輸出 <b>26×26×255</b>：負責<b>中等物體</b>。</div></div>
+      <div><div>同樣再上採樣一次，和步長 8 的特徵圖串接，輸出 <b>52×52×255</b>：負責<b>小物體</b>。</div></div>
+    </div>
+    <div class="prose">
+      <p>和原始 FPN 的差別是：YOLOv3 用<strong>串接（concatenate）</strong>而不是相加，所以通道數不必先統一。三個尺度共 \((13^2+26^2+52^2)\times3=10{,}647\) 個預測框（第 18 節）。</p>
+      <p>9 個 anchor 用 k-means 從 COCO 挑出，依大小分給三個尺度（寬×高，像素，以 416 輸入為準）：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>尺度</th><th>步長</th><th>anchor</th><th>適合</th></tr></thead>
+      <tbody>
+        <tr><td class="num">52×52</td><td class="num">8</td><td class="num">10×13、16×30、33×23</td><td>小物體</td></tr>
+        <tr><td class="num">26×26</td><td class="num">16</td><td class="num">30×61、62×45、59×119</td><td>中等物體</td></tr>
+        <tr><td class="num">13×13</td><td class="num">32</td><td class="num">116×90、156×198、373×326</td><td>大物體</td></tr>
+      </tbody>
+    </table></div>
+    <div class="demo">
+      <h4>示範：一個物體會由哪個尺度、哪個 anchor 負責？</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="y3-w">物體寬</label><input type="range" id="y3-w" min="6" max="416" value="40"><output id="y3-wv"></output></div>
+        <div class="ctrl"><label for="y3-h">物體高</label><input type="range" id="y3-h" min="6" max="416" value="90"><output id="y3-hv"></output></div>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-y3"></canvas></div><div class="out" id="y3-out"></div></div>
+      <p class="hint">YOLOv3 訓練時，每個標註框只配給形狀 IoU 最高的<b>一個</b> anchor（把中心對齊後比較），由那個 anchor 所在的尺度、物體中心所在的格子負責預測。其他 IoU 超過 0.5 但不是最佳的 anchor，在 objectness 的 loss 中被忽略（不算正樣本，也不算負樣本）。YOLOv4 把這條規則放寬了，見第 22 節。</p>
+    </div>
+    <div class="box tip"><b class="t">FPN 用在 Faster R-CNN 時</b><p>FPN 原論文也把它接到 Faster R-CNN：RPN 在 P2 到 P6 每一層都放 anchor（每層一種大小、3 種長寬比）；RoI Pooling 時依候選框大小決定從哪一層取特徵：\(k=\lfloor k_0+\log_2(\sqrt{wh}/224)\rfloor\)，\(k_0=4\)。也就是 224×224 的框從 P4 取，大一倍的框從 P5 取，小一半的從 P3 取。在 COCO 上，FPN 讓 Faster R-CNN 的 AP 明顯提升，尤其是小物體。</p></div>
+
+    <h3>其他改變與結果</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>類別用 sigmoid</strong>：每個類別一個獨立的二元分類器。在有重疊標籤的資料集（例如 Open Images 裡同一個人可以同時是「女人」和「人」），softmax 會強迫只選一類，sigmoid 則允許多標籤。</li>
+        <li><strong>objectness 也用 sigmoid</strong>：最佳 anchor 的目標是 1，IoU &gt; 0.5 但不是最佳的忽略，其餘是 0。</li>
+        <li><strong>沒有成功的嘗試</strong>：論文直接列出了試過但沒效的做法，例如加上 Focal Loss（mAP 反而降了約 2 點）、中心座標改用線性預測取代 sigmoid。</li>
+      </ul>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>模型（COCO test-dev）</th><th>AP（50-95）</th><th>AP50</th><th>每張時間</th></tr></thead>
+      <tbody>
+        <tr><td>YOLOv3-320</td><td class="num">28.2</td><td class="num">51.5</td><td class="num">22 ms</td></tr>
+        <tr><td>YOLOv3-416</td><td class="num">31.0</td><td class="num">55.3</td><td class="num">29 ms</td></tr>
+        <tr><td>YOLOv3-608</td><td class="num">33.0</td><td class="num">57.9</td><td class="num">51 ms</td></tr>
+        <tr><td>RetinaNet-101-800</td><td class="num">37.8</td><td class="num">57.5</td><td class="num">198 ms</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>看 AP（mAP50-95），YOLOv3 不如 RetinaNet；但看 AP50，YOLOv3-608 和 RetinaNet 差不多，速度卻快將近 4 倍。也就是說：YOLOv3 找物體的能力很好，只是框得沒那麼精準（IoU 門檻越高越吃虧）。這也說明了第 24 節提醒的：比較時一定要看清楚是哪一種 mAP。</p></div>
+  </section>
+
+  <section class="sec" id="s21">
+    <div class="label">第 21 節</div>
+    <h2>不改模型，怎麼把訓練做得更好</h2>
+    <div class="prose">
+      <p>模型架構固定之後，還有很多地方可以讓結果變好，而且這些技巧<strong>只增加訓練成本，推論時完全免費</strong>。YOLOv4 論文把這類方法叫做 <strong>Bag of Freebies</strong>（免費禮包）。可以分成五個方向：</p>
+    </div>
+
+    <h3>1. 資料與標註（Data &amp; Labels）</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>修正錯誤或模稜兩可的標註</strong>：資料集裡難免有標錯類別、框歪掉、漏標的情況。先找出模型「很有把握卻和標註不一致」的樣本人工檢查，常常比改模型更有效。漏標的物體會被當成背景，等於在教模型「這不是物體」。</li>
+        <li><strong>依類別抽樣或加權（class-aware sampling / reweighting）</strong>：稀有類別出現次數少，模型練習的機會也少。可以讓稀有類別的圖片被抽到的機率高一點，或在 loss 中給它較大的權重。</li>
+        <li><strong>資料增強（data augmentation）</strong>：翻轉、縮放、裁切、顏色變化，以及 Mosaic、MixUp、CutMix 這類把多張圖混在一起的方法（第 22 節）。目的是讓模型看過更多變化，不要只記住訓練圖。偵測時要記得<b>框也要跟著轉換</b>。</li>
+      </ul>
+    </div>
+
+    <h3>2. 損失函數與目標（Losses &amp; Targets）</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>Label smoothing（標籤平滑）</strong>：把 one-hot 標籤「軟化」，不要求模型對正確類別給出 100% 的機率。</li>
+      </ul>
+    </div>
+    <div class="formula">\[ y_\text{smooth}=(1-\varepsilon)\,y_\text{one-hot}+\frac{\varepsilon}{K}\qquad\text{例如 }K=5,\ \varepsilon=0.1:\ [0,1,0,0,0]\to[0.02,\,0.92,\,0.02,\,0.02,\,0.02] \]</div>
+    <div class="prose">
+      <p>（\(K\)：類別數；\(\varepsilon\)：平滑程度。）模型不必把正確類別的 logit 推到無限大，可以減少過度自信、改善泛化。</p>
+      <ul>
+        <li><strong>類別平衡的 loss</strong>：類別不平衡，或大量簡單的背景樣本主導 loss 時使用。例如 Focal Loss 讓已經分對的簡單樣本 loss 變小，把注意力留給難的樣本（RetinaNet 用它解決單階段偵測的背景過多問題）。</li>
+        <li><strong>一致性 loss（consistency loss）</strong>：要求模型對「應該相同」的輸入給出一致的預測，例如同一張圖的兩種增強版本，或影片中相鄰兩幀（物體不會在一幀之間突然消失或跳走）。</li>
+      </ul>
+    </div>
+
+    <h3>3. 優化器與學習率排程（Optimization &amp; Schedules）</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>學習率排程（LR scheduler）</strong>：學習率通常一開始先 <b>warmup</b>（從很小慢慢升高，避免一開始梯度太亂），之後逐漸降低。常見有階梯式（step）和餘弦退火（cosine，第 22 節有示範）。</li>
+        <li><strong>AdamW</strong>：Adam 加上「分離式」的權重衰減（decoupled weight decay）。原本 Adam 把 L2 正則化加在梯度裡，會被自適應學習率縮放，效果變形；AdamW 把權重衰減直接作用在參數上：\(\theta\leftarrow\theta-\eta\,(\text{Adam 更新量}+\lambda\theta)\)，正則化效果比較穩定。</li>
+      </ul>
+    </div>
+
+    <h3>4. 正則化（Regularization）</h3>
+    <div class="prose">
+      <p>目的是減少過擬合、提升泛化能力。</p>
+      <ul>
+        <li><strong>MixUp</strong>：把兩張圖按比例疊加，標籤也按同樣比例混合：\(\tilde x=\lambda x_i+(1-\lambda)x_j,\ \tilde y=\lambda y_i+(1-\lambda)y_j\)，\(\lambda\) 從 Beta 分佈抽。偵測時兩張圖的框都保留。</li>
+        <li><strong>CutMix</strong>：把一張圖的一塊矩形剪下來，貼到另一張圖上，標籤依面積比例混合。比 MixUp 更自然（每個像素都來自真實圖片），也逼模型看物體的其他部位，而不是只認最明顯的一塊。兩者都<b>幾乎不花成本、效果又好</b>。</li>
+        <li><strong>權重的指數移動平均（EMA of weights）</strong>：訓練時另外維護一份參數的移動平均，評估和部署時用這份平均參數：</li>
+      </ul>
+    </div>
+    <div class="formula">\[ \theta_\text{EMA}\leftarrow d\cdot\theta_\text{EMA}+(1-d)\cdot\theta\qquad(d\text{ 常用 }0.999\text{ 到 }0.9999) \]</div>
+    <div class="prose"><p>每一步的參數都帶著一點雜訊，平均之後比較平滑，通常比最後一步的參數更準、更穩定。YOLOv5 之後的 YOLO 幾乎都預設開啟。</p></div>
+
+    <h3>5. 評估（Evaluation）</h3>
+    <div class="prose">
+      <ul>
+        <li><strong>用穩健的指標做 early stopping</strong>：不要只看 loss。loss 下降不代表 mAP 上升，應該用真正在意的指標（F1、mAP、AUC，第 24 節）決定哪個 epoch 最好。</li>
+        <li><strong>信心校準（confidence calibration）</strong>：深度網路常常過度自信，說 0.9 的時候實際只對 70%。如果需要可靠的機率（例如醫療、要設定門檻），可以用 <b>temperature scaling</b>：在驗證集上找一個溫度 \(T\)，把 logits 除以 \(T\) 再 softmax，\(T&gt;1\) 會讓機率變得比較保守。它只改機率，不改排序，所以準確率和 mAP 不變。</li>
+        <li><strong>K-fold 或重複跑多次（至少 3 個隨機種子）</strong>：同一個設定換個隨機種子，mAP 可能差好幾個點。只跑一次就說「這個技巧有效」，可能只是運氣好。報告平均值和標準差比較可靠。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="s22">
+    <div class="label">第 22 節</div>
+    <h2>YOLOv4：Bag of Freebies 與偵測器的訓練技巧</h2>
+    <div class="box amber" style="margin-top:0;margin-bottom:14px"><b class="t">論文</b><p><b>YOLOv4: Optimal Speed and Accuracy of Object Detection</b>，Alexey Bochkovskiy、Chien-Yao Wang、Hong-Yuan Mark Liao，arXiv 2020 年 4 月。在 COCO 上達到 43.5% AP（65.7% AP50），Tesla V100 上約每秒 65 張。</p></div>
+    <div class="prose">
+      <p>YOLOv4 的架構以 YOLOv3 為基礎，主要貢獻是<strong>系統性地測試大量技巧</strong>，找出最好的組合。論文把技巧分成兩類：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Bag of Freebies（免費禮包）</th><th>Bag of Specials（特製禮包）</th></tr></thead>
+      <tbody>
+        <tr><td>定義</td><td>只改訓練方法、只增加<b>訓練</b>成本</td><td>改動模型或後處理，<b>推論</b>成本略增，但準確率明顯提升</td></tr>
+        <tr><td>例子</td><td>資料增強、loss、正則化、學習率排程</td><td>新的激活函數、注意力模組、特徵融合、NMS 改良</td></tr>
+        <tr><td>推論速度</td><td>完全不變</td><td>稍微變慢</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>用在</th><th>Bag of Freebies</th></tr></thead>
+      <tbody>
+        <tr><td>骨幹（backbone）</td><td>CutMix 與 Mosaic 資料增強、DropBlock、類別標籤平滑（class label smoothing）</td></tr>
+        <tr><td>偵測器（detector）</td><td>CIoU loss、CmBN、DropBlock、Mosaic、Self-Adversarial Training、消除格子敏感度、餘弦退火學習率、一個標註框配多個 anchor（另外還有用基因演算法找超參數、隨機訓練尺寸）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>下面逐一說明偵測器的 8 項技巧。</p></div>
+
+    <h3>1. CIoU loss：直接最佳化框的重疊程度</h3>
+    <div class="prose">
+      <p>早期 YOLO 用 \(x,y,w,h\) 四個數字各自的平方誤差當框的 loss。問題是：四個數字的誤差加起來小，不代表 IoU 高；而且大框、小框的誤差尺度不同。既然評估看的是 IoU，那就直接拿 IoU 當 loss。這條路一路演進了四代：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>loss</th><th>公式</th><th>解決了什麼</th></tr></thead>
+      <tbody>
+        <tr><td>IoU loss</td><td>\(1-\text{IoU}\)</td><td>直接對應評估指標，對尺度不敏感。但兩框<b>不重疊時 IoU = 0</b>，loss 恆為 1，梯度是 0，不知道往哪移</td></tr>
+        <tr><td>GIoU loss</td><td>\(1-\text{IoU}+\dfrac{|C\setminus(A\cup B)|}{|C|}\)</td><td>\(C\) 是同時包住兩框的最小矩形。不重疊時，兩框離越遠 \(C\) 越大、loss 越大，有梯度了。但兩框重疊或包含時收斂慢</td></tr>
+        <tr><td>DIoU loss</td><td>\(1-\text{IoU}+\dfrac{\rho^2(b,b^{gt})}{c^2}\)</td><td>\(\rho\) 是兩框<b>中心點的距離</b>，\(c\) 是 \(C\) 的對角線長。直接拉近中心，收斂快很多</td></tr>
+        <tr><td><b>CIoU loss</b></td><td>\(1-\text{IoU}+\dfrac{\rho^2}{c^2}+\alpha v\)</td><td>再加上<b>長寬比</b>的一致性。重疊面積、中心距離、長寬比三者都考慮</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">\[ v=\frac{4}{\pi^2}\Big(\arctan\frac{w^{gt}}{h^{gt}}-\arctan\frac{w}{h}\Big)^2,\qquad \alpha=\frac{v}{(1-\text{IoU})+v} \]</div>
+    <div class="prose"><p>（\(v\) 量長寬比差多少，介於 0 和 1；\(\alpha\) 是權重：重疊還很少時先專心拉近位置，重疊夠多之後長寬比的權重才變大。）DIoU、CIoU 出自 Zheng 等人的論文（AAAI 2020）。</p></div>
+    <div class="demo">
+      <h4>示範：移動琥珀色的預測框，比較四種 loss</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="ci-x">中心 x</label><input type="range" id="ci-x" min="20" max="280" value="230"><output id="ci-xv"></output></div>
+        <div class="ctrl"><label for="ci-y">中心 y</label><input type="range" id="ci-y" min="20" max="280" value="120"><output id="ci-yv"></output></div>
+        <div class="ctrl"><label for="ci-w">寬</label><input type="range" id="ci-w" min="10" max="200" value="60"><output id="ci-wv"></output></div>
+        <div class="ctrl"><label for="ci-h">高</label><input type="range" id="ci-h" min="10" max="200" value="60"><output id="ci-hv"></output></div>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-ci"></canvas></div><div class="out" id="ci-out"></div></div>
+      <p class="hint">一開始兩框不重疊：IoU loss 卡在 1，往哪移都一樣；GIoU、DIoU、CIoU 都會隨距離變小而下降。再試試把預測框移到綠框中心、但形狀改成很扁：IoU 和 DIoU 只反映面積，CIoU 的長寬比項 v 會明顯變大。</p>
+    </div>
+
+    <h3>2. CmBN（Cross mini-Batch Normalization）</h3>
+    <div class="prose">
+      <p>BN（第 19 節）需要夠大的 batch 才能估準平均和變異數。但偵測影像很大，一張 GPU 常常一次只放得下幾張圖。Darknet 的做法是把一個 batch（例如 64 張）切成好幾個 mini-batch（例如 16 份、每份 4 張）依序算，梯度累積到整個 batch 跑完才更新一次權重。</p>
+      <ul>
+        <li><strong>一般 BN</strong>：每個 mini-batch 只用自己那 4 張圖算統計量，估得不準。</li>
+        <li><strong>CBN</strong>（Cross-Iteration BN）：把<b>前幾次迭代</b>的統計量也拿來用，並補償權重已經改變的影響。</li>
+        <li><strong>CmBN</strong>：YOLOv4 提出的簡化版，只在<b>同一個 batch 內的各個 mini-batch 之間</b>累積統計量。因為同一個 batch 內權重還沒更新，不需要補償。</li>
+      </ul>
+      <p>效果是：單張 GPU、小 mini-batch 也能得到比較穩定的 BN 統計量。</p>
+    </div>
+
+    <h3>3. DropBlock：卷積網路用的 dropout</h3>
+    <div class="prose">
+      <p>Dropout 隨機丟掉個別神經元，在全連接層很有效。但卷積特徵圖上相鄰的位置高度相關：丟掉一個點，旁邊的點幾乎帶著同樣的資訊，網路很容易「補回來」，正則化效果很弱。<strong>DropBlock</strong>（Ghiasi 等人，NeurIPS 2018）改成丟掉<b>一整塊連續區域</b>（block_size × block_size），逼網路從其他區域找證據，例如看不到狗頭時，學會從身體和腿認出狗。</p>
+    </div>
+    <div class="formula">\[ \gamma=\frac{1-\text{keep\_prob}}{\text{block\_size}^2}\cdot\frac{\text{feat\_size}^2}{(\text{feat\_size}-\text{block\_size}+1)^2} \]</div>
+    <div class="prose"><p>（\(\gamma\)：每個位置成為「方塊中心」的機率，算法是讓被丟掉的總比例大約等於 \(1-\text{keep\_prob}\)。訓練時 keep_prob 通常從 1 慢慢降到 0.9 左右；推論時不丟任何東西。）</p></div>
+    <div class="demo">
+      <h4>示範：dropout 和 DropBlock 丟掉的位置長什麼樣</h4>
+      <div class="ctrls">
+        <div class="btns" id="db-mode"></div>
+        <div class="ctrl"><label for="db-k">keep_prob</label><input type="range" id="db-k" min="0.7" max="1" step="0.01" value="0.85"><output id="db-kv"></output></div>
+        <div class="ctrl"><label for="db-b">block_size</label><input type="range" id="db-b" min="1" max="7" step="2" value="5"><output id="db-bv"></output></div>
+        <button class="btn" id="db-r">重新抽一次</button>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-db"></canvas></div><div class="out" id="db-out"></div></div>
+    </div>
+
+    <h3>4. Mosaic 資料增強</h3>
+    <div class="prose">
+      <p>把<strong>四張訓練圖</strong>各自縮放、裁切後拼成一張。拼接點隨機決定，標註框也跟著縮放、平移，被切到畫面外的部分裁掉。好處：</p>
+      <ul>
+        <li>物體出現在不尋常的背景和位置，模型不會只靠「狗通常在草地上」這種背景線索。</li>
+        <li>每張圖等於包含 4 張圖的內容，物體被縮小，小物體的訓練樣本變多。</li>
+        <li>BN 每次算統計量時看到 4 張圖的內容，所以 mini-batch 可以小一點（和 CmBN 的目的相同）。</li>
+      </ul>
+      <p>它和 CutMix 的差別：CutMix 是兩張圖、貼一塊；Mosaic 是四張圖、拼四格。</p>
+    </div>
+    <div class="demo">
+      <h4>示範：四張圖拼成一張</h4>
+      <div class="ctrls"><button class="btn" id="mo-r">換一個拼接點</button></div>
+      <div class="two"><div class="cv"><canvas id="cv-mo"></canvas></div><div class="out" id="mo-out"></div></div>
+    </div>
+
+    <h3>5. Self-Adversarial Training（SAT，自我對抗訓練）</h3>
+    <div class="prose">
+      <p>一種資料增強，分兩個階段：</p>
+      <ol>
+        <li><strong>先攻擊自己</strong>：用目前的網路做一次前向與反向傳播，但這次<b>不更新權重，而是更新輸入影像</b>：沿著梯度方向微調像素，讓網路「以為圖上沒有物體」。這就是對抗攻擊（adversarial attack），只是攻擊者是網路自己。</li>
+        <li><strong>再正常訓練</strong>：用這張被改過的影像，照原本的標註框正常訓練，要求網路仍然要找出物體。</li>
+      </ol>
+      <p>這樣網路會學到不依賴那些「容易被騙」的細微特徵，對雜訊和擾動比較穩健。代價是每一步要多一次前向與反向傳播。</p>
+    </div>
+
+    <h3>6. 消除格子敏感度（Eliminate grid sensitivity）</h3>
+    <div class="prose">
+      <p>YOLOv2、v3 的中心座標是 \(b_x=\sigma(t_x)+c_x\)（第 18 節）。sigmoid 的輸出在 0 和 1 之間，但<b>永遠到不了</b> 0 和 1：物體中心剛好在格子邊緣時，\(t_x\) 必須趨近正負無限大，網路很難學到，這就是「格子敏感度」。YOLOv4 的解法是把 sigmoid 乘上一個大於 1 的係數 \(s\)，並往中間平移：</p>
+    </div>
+    <div class="formula">\[ b_x=s\cdot\sigma(t_x)-\frac{s-1}{2}+c_x \]</div>
+    <div class="prose"><p>輸出範圍變成 \(-\frac{s-1}{2}\) 到 \(1+\frac{s-1}{2}\)，略超出格子邊界，所以格子邊緣變成「有限的 \(t_x\) 就能達到」的值。官方 Darknet 設定在三個尺度用 \(s\) = 1.2、1.1、1.05；後來的 YOLOv5 用 \(2\sigma(t_x)-0.5\)，也就是 \(s=2\)。</p></div>
+    <div class="demo">
+      <h4>示範：要讓中心落在格子邊緣，t 要多大？</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="gs-s">係數 s</label><input type="range" id="gs-s" min="1" max="2" step="0.05" value="1.2"><output id="gs-sv"></output></div>
+        <div class="ctrl"><label for="gs-p">目標位置</label><input type="range" id="gs-p" min="0.5" max="1" step="0.01" value="0.99"><output id="gs-pv"></output></div>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-gs"></canvas></div><div class="out" id="gs-out"></div></div>
+    </div>
+
+    <h3>7. 餘弦退火學習率（cosine scheduler）</h3>
+    <div class="prose">
+      <p>學習率不是固定值，而是沿著餘弦曲線從最大值平滑地降到最小值：</p>
+    </div>
+    <div class="formula">\[ \eta_t=\eta_\text{min}+\frac12(\eta_\text{max}-\eta_\text{min})\Big(1+\cos\frac{\pi\,t}{T}\Big) \]</div>
+    <div class="prose">
+      <p>（\(t\)：目前第幾步；\(T\)：總步數。）一開始降得慢，讓模型用大步伐探索；中段降得快；最後在很小的學習率附近慢慢收斂。比起階梯式（每隔幾個 epoch 突然除以 10）更平滑，也少了「在哪幾個 epoch 降」這個超參數。它出自 SGDR（Loshchilov、Hutter，ICLR 2017），原論文還有「<b>熱重啟</b>」（warm restarts）：降到底之後跳回最大值重新開始，每一輪週期可以越來越長，幫助跳出不好的局部最小值。實務上常再搭配一開始的 warmup。</p>
+    </div>
+    <div class="demo">
+      <h4>示範：三種學習率排程</h4>
+      <div class="ctrls"><div class="btns" id="cs-m"></div><button class="btn" id="cs-w" aria-pressed="true">加上 warmup</button></div>
+      <div class="cv"><canvas id="cv-cs"></canvas></div>
+    </div>
+
+    <h3>8. 一個標註框配多個 anchor</h3>
+    <div class="prose">
+      <p>YOLOv3 每個標註框只配給形狀 IoU 最高的一個 anchor（第 20 節的示範）。正樣本因此很少，其他形狀也還不錯的 anchor 被白白忽略。YOLOv4 改成：<strong>所有和標註框 IoU 超過門檻的 anchor 都當正樣本</strong>（官方 Darknet 設定門檻是 0.213），一個物體可以由好幾個 anchor 同時學習。正樣本變多、訓練訊號變強，召回率也比較好。</p>
+      <p>注意這是<b>訓練時</b>怎麼分配標籤的規則；推論時本來就每個 anchor 都會輸出預測，最後靠 NMS 去掉重複。</p>
+    </div>
+
+    <h3>補充：YOLOv4 的 Bag of Specials（模型改動，詳見第 23 節）</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>模組</th><th>一句話</th></tr></thead>
+      <tbody>
+        <tr><td>Mish 激活函數</td><td>\(x\cdot\tanh(\ln(1+e^x))\)，平滑、負值不會完全被截掉，取代 Leaky ReLU</td></tr>
+        <tr><td>CSP（Cross Stage Partial）</td><td>把特徵圖的通道分成兩半，一半經過殘差區塊、一半直接繞過，最後再串接。減少重複的梯度資訊與計算量。骨幹因此叫 CSPDarknet53</td></tr>
+        <tr><td>MiWRC</td><td>Multi-input Weighted Residual Connections，多個輸入加權後相加的殘差連接</td></tr>
+        <tr><td>SPP（Spatial Pyramid Pooling）</td><td>同一張特徵圖用好幾種大小的最大池化（stride 1）再串接，大幅擴大感受野、幾乎不變慢</td></tr>
+        <tr><td>SAM（Spatial Attention Module）</td><td>學一張空間注意力圖，強調特徵圖上重要的位置</td></tr>
+        <tr><td>PAN（Path Aggregation Network）</td><td>在 FPN 的「由上而下」之後再加一條「由下而上」的路徑，讓淺層的定位資訊更快傳到深層。YOLOv4 把相加改成串接</td></tr>
+        <tr><td>DIoU-NMS</td><td>NMS 判斷是否重複時，除了 IoU 也考慮中心距離：中心離得遠的兩個框比較可能是不同物體，不急著刪</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b class="t">整理</b><p>YOLOv4 = YOLOv3 的偵測頭 + CSPDarknet53 骨幹 + SPP 與 PAN 頸部（neck）+ 一大包訓練技巧。後來的 YOLOv5 到 v8 也大量沿用這些技巧：Mosaic、CIoU、餘弦排程、EMA、多 anchor 或更彈性的標籤分配。</p></div>
+  </section>
+
+  <section class="sec" id="s23">
+    <div class="label">第 23 節</div>
+    <h2>YOLOv4 的架構：CSPDarknet53、SPP、SAM、PAN</h2>
+    <div class="prose">
+      <p>第 22 節講的是「不改模型」的訓練技巧；這一節拆解 YOLOv4 模型本身。YOLOv4 的架構可以分成三段，這也是之後偵測器常用的分法：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>部分</th><th>YOLOv4 用的</th><th>工作</th></tr></thead>
+      <tbody>
+        <tr><td><b>骨幹（backbone）</b></td><td>CSPDarknet53</td><td>從影像抽取特徵，輸出好幾個解析度的特徵圖</td></tr>
+        <tr><td><b>頸部（neck）</b></td><td>SPP + PAN</td><td>擴大感受野、把不同解析度的特徵互相融合</td></tr>
+        <tr><td><b>頭部（head）</b></td><td>YOLOv3 的偵測頭</td><td>在三個尺度上輸出 3 × (4 + 1 + C) 個通道</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>先認識兩個積木：CBM 與 CBL</h3>
+    <div class="prose"><p>YOLOv4 的架構圖裡到處都是這兩個縮寫，它們只是「卷積 + 批次正規化 + 激活函數」的組合，差別在激活函數：</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>縮寫</th><th>組成</th><th>用在哪</th></tr></thead>
+      <tbody>
+        <tr><td><b>CBM</b></td><td>Conv2D → BN → <b>Mish</b></td><td>骨幹 CSPDarknet53</td></tr>
+        <tr><td><b>CBL</b></td><td>Conv2D → BN → <b>Leaky ReLU</b></td><td>頸部（SPP、PAN）與偵測頭</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">\[ \text{Mish}(x)=x\cdot\tanh\big(\ln(1+e^{x})\big),\qquad \text{Leaky ReLU}(x)=\begin{cases}x & x\ge0\\ 0.1\,x & x&lt;0\end{cases} \]</div>
+    <div class="prose">
+      <p>（\(\ln(1+e^x)\) 叫 softplus，是平滑版的 ReLU。）Mish 在 0 附近是平滑的曲線，負值不會被直接截成 0，而是保留一點點負的輸出，梯度流動比較順。論文的實驗中，骨幹改用 Mish 讓分類準確率提升。代價是計算比 Leaky ReLU 稍慢，所以 YOLOv4 只在骨幹使用。</p>
+      <p>另外兩個積木：<b>Res unit</b>（殘差單元）是「1×1 CBM → 3×3 CBM，再加回輸入」；<b>CSPX</b> 是包含 X 個 Res unit 的 CSP 區塊（下面說明）。CSPDarknet53 的五個階段依序是 CSP1、CSP2、CSP8、CSP8、CSP4，數字就是每個階段裡殘差單元的個數，和 Darknet-53 一樣。</p>
+    </div>
+
+    <h3>整體架構（輸入 608×608、COCO 80 類）</h3>
+    <div class="flow">
+      <div><b>輸入</b><span class="sh">608×608×3</span></div><div class="ar">↓ CBM（32 通道）</div>
+      <div><b>CSP1</b><span class="sh">304×304×64</span></div><div class="ar">↓</div>
+      <div><b>CSP2</b><span class="sh">152×152×128</span></div><div class="ar">↓</div>
+      <div><b>CSP8</b>（輸出 A，給 PAN）<span class="sh">76×76×256</span></div><div class="ar">↓</div>
+      <div><b>CSP8</b>（輸出 B，給 PAN）<span class="sh">38×38×512</span></div><div class="ar">↓</div>
+      <div><b>CSP4</b><span class="sh">19×19×1024</span></div><div class="ar">↓ CBL ×3</div>
+      <div><b>SPP</b>：5、9、13 三種最大池化 + 原圖，串接<span class="sh">19×19×2048 → CBL 壓回 512</span></div><div class="ar">↓</div>
+      <div><b>PAN</b>：由上而下（上採樣、串接 B、A），再由下而上（下採樣、串接）<span class="sh">三個尺度的融合特徵</span></div><div class="ar">↓</div>
+      <div><b>偵測頭</b><span class="sh">76×76×255、38×38×255、19×19×255</span></div>
+    </div>
+    <div class="prose"><p>（255 = 3 × (4 + 1 + 80)。輸入 416×416 時三個尺度是 52、26、13；如果只有 3 個類別，每個尺度的通道數就是 3 × (4 + 1 + 3) = 24。網路上常見的 YOLOv4 架構圖就是以 416 輸入、3 類為例畫的。）</p></div>
+
+    <h3>CSP：把通道切成兩半，一半走捷徑</h3>
+    <div class="prose">
+      <p><strong>CSPNet</strong>（Cross Stage Partial Network，Chien-Yao Wang 等人，CVPR 2020 workshop）觀察到：在 ResNet、DenseNet 這類網路中，大量的梯度資訊在反向傳播時被<b>重複</b>計算，浪費計算量。CSP 的做法是：</p>
+    </div>
+    <div class="steps">
+      <div><div>把輸入用兩個 1×1 卷積，分成<b>兩條各一半通道</b>的路徑。</div></div>
+      <div><div>第一條（part I）<b>什麼都不做</b>，直接繞過。</div></div>
+      <div><div>第二條（part II）經過 N 個殘差單元，再接一個 1×1 卷積。</div></div>
+      <div><div>兩條<b>沿通道串接</b>（concat），最後用 1×1 卷積融合，輸出。</div></div>
+    </div>
+    <div class="prose"><p>這樣一來，昂貴的殘差單元只處理一半的通道，計算量明顯下降；繞過的那一半保留原本的特徵，讓梯度有一條短路徑可以直接流回去，梯度的組合也更多樣。CSPNet 論文報告計算量可以減少約 20%，準確率維持甚至更好。</p></div>
+    <h4 style="margin:14px 0 6px">對照程式碼</h4>
+    <pre><code>class CSPStage(nn.Module):
+    def __init__(self, in_channels, out_channels, num_blocks):
+        super().__init__()
+        # 兩個 1×1 卷積，各自輸出一半的通道
+        self.split_conv0 = Convolutional(out_channels, out_channels // 2, 1)   # part I：直接繞過
+        self.split_conv1 = Convolutional(out_channels, out_channels // 2, 1)   # part II：要經過殘差單元
+        self.blocks_conv = nn.Sequential(
+            *[ConvBlock(out_channels // 2, out_channels // 2) for _ in range(num_blocks)],  # N 個殘差單元
+            Convolutional(out_channels // 2, out_channels // 2, 1)             # 再一個 1×1 卷積
+        )
+        self.concat_conv = Convolutional(out_channels, out_channels, 1)        # 串接後融合
+
+    def forward(self, x):
+        x0 = self.split_conv0(x)            # part I
+        x1 = self.split_conv1(x)            # part II
+        x1 = self.blocks_conv(x1)
+        x = torch.cat([x0, x1], dim=1)      # 沿通道串接：C/2 + C/2 = C
+        return self.concat_conv(x)</code></pre>
+    <div class="prose"><p>（改寫自開源實作 YOLOv4-pytorch 的 CSPDarknet53。完整的實作中，每個階段在這段程式之前還有一層 stride 2 的 3×3 卷積負責把特徵圖縮小一半。<code>dim=1</code> 是 PyTorch 張量 (N, C, H, W) 的通道維度。）</p></div>
+    <div class="demo">
+      <h4>示範：CSP 省了多少？（依上面程式碼的結構估算卷積權重數）</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="csp-c">通道數 C</label><input type="range" id="csp-c" min="0" max="4" value="2"><output id="csp-cv"></output></div>
+        <div class="ctrl"><label for="csp-n">殘差單元 N</label><input type="range" id="csp-n" min="1" max="8" value="8"><output id="csp-nv"></output></div>
+      </div>
+      <div class="out" id="csp-out"></div>
+      <p class="hint">殘差單元以「1×1 卷積 + 3×3 卷積」計算，不含偏差與 BN 參數。一般的階段是 N 個殘差單元都處理全部 C 個通道；CSP 只讓它們處理 C/2 個通道，另外多了幾個便宜的 1×1 卷積。實際的 CSPDarknet53 細節略有不同（例如第一個階段沒有把通道減半），這裡只是說明比例。單看一個階段省得很多，但整個網路還有下採樣卷積、頸部、偵測頭這些不受影響的部分，所以 CSPNet 論文報告的整體計算量節省約 20%（依網路而異）。</p>
+    </div>
+
+    <h3>SPP：用不同大小的池化擴大感受野</h3>
+    <div class="prose">
+      <p>SPP（Spatial Pyramid Pooling）原本出自 SPPnet（第 3 節），用來把大小不一的區域變成固定長度的向量。YOLO 用的版本（從 YOLOv3-SPP 開始）改成<strong>保持特徵圖大小</strong>：</p>
+    </div>
+    <div class="steps">
+      <div><div>輸入 19×19×512 的特徵圖。</div></div>
+      <div><div>分別做 <b>5×5、9×9、13×13</b> 三種最大池化，stride 都是 1，並補邊（padding = k/2 取整），所以輸出仍是 19×19×512。</div></div>
+      <div><div>把三個池化結果和原本的輸入<b>串接</b>：512 × 4 = <b>2048</b> 通道，再用 1×1 卷積壓回 512。</div></div>
+    </div>
+    <div class="prose"><p>最大池化沒有任何參數，計算量很小，但 13×13 的池化讓每個位置一下子「看到」周圍 13×13 格的範圍。在 19×19 的特徵圖上，13×13 幾乎涵蓋整張圖，大物體的上下文資訊因此大幅增加。YOLOv4 論文提到，SPP 讓 YOLOv3-608 在 COCO 上的 AP50 提升 2.7%，計算量只多 0.5%。</p></div>
+    <div class="demo">
+      <h4>示範：19×19 特徵圖上，一個位置經過 SPP 能看到多大範圍</h4>
+      <div class="ctrls"><div class="btns" id="spp-k"></div></div>
+      <div class="two"><div class="cv"><canvas id="cv-spp"></canvas></div><div class="out" id="spp-out"></div></div>
+      <p class="hint">點畫布上任一格。每格對應 608 輸入的 32×32 像素；池化窗口超出特徵圖的部分由補邊處理（最大池化補的是負無限大，不影響結果）。</p>
+    </div>
+
+    <h3>SAM：讓網路學會「看哪裡」</h3>
+    <div class="prose">
+      <p>SAM（Spatial Attention Module，空間注意力模組）的目的是找出特徵圖上<b>重要的位置</b>，加強它們、壓低不重要的背景。它出自 CBAM（Woo 等人，ECCV 2018）：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>原始 SAM（CBAM）</th><th>YOLOv4 修改版</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 步</td><td>沿<b>通道方向</b>做最大池化和平均池化，得到兩張 H×W×1 的圖，串接成 H×W×2</td><td>不做池化</td></tr>
+        <tr><td>第 2 步</td><td>7×7 卷積 → H×W×1</td><td>直接對特徵圖做卷積 → H×W×C</td></tr>
+        <tr><td>第 3 步</td><td>sigmoid，得到每個<b>位置</b>一個 0 到 1 的權重</td><td>sigmoid，得到每個<b>位置、每個通道</b>各一個權重</td></tr>
+        <tr><td>第 4 步</td><td>和原特徵圖相乘（同一位置的所有通道乘同一個數）</td><td>和原特徵圖逐元素相乘</td></tr>
+        <tr><td>名稱</td><td>空間注意力（spatial-wise）</td><td>逐點注意力（point-wise）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">\[ \text{原始：}\ F'=F\otimes\sigma\Big(f^{7\times7}\big([\text{MaxPool}_c(F);\ \text{AvgPool}_c(F)]\big)\Big)\qquad \text{YOLOv4：}\ F'=F\otimes\sigma\big(\text{Conv}(F)\big) \]</div>
+    <div class="prose"><p>（\(F\)：特徵圖；\(\otimes\)：逐元素相乘，原始版會把 H×W×1 的權重複製到每個通道；\([\cdot;\cdot]\)：沿通道串接。）用一個位置的數字當例子（數字是示意的）：</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>3 個通道的值</th><th>注意力權重</th><th>輸出</th></tr></thead>
+      <tbody>
+        <tr><td>原始特徵</td><td class="num">[2.0, −1.0, 0.5]</td><td></td><td></td></tr>
+        <tr><td>原始 SAM</td><td>max = 2.0、avg = 0.5，經卷積和 sigmoid</td><td class="num">0.9（3 個通道共用）</td><td class="num">[1.8, −0.9, 0.45]</td></tr>
+        <tr><td>YOLOv4 SAM</td><td>卷積後每個通道各自 sigmoid</td><td class="num">[0.9, 0.2, 0.6]</td><td class="num">[1.8, −0.2, 0.3]</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>修改版更細緻（每個通道可以有不同的權重），而且省掉池化，計算更簡單、在 GPU 上更快。YOLOv4 論文提到，SAM 只多約 0.1% 的計算量，能讓 ResNet50-SE 在 ImageNet 的 top-1 準確率提升 0.5%。</p><p>注意：論文把修改版 SAM 列在偵測器使用的 Bag of Specials 裡，但官方 Darknet 釋出的標準設定檔 yolov4.cfg 其實沒有 SAM 層，加了 SAM 的版本是另外的設定檔。讀程式碼時如果找不到 SAM，不必奇怪。</p></div>
+
+    <h3>PAN：再加一條「由下而上」的捷徑</h3>
+    <div class="prose">
+      <p>PAN（Path Aggregation Network，Shu Liu 等人，CVPR 2018）原本是做實例分割的。它在 FPN 的基礎上加了幾個改進，YOLOv4 用的是其中最重要的一個：<strong>由下而上的路徑增強（bottom-up path augmentation）</strong>。</p>
+      <p><strong>問題</strong>：FPN（第 20 節）把深層的「語意」由上而下傳到淺層，但反過來，淺層的「精確位置、邊緣」資訊要傳到最深層，得沿著整個骨幹往上走，可能經過上百層，途中很容易被稀釋。</p>
+      <p><strong>做法</strong>：在 FPN 的輸出 P2 到 P5 旁邊，再建一條由下而上的路徑 N2 到 N5：</p>
+    </div>
+    <div class="formula">\[ N_2=P_2,\qquad N_{i+1}=\text{Conv}_{3\times3}\Big(\text{Conv}_{3\times3,\ \text{stride }2}(N_i)+P_{i+1}\Big) \]</div>
+    <div class="prose">
+      <p>N 這條路徑每往上一層只經過幾個卷積，淺層的定位資訊不到 10 層就能到達最上層。PAN 論文圖中的紅色虛線是原本經過骨幹的長路徑，綠色虛線是新的短路徑。</p>
+      <p>PAN 論文另外還有 <b>adaptive feature pooling</b>（每個候選框從所有層取特徵再融合，而不是只從一層取）和分割用的全連接融合，這兩項 YOLOv4 沒有使用。</p>
+      <p><strong>YOLOv4 的修改</strong>：把 PAN 中的<b>相加改成串接</b>，和 YOLOv3 對 FPN 的修改一樣。所以 YOLOv4 的頸部是：SPP 擴大感受野 → 由上而下（FPN 式，上採樣後串接）→ 由下而上（PAN 式，stride 2 下採樣後串接）→ 三個尺度的偵測頭。</p>
+    </div>
+    <div class="demo">
+      <h4>示意圖：FPN 與 PAN 的資訊路徑</h4>
+      <div class="btns" id="pan-mode"></div>
+      <div class="cv"><canvas id="cv-pan"></canvas></div>
+      <p class="hint">左邊是骨幹，中間是 FPN 的由上而下路徑（P），右邊是 PAN 新增的由下而上路徑（N）。切換看看淺層的資訊到達最上層要走哪條路。</p>
+    </div>
+
+    <div class="box key"><b class="t">一張表記住 YOLOv4 的架構</b></div>
+    <div class="tbl"><table>
+      <thead><tr><th>元件</th><th>解決什麼問題</th><th>代價</th></tr></thead>
+      <tbody>
+        <tr><td>CSP</td><td>殘差單元計算量大、梯度資訊重複</td><td>幾乎沒有，反而更省</td></tr>
+        <tr><td>Mish</td><td>ReLU 類激活函數在 0 不平滑、負值被截掉</td><td>計算稍慢，只用在骨幹</td></tr>
+        <tr><td>SPP</td><td>深層特徵的感受野仍不夠大</td><td>約 0.5% 計算量</td></tr>
+        <tr><td>SAM</td><td>背景和物體一視同仁</td><td>約 0.1% 計算量</td></tr>
+        <tr><td>PAN</td><td>淺層的定位資訊傳到深層的路徑太長</td><td>多幾層卷積</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="s24">
+    <div class="label">第 24 節</div>
+    <h2>怎麼評估偵測器：IoU、Precision、Recall、AP、mAP，以及 ROC-AUC</h2>
+    <div class="prose">
+      <p>前面的表格一直出現「VOC 2007 mAP 78.6」「COCO mAP50-95 39.5」這類數字。這一節從頭說明它們是怎麼算出來的。整個流程只有四步：</p>
+    </div>
+    <div class="steps">
+      <div><div><strong>用 IoU 判斷每個預測框對不對</strong>：和標註框夠重疊（IoU ≥ 門檻），而且類別正確，才算「對」。</div></div>
+      <div><div><strong>算 precision 和 recall</strong>：預測出來的框有多少是對的？該找的物體找到了多少？</div></div>
+      <div><div><strong>把分數門檻從高掃到低，畫出 precision–recall 曲線</strong>，曲線下的面積就是這一類的 <b>AP</b>。</div></div>
+      <div><div><strong>所有類別的 AP 取平均</strong>就是 <b>mAP</b>；再看 IoU 門檻用 0.5（mAP50），或 0.5 到 0.95 平均（mAP50-95）。</div></div>
+    </div>
+
+    <h3>1. IoU：一個預測框算不算對</h3>
+    <div class="prose">
+      <p>IoU（第 2 節）是預測框和標註框的交集面積 ÷ 聯集面積。評估時先定一個 <strong>IoU 門檻</strong>（最常用 0.5），每個預測框依照下面的規則被判成 TP 或 FP：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>判定</th><th>英文</th><th>條件</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip info">真陽性 TP</span></td><td>True Positive</td><td>類別正確，和某個<b>還沒被配對</b>的標註框 IoU ≥ 門檻</td></tr>
+        <tr><td><span class="chip bad">假陽性 FP</span></td><td>False Positive</td><td>其他所有情況：框在背景上、IoU 不夠、類別錯，或者<b>重複框</b>（那個物體已經被分數更高的框配對過了）</td></tr>
+        <tr><td><span class="chip bad">假陰性 FN</span></td><td>False Negative</td><td>沒有任何預測框配到的<b>標註框</b>（漏掉的物體）</td></tr>
+        <tr><td>真陰性 TN</td><td>True Negative</td><td>偵測裡<b>不使用</b>：「沒有物體、也沒有預測」的位置有無限多個，數不完</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <p>配對時，預測框依<strong>分數由高到低</strong>一個一個處理，每個標註框只能被配對一次。所以同一個物體有兩個框時，分數高的算 TP，分數低的算 FP。這就是為什麼 NMS 沒刪乾淨的重複框會拉低成績。</p>
+    </div>
+
+    <h3>2. Precision 和 Recall</h3>
+    <div class="formula">\[ \text{Precision}=\frac{TP}{TP+FP}=\frac{\text{預測對的框}}{\text{所有預測框}},\qquad \text{Recall}=\frac{TP}{TP+FN}=\frac{\text{找到的物體}}{\text{所有標註的物體}} \]</div>
+    <div class="prose">
+      <ul>
+        <li><strong>Precision（精確率）</strong>：模型說「這裡有東西」的框裡，有多少是真的。精確率低代表誤報多。</li>
+        <li><strong>Recall（召回率）</strong>：圖上真正的物體，被找到多少。召回率低代表漏掉多。注意分母 \(TP+FN\) 就是標註框的總數。</li>
+      </ul>
+      <p>兩者會互相拉扯：每個預測框都有一個分數，我們只保留分數 ≥ 門檻的框。門檻調高，只留有把握的框，精確率上升、召回率下降；門檻調低，框變多、找到的物體變多，但誤報也變多。<strong>單看其中一個沒有意義</strong>：把門檻降到 0，召回率很容易接近 1，但精確率會很差。</p>
+      <p><strong>例子</strong>（下方示範的資料）：一張圖有 5 個人，模型輸出 10 個框。IoU 門檻 0.5、分數門檻 0.5 時，保留 7 個框，其中 5 個 TP、2 個 FP（1 個重複框、1 個框在背景上），沒有漏掉任何人：</p>
+    </div>
+    <div class="formula">\[ \text{Precision}=\frac{5}{5+2}=0.714,\qquad \text{Recall}=\frac{5}{5+0}=1.0 \]</div>
+    <div class="prose"><p>分數門檻提高到 0.7，只保留 5 個框：4 個 TP、1 個 FP，漏掉 1 個人，precision = 4/5 = 0.8，recall = 4/5 = 0.8。換一個門檻就換一組數字，所以需要一個「不依賴門檻」的指標，這就是 AP。</p></div>
+
+    <h3>3. AP：precision–recall 曲線下的面積</h3>
+    <div class="prose">
+      <p><strong>AP（Average Precision，平均精確率）</strong>的算法：</p>
+    </div>
+    <div class="steps">
+      <div><div>把<b>這一類</b>在整個測試集上的所有預測框，依分數由高到低排序。</div></div>
+      <div><div>從第一個開始往下走，每走一個就判斷 TP 或 FP，並更新累計的 TP、FP 數，算出當下的 precision 和 recall。這等於把分數門檻從高往低一格一格降。</div></div>
+      <div><div>把這些 (recall, precision) 點畫出來，就是 <b>PR 曲線</b>。</div></div>
+      <div><div><b>插值</b>：PR 曲線會鋸齒狀上下跳。把每個 recall 位置的 precision，換成「它右邊（recall 更高處）出現過的最大 precision」，曲線就變成往右只降不升的階梯：\(p_\text{interp}(r)=\max_{\tilde r\ge r}p(\tilde r)\)。</div></div>
+      <div><div>AP 就是這條階梯曲線下的面積，介於 0 和 1 之間，常寫成百分比。</div></div>
+    </div>
+    <div class="prose"><p>不同資料集取面積的方式略有不同：</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th>誰在用</th><th>做法</th></tr></thead>
+      <tbody>
+        <tr><td>11 點插值</td><td>PASCAL VOC 2007</td><td>在 recall = 0, 0.1, …, 1.0 這 11 個位置取插值後的 precision，再平均</td></tr>
+        <tr><td>全點插值</td><td>PASCAL VOC 2010 起</td><td>直接算階梯曲線下的完整面積</td></tr>
+        <tr><td>101 點插值</td><td>COCO</td><td>在 recall = 0, 0.01, …, 1.0 這 101 個位置取值再平均</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>三種結果通常只差一點點。上面的例子：全點 0.903、11 點 0.912、101 點 0.904。</p></div>
+    <div class="box key"><b class="t">AP 是 Average Precision</b><p>有些資料寫成「averaging precision」，正式名稱是 <b>Average Precision</b>。它的意思是「在所有 recall 水準上的平均 precision」，也就是 PR 曲線下的面積，不是把幾個 precision 數字隨便平均。</p></div>
+
+    <h3>4. mAP：所有類別的 AP 取平均</h3>
+    <div class="formula">\[ \text{mAP}=\frac{1}{C}\sum_{c=1}^{C}\text{AP}_c\qquad(C\text{：類別數，VOC 是 20、COCO 是 80}) \]</div>
+    <div class="prose">
+      <p>每一類各自排序、各自算 AP，再平均。每一類的權重一樣，所以稀有類別（例如「吹風機」）表現差，也會明顯拉低 mAP。</p>
+    </div>
+
+    <h3>5. mAP50 與 mAP50-95</h3>
+    <div class="prose">
+      <p>mAP 還要說清楚 <strong>IoU 門檻</strong>是多少：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>名稱</th><th>也叫</th><th>IoU 門檻</th><th>意義</th></tr></thead>
+      <tbody>
+        <tr><td><b>mAP50</b></td><td>mAP@0.5、AP50、VOC mAP</td><td class="num">0.5</td><td>框「大致框對」就算對。PASCAL VOC 的標準指標</td></tr>
+        <tr><td>mAP75</td><td>AP75</td><td class="num">0.75</td><td>要框得相當準才算對</td></tr>
+        <tr><td><b>mAP50-95</b></td><td>mAP@[.5:.95]、COCO 的「AP」</td><td class="num">0.50, 0.55, …, 0.95</td><td>10 個門檻各算一次 mAP 再平均。COCO 的主要指標，同時要求找得到和框得準</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">\[ \text{mAP}_{50\text{-}95}=\frac{1}{10}\sum_{t\in\{0.50,\,0.55,\,\dots,\,0.95\}}\text{mAP}_{t} \]</div>
+    <div class="prose">
+      <p>門檻越高，越多預測框因為 IoU 不夠而從 TP 變成 FP，所以 mAP 隨門檻上升而下降，mAP50-95 一定比 mAP50 低很多。上面的例子：AP50 = 0.903，但 IoU 門檻 0.75 時只剩 0.40，0.95 時是 0，10 個平均後 AP50-95 = 0.477。</p>
+      <p>COCO 還會依物體面積分別報告：<b>APs</b>（小物體，面積 &lt; 32² 像素）、<b>APm</b>（32² 到 96²）、<b>APl</b>（&gt; 96²），用來看模型對小物體的能力。</p>
+    </div>
+
+    <div class="demo">
+      <h4>示範：一張圖、5 個標註框、10 個預測框，自己調門檻算 precision、recall、AP</h4>
+      <div class="ctrls">
+        <div class="ctrl"><label for="ev-s">分數門檻</label><input type="range" id="ev-s" min="0" max="1" step="0.01" value="0.5"><output id="ev-sv"></output></div>
+        <div class="ctrl"><label for="ev-t">IoU 門檻</label><input type="range" id="ev-t" min="0.5" max="0.95" step="0.05" value="0.5"><output id="ev-tv"></output></div>
+      </div>
+      <div class="ctrls"><div class="btns" id="ev-m"></div></div>
+      <div class="two"><div class="cv"><canvas id="cv-ev"></canvas></div><div class="cv"><canvas id="cv-pr"></canvas></div></div>
+      <div class="legend" style="margin:6px 0"><span><i style="border-color:var(--good)"></i>標註框</span><span><i style="border-color:var(--row)"></i>TP</span><span><i style="border-color:var(--pen)"></i>FP</span><span><i style="border-color:var(--muted);border-top-style:dashed"></i>分數低於門檻（不保留）</span></div>
+      <div class="two"><div class="out" id="ev-out"></div><div class="cv"><canvas id="cv-apt"></canvas></div></div>
+      <div class="tbl" id="ev-tbl" style="margin-top:10px"></div>
+      <p class="hint">試試看：(1) 分數門檻從 1 往下拉，看 precision 和 recall 怎麼互相拉扯，PR 曲線上的橘色圓圈跟著移動。(2) IoU 門檻從 0.5 拉到 0.55：P5（IoU 0.54）從 TP 變成 FP，原本是重複框的 P9（IoU 0.69）反而變成 TP。(3) 長條圖是 10 個 IoU 門檻各自的 AP，橘線是平均，也就是 AP50-95。（只有一個類別，所以 AP 就等於 mAP。）</p>
+    </div>
+
+    <h3>6. 延伸：ROC-AUC 和 PR-AUC 差在哪</h3>
+    <div class="prose">
+      <p>學機器學習時常聽到另一個指標 <strong>ROC-AUC</strong>。它在一般分類問題很常用，但物件偵測幾乎都用 PR 曲線（AP）。要理解原因，先看四個格子：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>預測：有（正）</th><th>預測：沒有（負）</th></tr></thead>
+      <tbody>
+        <tr><td><b>實際：有</b></td><td><span class="chip info">TP</span> 抓對</td><td><span class="chip bad">FN</span> 漏掉</td></tr>
+        <tr><td><b>實際：沒有</b></td><td><span class="chip bad">FP</span> 誤報</td><td>TN 正確忽略</td></tr>
+      </tbody>
+    </table></div>
+    <div class="formula">\[ \text{TPR}=\frac{TP}{TP+FN}\ (=\text{Recall}),\qquad \text{FPR}=\frac{FP}{FP+TN},\qquad \text{Precision}=\frac{TP}{TP+FP} \]</div>
+    <div class="prose">
+      <ul>
+        <li><strong>TPR</strong>（True Positive Rate，真陽性率）：所有正樣本中被抓到的比例。和 recall 是同一個公式。</li>
+        <li><strong>FPR</strong>（False Positive Rate，假陽性率）：所有負樣本中被誤判成正的比例，也就是誤報率。<b>分母含有 TN</b>。</li>
+        <li><strong>ROC 曲線</strong>（Receiver Operating Characteristic，受試者操作特徵曲線，名稱來自二戰時期雷達訊號偵測的研究）：把分數門檻從高掃到低，以 FPR 為橫軸、TPR 為縱軸畫出來。越靠近左上角 (0, 1) 越好：誤報少、又抓得多。</li>
+        <li><strong>ROC-AUC</strong>（Area Under the Curve）：ROC 曲線下的面積。完美模型是 1.0，亂猜（擲硬幣）是對角線、0.5。它有一個很直觀的意思：<b>隨機挑一個正樣本和一個負樣本，模型給正樣本的分數比較高的機率</b>。</li>
+        <li><strong>PR-AUC</strong>：PR 曲線（橫軸 recall、縱軸 precision）下的面積。物件偵測的 AP 就是一種 PR-AUC（再加上 IoU 配對和插值規則）。亂猜時的 PR-AUC 不是 0.5，而是<b>正樣本佔全部樣本的比例</b>。</li>
+      </ul>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>ROC-AUC</th><th>PR-AUC（AP）</th></tr></thead>
+      <tbody>
+        <tr><td>橫軸／縱軸</td><td>FPR／TPR</td><td>Recall／Precision</td></tr>
+        <tr><td>用到 TN 嗎</td><td>用到（FPR 的分母）</td><td><b>完全不用</b></td></tr>
+        <tr><td>亂猜的分數</td><td class="num">0.5</td><td>正樣本比例（例如 1:1000 時約 0.001）</td></tr>
+        <tr><td>負樣本變多 10 倍</td><td>幾乎不變（FPR、TPR 都在各自的類別裡算）</td><td>明顯下降（同樣的 FPR 會帶來 10 倍的 FP，precision 變差）</td></tr>
+        <tr><td>回答的問題</td><td>模型把正、負樣本分開的能力（排序能力）</td><td>模型說「有」的時候有多可靠、能找到多少正樣本</td></tr>
+        <tr><td>適合</td><td>正負樣本數量相近，或兩類都同樣重要；想比較不受類別比例影響的排序能力</td><td>正樣本很少、負樣本極多，而且我們在意的是正樣本：物件偵測、詐欺偵測、罕見疾病篩檢、資訊檢索</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4 style="margin:14px 0 6px">一個數字例子：為什麼背景太多時 ROC 會「看起來很好」</h4>
+    <div class="prose">
+      <p>假設一張圖有 10 個行人，另外有 10,000 個只含背景的候選框（天空、馬路、建築）。在某個分數門檻下，模型抓到 8 個人（TP = 8、FN = 2），同時誤報了 92 個背景（FP = 92），其餘 9,908 個背景被正確忽略（TN = 9,908）：</p>
+    </div>
+    <div class="formula">\[ \text{TPR}=\frac{8}{10}=0.8,\qquad \text{FPR}=\frac{92}{92+9908}=0.0092,\qquad \text{Precision}=\frac{8}{8+92}=0.08 \]</div>
+    <div class="prose">
+      <p>在 ROC 圖上，這個點是 (0.0092, 0.8)，幾乎貼著左上角，看起來很漂亮；但實際上模型畫了 100 個框只有 8 個是人，precision 只有 8%，根本不能用。差別就在分母：FPR 把 92 個誤報除以「一萬個背景」，所以顯得很小；precision 把 92 個誤報和 8 個正確的框放在一起比，問題就藏不住了。下面的示範可以看到：<b>同一個模型、同樣的分數分佈，只要背景數量變多，ROC-AUC 幾乎不動，PR-AUC 卻一路往下掉</b>。</p>
+    </div>
+    <div class="demo">
+      <h4>示範：50 個正樣本，負樣本從 50 增加到 50,000</h4>
+      <div class="ctrls"><div class="btns" id="roc-n"></div></div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="roc-d">模型分得多開</label><input type="range" id="roc-d" min="0" max="4" step="0.1" value="2.5"><output id="roc-dv"></output></div>
+        <div class="ctrl"><label for="roc-t">分數門檻</label><input type="range" id="roc-t" min="-2" max="5" step="0.05" value="2"><output id="roc-tv"></output></div>
+      </div>
+      <div class="two"><div class="cv"><canvas id="cv-roc"></canvas></div><div class="cv"><canvas id="cv-prc"></canvas></div></div>
+      <div class="out" id="roc-out" style="margin-top:10px"></div>
+      <p class="hint">分數是模擬的：負樣本的分數呈標準常態分佈，正樣本的分數往右平移「分得多開」那麼多（0 代表完全分不開，就是亂猜）。切換負樣本數量時，兩群分數的形狀完全一樣，只有負樣本的個數變了。例如分得多開 = 2.5 時，ROC-AUC 一直是 0.96 左右；PR-AUC 在 1:1 時是 0.96，1:100 時只剩約 0.48，1:1000 時約 0.19。</p>
+    </div>
+    <div class="box key"><b class="t">物件偵測為什麼特別不適合 ROC</b><p>除了背景遠多於物體，更根本的問題是：<b>偵測的 TN 根本數不出來</b>。「正確忽略的背景」要算多少個？用 7×7×9 的 anchor 是 441 個，換成 Faster R-CNN 的真實設定約 2 萬個，SSD 是 8,732 個，滑動視窗可以有幾十萬個。TN 的數量取決於你怎麼切候選框，FPR 也就跟著任意變動。PR 曲線只用 TP、FP、FN，這三個都數得出來，所以偵測用 AP。另外，行人偵測常用的「miss rate 對每張圖的誤報數（FPPI）」曲線，也是同樣的想法：誤報用「每張圖幾個」來算，而不是除以背景的數量。</p></div>
+    <div class="box tip"><b class="t">ROC-AUC 不是比較差的指標</b><p>它的「不受類別比例影響」在很多時候是優點：例如測試集是 1:1，但實際使用時比例會變，ROC-AUC 衡量的排序能力不會跟著變。正負樣本數量相近、兩類都重要時（例如一般的二元分類、客戶流失預測、正負面評論分類），ROC-AUC 很合適。只有在「正樣本極少、只在意正樣本」的情況下，才應該改看 PR-AUC。</p></div>
+
+    <h3>讀數字時的注意事項</h3>
+    <div class="steps">
+      <div><div><strong>先確認是哪一種 mAP</strong>：YOLOv2 的 78.6 是 VOC 2007 的 mAP50；YOLO11 在 COCO 上的 39.5 到 54.7 是 mAP50-95。兩者不能直接比較，也不能說「YOLOv2 比較準」。</div></div>
+      <div><div><strong>資料集和切分要相同</strong>：VOC 2007 test、COCO val2017、COCO test-dev 的數字各自比較。</div></div>
+      <div><div><strong>速度要看條件</strong>：FPS 和硬體、batch 大小、輸入解析度、是否含 NMS 都有關（第 17 節 SSD 的 59 FPS 是 batch 8）。</div></div>
+      <div><div><strong>mAP 不是準確率（accuracy）</strong>：偵測沒有 TN，所以沒有「準確率」；mAP 同時反映找得到（recall）和誤報少（precision），mAP50-95 還要求框得準。</div></div>
+    </div>
+  </section>
+
   <!-- ================= F ================= -->
   <div class="part-head b" id="partF">
     <div class="eyebrow">第六篇</div>
@@ -978,8 +1806,8 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     <div><p>常見誤解整理、自我測驗、術語表。</p></div>
   </div>
 
-    <section class="sec" id="s19">
-    <div class="label">第 19 節</div>
+    <section class="sec" id="s25">
+    <div class="label">第 25 節</div>
     <h2>常見誤解與注意事項</h2>
     <div class="prose"><p>學這一段時最容易混淆的地方，整理成「容易誤解的說法」和「正確理解」。</p></div>
     <h3>Anchor 與 RPN</h3>
@@ -1022,6 +1850,29 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
         <tr><td>SSD 59 FPS、YOLOv1 45 FPS，所以 SSD 比較快</td><td>SSD 的 59 FPS 是 batch 8；batch 1 時是 46 FPS，和 YOLOv1 差不多。比較速度要看相同條件</td></tr>
         <tr><td>Detections: 8732 per class 代表輸出 8732 個偵測結果</td><td>是每個類別有 8,732 個<b>候選框</b>；經過分數門檻和每類 NMS 後，最後通常只剩幾個到幾十個（第 16 節）</td></tr>
         <tr><td>8732 個框讓 SSD 不會漏抓小物體</td><td>三分之二的框集中在 38×38 層，對小物體確實有幫助；但最小的框仍有 30 像素，比這更小的物體 IoU 偏低，SSD 對很小的物體仍然偏弱（第 17 節示範）</td></tr>
+        <tr><td>YOLOv2 加上 anchor boxes 之後 mAP 就提升了</td><td>單獨換成 anchor boxes 時 mAP 從 69.5 小降到 69.2；提升的是<b>召回率</b>（81% → 88%）。真正的大幅提升來自後面的 k-means 形狀和 sigmoid 中心（+4.8）（第 19 節）</td></tr>
+        <tr><td>消融表後面沒勾 anchor boxes，代表 YOLOv2 不用 anchor</td><td>YOLOv2 仍然有 5 個 anchor；沒勾的是「照搬 Faster R-CNN 的 anchor 做法」，它被 dimension priors 和 location prediction 取代了（第 19 節）</td></tr>
+        <tr><td>YOLOv2 的 multi-scale 就是像 SSD 那樣在多張特徵圖上預測</td><td>YOLOv2 只在一張 13×13 上預測；multi-scale 指的是<b>訓練時輸入大小一直換</b>（320 到 608）。多尺度預測要到 YOLOv3 才有</td></tr>
+        <tr><td>passthrough 就是 ResNet 的捷徑</td><td>ResNet 是同形狀<b>相加</b>；passthrough 是先 space-to-depth 重排成 13×13×2048，再沿通道<b>串接</b></td></tr>
+        <tr><td>YOLOv2 544 和 YOLOv2 416 是兩個不同的模型</td><td>是同一組權重，只是測試時的輸入大小不同：416 是 76.8 mAP、67 FPS，544 是 78.6 mAP、40 FPS</td></tr>
+        <tr><td>消融表每一項的提升可以直接相加</td><td>每一欄是「前面都加上之後」再加這一項的效果，順序不同數字就不同，不能單獨相加</td></tr>
+        <tr><td>AP 是 averaging precision，就是把 precision 平均</td><td>正式名稱是 <b>Average Precision</b>，是 precision–recall 曲線（插值後）下的面積（第 24 節）</td></tr>
+        <tr><td>precision 高就代表偵測器好</td><td>把分數門檻調很高，precision 很容易變高，但會漏掉很多物體。要同時看 recall，或直接看 AP</td></tr>
+        <tr><td>VOC 的 mAP 和 COCO 的 mAP 可以直接比較</td><td>VOC 通常是 mAP50；COCO 的「AP」是 mAP50-95，數字會低很多。YOLOv2 的 78.6 和 YOLO11 的 39.5 不能直接比</td></tr>
+        <tr><td>mAP50-95 是 IoU 在 50% 到 95% 之間的框才算</td><td>是在 0.50、0.55、…、0.95 這 10 個門檻各算一次 mAP，再取平均</td></tr>
+        <tr><td>重複框只是多畫一個，不影響成績</td><td>同一個物體只有分數最高的框算 TP，其餘重複框都算 FP，會拉低 precision 和 AP</td></tr>
+        <tr><td>ROC 曲線貼近左上角，模型就一定好用</td><td>負樣本極多時，很小的 FPR 也代表大量誤報。10 個目標、1 萬個背景時，FPR 0.92% 可能對應 precision 只有 8%（第 24 節）</td></tr>
+        <tr><td>亂猜的 PR-AUC 也是 0.5</td><td>亂猜的 ROC-AUC 是 0.5；亂猜的 PR-AUC 等於正樣本比例，例如 1:1000 時約 0.001</td></tr>
+        <tr><td>ROC-AUC 是比較差的指標</td><td>不是。它不受類別比例影響，適合正負樣本相近、或要比較排序能力的情況；只是在「正樣本極少、只在意正樣本」時要改看 PR-AUC</td></tr>
+        <tr><td>YOLOv3 的 FPN 和原始 FPN 一樣，是相加</td><td>原始 FPN 用 1×1 卷積統一通道後<b>相加</b>；YOLOv3 是上採樣後<b>串接</b>（第 20 節）</td></tr>
+        <tr><td>Bag of Freebies 完全不用代價</td><td>推論時免費，但訓練成本會增加，例如 SAT 每一步要多一次前向與反向傳播（第 22 節）</td></tr>
+        <tr><td>Mosaic 就是 CutMix</td><td>CutMix 是兩張圖、貼一塊矩形；Mosaic 是四張圖拼成四格</td></tr>
+        <tr><td>DropBlock 只是把 dropout 機率調高</td><td>DropBlock 丟掉的是<b>連續的方塊</b>，因為卷積特徵相鄰位置高度相關，零散地丟幾乎沒有正則化效果</td></tr>
+        <tr><td>CIoU 是新的評估指標</td><td>CIoU 是訓練用的<b>loss</b>；評估仍然用 IoU 和 mAP</td></tr>
+        <tr><td>「一個標註框配多個 anchor」代表推論時會輸出多個框</td><td>這是<b>訓練時</b>的標籤分配規則，讓正樣本變多；推論時的重複框仍由 NMS 處理</td></tr>
+        <tr><td>CSP 就是殘差連接</td><td>CSP 是把通道切成兩半，一半經過殘差單元、一半直接繞過，最後串接；殘差連接是同形狀相加。CSPDarknet53 兩者都有（第 23 節）</td></tr>
+        <tr><td>YOLOv4 的 SPP 和 SPPnet 一樣，會輸出固定長度的向量</td><td>YOLO 版的 SPP 用 stride 1 加補邊，特徵圖大小不變，只是把 5、9、13 三種池化結果和原圖串接</td></tr>
+        <tr><td>CBM 和 CBL 是不同的網路層</td><td>都是「卷積 + BN + 激活」，只差在激活函數：Mish 或 Leaky ReLU</td></tr>
         <tr><td>YOLO 每個 anchor 輸出 4 + (C + 1) 個數</td><td>YOLO 沒有背景類，是 4 個修正量 + 1 個 objectness + C 類 = \(5+C\)；SSD 才是 \(4+(C+1)\)（第 18 節）</td></tr>
         <tr><td>YOLOv1 的 7×7×30 是卷積直接輸出的</td><td>是第二層全連接輸出 1,470 個數，再重新排成 7×7×30（第 17 節）</td></tr>
         <tr><td>YOLOv1 的 98 個框各自有類別</td><td>類別機率是<b>每格一組</b>，同格的 2 個框共用，所以一格只能認出一種類別（第 17 節）</td></tr>
@@ -1029,8 +1880,8 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     </table></div>
   </section>
 
-    <section class="sec" id="s20">
-    <div class="label">第 20 節</div>
+    <section class="sec" id="s26">
+    <div class="label">第 26 節</div>
     <h2>論文時間軸、名稱由來與英文縮寫</h2>
     <div class="prose">
       <p>讀偵測論文時，同一個模型常有兩個年份：<strong>arXiv 年份</strong>（作者先把論文公開在 arXiv 預印本網站的時間）和<strong>會議年份</strong>（正式發表在 CVPR、ICCV、ECCV 等研討會的時間）。例如 YOLOv1 在 2015 年 6 月就上了 arXiv，但正式發表是 CVPR 2016，所以不同資料會寫 2015 或 2016，兩種都對。</p>
@@ -1040,10 +1891,11 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
       <div><b>2013</b><span class="k o">OverFeat</span><span class="k o">MultiBox</span><span class="k t">R-CNN</span></div>
       <div><b>2014</b><span class="k b">VGG</span></div>
       <div><b>2015</b><span class="k t">Fast R-CNN</span><span class="k t">Faster R-CNN</span><span class="k n">YOLOv1</span><span class="k a">SSD</span></div>
-      <div><b>2016</b><span class="k a">YOLOv2</span></div>
+      <div><b>2016</b><span class="k a">YOLOv2</span><span class="k t">FPN</span></div>
       <div><b>2017</b><span class="k t">Mask R-CNN</span><span class="k a">RetinaNet</span></div>
       <div><b>2018</b><span class="k a">YOLOv3</span><span class="k f">CornerNet</span></div>
       <div><b>2019</b><span class="k f">FCOS</span><span class="k f">CenterNet</span></div>
+      <div><b>2020</b><span class="k a">YOLOv4</span></div>
     </div>
     <div class="legend" style="margin-top:8px"><span><i style="border-color:var(--muted)"></i>早期深度學習偵測</span><span><i style="border-color:var(--row)"></i>兩階段（R-CNN 系列）</span><span><i style="border-color:var(--pen)"></i>單階段、無 anchor（YOLOv1）</span><span><i style="border-color:var(--col)"></i>單階段 + anchor</span><span><i style="border-color:var(--good)"></i>anchor-free</span></div>
     <div class="prose" style="margin-top:8px"><p>（上圖以 arXiv 時間排列。）</p></div>
@@ -1059,12 +1911,14 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
         <tr><td><b>YOLOv1</b></td><td class="num">2015.06</td><td>CVPR 2016</td><td><a href="https://arxiv.org/abs/1506.02640">You Only Look Once: Unified, Real-Time Object Detection</a></td><td>Redmon、Divvala、Girshick、Farhadi</td></tr>
         <tr><td><b>SSD</b></td><td class="num">2015.12</td><td>ECCV 2016</td><td><a href="https://arxiv.org/abs/1512.02325">SSD: Single Shot MultiBox Detector</a></td><td>Wei Liu、Anguelov、Erhan、Szegedy、Reed、Cheng-Yang Fu、Berg</td></tr>
         <tr><td>YOLOv2</td><td class="num">2016.12</td><td>CVPR 2017</td><td><a href="https://arxiv.org/abs/1612.08242">YOLO9000: Better, Faster, Stronger</a></td><td>Redmon、Farhadi</td></tr>
+        <tr><td>FPN</td><td class="num">2016.12</td><td>CVPR 2017</td><td><a href="https://arxiv.org/abs/1612.03144">Feature Pyramid Networks for Object Detection</a></td><td>Lin、Dollár、Girshick、He、Hariharan、Belongie</td></tr>
         <tr><td>Mask R-CNN</td><td class="num">2017.03</td><td>ICCV 2017</td><td><a href="https://arxiv.org/abs/1703.06870">Mask R-CNN</a>（提出 RoI Align）</td><td>He、Gkioxari、Dollár、Girshick</td></tr>
         <tr><td>RetinaNet</td><td class="num">2017.08</td><td>ICCV 2017</td><td><a href="https://arxiv.org/abs/1708.02002">Focal Loss for Dense Object Detection</a></td><td>Lin、Goyal、Girshick、He、Dollár</td></tr>
         <tr><td>YOLOv3</td><td class="num">2018.04</td><td>技術報告（未投會議）</td><td><a href="https://arxiv.org/abs/1804.02767">YOLOv3: An Incremental Improvement</a></td><td>Redmon、Farhadi</td></tr>
         <tr><td>CornerNet</td><td class="num">2018.08</td><td>ECCV 2018</td><td><a href="https://arxiv.org/abs/1808.01244">CornerNet: Detecting Objects as Paired Keypoints</a></td><td>Law、Deng</td></tr>
         <tr><td>FCOS</td><td class="num">2019.04</td><td>ICCV 2019</td><td><a href="https://arxiv.org/abs/1904.01355">FCOS: Fully Convolutional One-Stage Object Detection</a></td><td>Tian、Shen、Chen、He</td></tr>
         <tr><td>CenterNet</td><td class="num">2019.04</td><td>arXiv</td><td><a href="https://arxiv.org/abs/1904.07850">Objects as Points</a></td><td>Zhou、Wang、Krähenbühl</td></tr>
+        <tr><td>YOLOv4</td><td class="num">2020.04</td><td>arXiv</td><td><a href="https://arxiv.org/abs/2004.10934">YOLOv4: Optimal Speed and Accuracy of Object Detection</a></td><td>Bochkovskiy、Wang、Liao</td></tr>
       </tbody>
     </table></div>
     <div class="box key"><b class="t">從時間軸看出的三件事</b>
@@ -1137,16 +1991,16 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     </div>
   </section>
 
-  <section class="sec" id="s21">
-    <div class="label">第 21 節</div>
+  <section class="sec" id="s27">
+    <div class="label">第 27 節</div>
     <h2>自我測驗</h2>
     <div class="prose"><p>點選答案會立刻顯示解說。</p></div>
     <div class="quiz" id="quiz"></div>
     <div class="score" id="quiz-score"></div>
   </section>
 
-  <section class="sec" id="s22">
-    <div class="label">第 22 節</div>
+  <section class="sec" id="s28">
+    <div class="label">第 28 節</div>
     <h2>中英術語表</h2>
     <div class="tbl"><table>
       <thead><tr><th>中文</th><th>英文</th><th>一句話</th><th>節</th></tr></thead>
@@ -1154,7 +2008,7 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
     </table></div>
   </section>
 
-  <footer>本頁的數字例子都已用 Python 實際計算驗證；示範中 RPN 的分數與修正量是模擬出來的，不是真的網路輸出。模型的數據（mAP、速度、層的設定）取自各篇原始論文，論文連結見第 20 節。</footer>
+  <footer>本頁的數字例子都已用 Python 實際計算驗證；示範中 RPN 的分數與修正量是模擬出來的，不是真的網路輸出。模型的數據（mAP、速度、層的設定）取自各篇原始論文，論文連結見第 26 節。</footer>
 </main>
 </div>
 
@@ -1171,7 +2025,7 @@ const fx = (v, d = 2) => { const r = Math.round(v*10**d)/10**d; return (Object.i
 (function(){
   const secs = [...document.querySelectorAll('section.sec')];
   const title = s => s.querySelector('h2').textContent.replace(/\s+/g,' ').trim();
-  const parts = {s1:'一　起源與基礎', s5:'二　Anchor 與 RPN', s9:'三　Proposals 與 RoI Pooling', s13:'四　訓練', s15:'五　通往 SSD 與 YOLO', s19:'六　複習'};
+  const parts = {s1:'一　起源與基礎', s5:'二　Anchor 與 RPN', s9:'三　Proposals 與 RoI Pooling', s13:'四　訓練', s15:'五　通往 SSD 與 YOLO', s25:'六　複習'};
   let h = '';
   secs.forEach((s, i) => { if (parts[s.id]) h += `<li class="part">${parts[s.id]}</li>`; h += `<li><a href="#${s.id}" data-id="${s.id}"><span class="n">${i+1}</span><span>${title(s)}</span></a></li>`; });
   $('#toc').innerHTML = h;
@@ -1628,6 +2482,468 @@ function gridLines(ctx, V, n, size, color){ ctx.strokeStyle = color; ctx.lineWid
   onR(draw);
 })();
 
+/* ---------- 第 19 節：YOLOv2 消融 ---------- */
+(function(){
+  const V = [63.4, 65.8, 69.5, 69.2, 69.6, 74.4, 75.4, 76.8, 78.6];
+  const N = ['YOLO', '①', '②', '③', '④', '⑤', '⑥', '⑦', 'v2'];
+  const D = [
+    'YOLOv1 原版：448×448 輸入、7×7 格、每格 2 個框、最後用全連接層輸出。',
+    '加上 <b>batch norm</b>：每層卷積後加 BN，同時拿掉 dropout。',
+    '加上 <b>hi-res classifier</b>：分類網路先用 448×448 的 ImageNet 影像微調 10 個 epoch，再拿去做偵測。',
+    '加上 <b>全卷積 + anchor boxes</b>：拿掉全連接層，輸入 416 → 輸出 13×13，每個 anchor 各自預測類別。mAP 小降，但召回率 81% → 88%。',
+    '換成 <b>Darknet-19</b>：運算量從 85.2 億次降到 55.8 億次，主要是為了速度。',
+    '加上 <b>dimension priors + location prediction</b>：k-means 挑 5 個 anchor 形狀，中心用 sigmoid 鎖在格子內，取代 Faster R-CNN 式的 anchor。整張表最大的一步。',
+    '加上 <b>passthrough</b>：26×26 的細特徵經 space-to-depth 變成 13×13×2048，串接進來，幫助小物體。',
+    '加上 <b>multi-scale training</b>：每 10 個 batch 隨機換輸入大小（320 到 608）。這一欄就是 YOLOv2 416（67 FPS）。',
+    '<b>hi-res detector</b>：同一個模型，測試時改用 544×544 輸入。準確率最高，但速度降到 40 FPS。'
+  ];
+  let k = 8;
+  picker('v2-step', Object.fromEntries(N.map((n, i) => [i, {n}])), '8', v => { k = +v; draw(); });
+  const cv = $('#cv-v2');
+  function draw(){
+    const rows = document.querySelectorAll('#v2-tbl tr');
+    rows.forEach(tr => [...tr.children].forEach((td, c) => { td.style.background = c === k + 1 ? 'var(--col-soft)' : ''; }));
+    const {ctx, w, h} = sizeCanvas(cv, .75, 320), pad = {l:34, r:8, t:22, b:26};
+    const lo = 60, hi = 80, Y = v => h - pad.b - (v - lo)/(hi - lo)*(h - pad.t - pad.b), bw = (w - pad.l - pad.r)/V.length;
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1;
+    [60, 65, 70, 75, 80].forEach(v => { ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke(); txt(ctx, String(v), pad.l - 5, Y(v) + 4, null, 'right', 11); });
+    V.forEach((v, i) => {
+      const x = pad.l + i*bw + bw*.15, ww = bw*.7;
+      ctx.fillStyle = i === k ? tok('--col') : i < k ? alpha(tok('--row'), .75) : alpha(tok('--row'), .2);
+      ctx.fillRect(x, Y(v), ww, h - pad.b - Y(v));
+      txt(ctx, fx(v, 1), x + ww/2, Y(v) - 5, i === k ? tok('--col') : null, 'center', 10.5, i === k);
+      txt(ctx, N[i], x + ww/2, h - 8, i === k ? tok('--col') : null, 'center', 11, i === k);
+    });
+    const d = k ? V[k] - V[k-1] : 0;
+    $('#v2-out').innerHTML = `<b>${N[k] === 'v2' ? 'YOLOv2（544）' : N[k]}</b>　mAP ${fx(V[k], 1)}${k ? `　<span style="color:${d >= 0 ? 'var(--good)' : 'var(--pen)'}">（${d >= 0 ? '+' : ''}${fx(d, 1)}）</span>` : ''}<br><br>${D[k]}<br><br><span style="color:var(--muted)">從 YOLOv1 累計：+${fx(V[k] - V[0], 1)} mAP</span>`;
+  }
+  onR(draw);
+})();
+
+(function(){
+  // 模擬標註框（寬、高，以影像邊長比例表示）
+  const r = mulberry32(2016), g = gaussFrom(r), B = [];
+  const add = (n, w, h, s) => { for (let i = 0; i < n; i++) B.push([Math.min(1, Math.max(.02, w*Math.exp(s*g()))), Math.min(1, Math.max(.02, h*Math.exp(s*g())))]); };
+  add(150, .07, .08, .35); add(80, .12, .34, .22); add(60, .36, .18, .22); add(40, .3, .3, .2); add(22, .72, .6, .15); add(14, .3, .82, .12);
+  const iouC = (a, b) => { const I = Math.min(a[0], b[0])*Math.min(a[1], b[1]); return I/(a[0]*a[1] + b[0]*b[1] - I); };
+  function kmeans(k, mode){
+    const rr = mulberry32(7 + k), C = [B[Math.floor(rr()*B.length)].slice()];
+    const dist = (a, c) => mode === 'iou' ? 1 - iouC(a, c) : (a[0]-c[0])**2 + (a[1]-c[1])**2;
+    while (C.length < k){ const ds = B.map(b => Math.min(...C.map(c => dist(b, c)))), tot = ds.reduce((s, x) => s + x, 0); let t = rr()*tot, i = 0; while (t > ds[i]){ t -= ds[i]; i++; } C.push(B[Math.min(i, B.length-1)].slice()); }
+    let A = [];
+    for (let it = 0; it < 60; it++){
+      A = B.map(b => { let bi = 0, bd = Infinity; C.forEach((c, j) => { const d = dist(b, c); if (d < bd){ bd = d; bi = j; } }); return bi; });
+      C.forEach((c, j) => { const m = B.filter((_, i) => A[i] === j); if (m.length){ c[0] = m.reduce((s, b) => s + b[0], 0)/m.length; c[1] = m.reduce((s, b) => s + b[1], 0)/m.length; } });
+    }
+    const avg = B.reduce((s, b) => s + Math.max(...C.map(c => iouC(b, c))), 0)/B.length;
+    A = B.map(b => { let bi = 0, bv = -1; C.forEach((c, j) => { const v = iouC(b, c); if (v > bv){ bv = v; bi = j; } }); return bi; });
+    return {C, A, avg};
+  }
+  let mode = 'iou';
+  picker('km-d', {iou:{n:'距離 = 1 − IoU（YOLOv2）'}, euc:{n:'歐氏距離'}}, 'iou', v => { mode = v; draw(); });
+  const cv = $('#cv-km');
+  function draw(){
+    const k = +$('#km-k').value; setOut('km-k', k);
+    const res = kmeans(k, mode), other = kmeans(k, mode === 'iou' ? 'euc' : 'iou');
+    const PAL = ['--row', '--col', '--good', '--pen', '--violet', '--ink', '--muted'].map(tok);
+    const col = j => PAL[j % PAL.length];
+    const {ctx, w, h} = sizeCanvas(cv, 1, 380), pad = {l:34, r:10, t:10, b:28}, S = Math.min(w - pad.l - pad.r, h - pad.t - pad.b);
+    const X = v => pad.l + v*S, Y = v => pad.t + S - v*S;
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(X(0), Y(1), S, S);
+    [0, .25, .5, .75, 1].forEach(v => { txt(ctx, String(v), X(v), Y(0) + 15, null, 'center', 10.5); txt(ctx, String(v), X(0) - 5, Y(v) + 4, null, 'right', 10.5); });
+    txt(ctx, '寬 w', X(1) - 2, Y(0) + 26, null, 'right', 11); txt(ctx, '高 h', X(0) + 4, Y(1) + 12, null, 'left', 11);
+    B.forEach((b, i) => { ctx.fillStyle = alpha(col(res.A[i]), .55); ctx.beginPath(); ctx.arc(X(b[0]), Y(b[1]), 2.4, 0, 7); ctx.fill(); });
+    res.C.forEach((c, j) => { ctx.strokeStyle = col(j); ctx.lineWidth = 2; ctx.strokeRect(X(0), Y(c[1]), c[0]*S, c[1]*S); ctx.fillStyle = col(j); ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), 5, 0, 7); ctx.fill(); });
+    const sorted = res.C.map((c, j) => ({c, j, n:res.A.filter(a => a === j).length})).sort((a, b) => a.c[0]*a.c[1] - b.c[0]*b.c[1]);
+    const smallIoU = (rr) => { const sm = B.filter(b => b[0]*b[1] < .015); return sm.reduce((s, b) => s + Math.max(...rr.C.map(c => iouC(b, c))), 0)/sm.length; };
+    $('#km-out').innerHTML = `${B.length} 個模擬標註框，k = ${k}<br><br><b>${mode === 'iou' ? '1 − IoU 距離' : '歐氏距離'}</b>：平均 IoU <b>${fx(res.avg*100, 1)}</b><br>${mode === 'iou' ? '歐氏距離' : '1 − IoU 距離'}：平均 IoU ${fx(other.avg*100, 1)}<br>小物體（面積 &lt; 1.5%）的平均 IoU：${fx(smallIoU(res)*100, 1)}（另一種：${fx(smallIoU(other)*100, 1)}）<br><br>anchor（由小到大）：<br>${sorted.map(o => `<span style="color:${col(o.j)}">■</span> ${fx(o.c[0], 2)} × ${fx(o.c[1], 2)}　（${o.n} 個框）`).join('<br>')}<br><br><span style="color:var(--muted)">乘上 416 就是像素大小。</span>`;
+  }
+  bindRange(['km-k'], draw); onR(draw);
+})();
+
+(function(){
+  const box = $('#s2d'), cols = ['--row', '--col', '--good', '--violet'];
+  const cell = (v, c) => `<span style="background:color-mix(in srgb, var(${c}) 22%, transparent);border-color:var(${c})">${v}</span>`;
+  let left = '<div><div class="s2d-h">輸入 4×4×1</div><div class="s2d-g g4">';
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) left += cell(i*4 + j + 1, cols[(i % 2)*2 + (j % 2)]);
+  left += '</div></div>';
+  let right = '<div><div class="s2d-h">輸出 2×2×4（4 個通道）</div><div class="s2d-chs">';
+  for (let ch = 0; ch < 4; ch++){ const di = Math.floor(ch/2), dj = ch % 2; right += `<div><div class="s2d-g g2">`; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) right += cell((2*i + di)*4 + (2*j + dj) + 1, cols[ch]); right += `</div><div class="s2d-c">通道 ${ch + 1}</div></div>`; }
+  right += '</div></div>';
+  box.innerHTML = left + '<div class="s2d-arrow">→</div>' + right;
+})();
+
+(function(){
+  const T = [[288, 69.0, 91], [352, 73.7, 81], [416, 76.8, 67], [480, 77.8, 59], [544, 78.6, 40]];
+  const cv = $('#cv-ms');
+  function draw(){
+    const s = 320 + 32*(+$('#ms-s').value); setOut('ms-s', s);
+    const g = s/32, t = T.find(x => x[0] === s);
+    const {ctx, w, h} = sizeCanvas(cv, .75, 300), pad = {l:36, r:14, t:14, b:32};
+    const X = f => pad.l + (f - 30)/(100 - 30)*(w - pad.l - pad.r), Y = m => h - pad.b - (m - 66)/(80 - 66)*(h - pad.t - pad.b);
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    [40, 60, 80, 100].forEach(f => txt(ctx, String(f), X(f), h - pad.b + 14, null, 'center', 10.5)); [68, 72, 76, 80].forEach(m => txt(ctx, String(m), pad.l - 5, Y(m) + 4, null, 'right', 10.5));
+    txt(ctx, 'FPS', w - pad.r, h - 4, null, 'right', 11); txt(ctx, 'mAP', pad.l + 4, pad.t + 12, null, 'left', 11);
+    ctx.strokeStyle = alpha(tok('--row'), .6); ctx.lineWidth = 1.5; ctx.beginPath(); T.forEach((p, i) => i ? ctx.lineTo(X(p[2]), Y(p[1])) : ctx.moveTo(X(p[2]), Y(p[1]))); ctx.stroke();
+    T.forEach(p => { const on = p[0] === s; ctx.fillStyle = on ? tok('--col') : tok('--row'); ctx.beginPath(); ctx.arc(X(p[2]), Y(p[1]), on ? 7 : 4.5, 0, 7); ctx.fill(); txt(ctx, String(p[0]), X(p[2]) + 8, Y(p[1]) - 6, on ? tok('--col') : null, 'left', 11, on); });
+    $('#ms-out').innerHTML = `輸入 <b>${s}×${s}</b><br>輸出格數：${s} ÷ 32 = <b>${g}×${g}</b><br>輸出張量：${g}×${g}×125（VOC）<br>預測框數：${g} × ${g} × 5 = <b>${g*g*5}</b><br><br>${t ? `論文測試結果：<b>${fx(t[1], 1)} mAP、${t[2]} FPS</b>` : '<span style="color:var(--muted)">這個大小只在訓練時使用；論文測試了 288、352、416、480、544 五種（288 小於訓練範圍）。</span>'}<br><br><span style="color:var(--muted)">訓練用的 10 種大小：320、352、…、608。</span>`;
+  }
+  bindRange(['ms-s'], draw); onR(draw);
+})();
+
+/* ---------- 第 20 節：評估指標 ---------- */
+(function(){
+  const GT = [[20,40,80,200],[100,50,150,190],[170,60,230,210],[240,120,290,250],[120,220,160,290]];
+  const DT = [[.96,[22,42,79,198]],[.91,[104,58,152,196]],[.87,[176,72,236,218]],[.80,[28,50,86,206]],[.74,[250,140,300,262]],[.66,[60,230,100,280]],[.55,[125,232,168,300]],[.43,[180,10,220,50]],[.35,[236,110,284,236]],[.20,[95,45,145,170]]];
+  const THS = Array.from({length:10}, (_, i) => Math.round((0.5 + 0.05*i)*100)/100);
+  let method = 'all';
+  picker('ev-m', {all:{n:'全點插值（VOC 2010+）'}, p11:{n:'11 點（VOC 2007）'}, p101:{n:'101 點（COCO）'}}, 'all', v => { method = v; draw(); });
+  function evalAt(t){
+    const used = new Set(), rows = [];
+    DT.forEach(([s, b], i) => {
+      const ious = GT.map(g => iou(b, g)); let best = -1, bv = 0;
+      ious.forEach((v, k) => { if (!used.has(k) && v >= t - 1e-9 && v > bv){ bv = v; best = k; } });
+      const maxI = Math.max(...ious);
+      if (best >= 0){ used.add(best); rows.push({i, s, b, iou:bv, tp:1, g:best}); }
+      else rows.push({i, s, b, iou:maxI, tp:0, dup: maxI >= t - 1e-9});
+    });
+    let ct = 0, cf = 0; rows.forEach(r => { ct += r.tp; cf += 1 - r.tp; r.ct = ct; r.cf = cf; r.P = ct/(ct + cf); r.R = ct/GT.length; });
+    return rows;
+  }
+  function apOf(rows, m){
+    const P = rows.map(r => r.P), R = rows.map(r => r.R);
+    const env = r0 => { let mx = 0; R.forEach((r, i) => { if (r >= r0 - 1e-12) mx = Math.max(mx, P[i]); }); return mx; };
+    if (m === 'p11') return Array.from({length:11}, (_, i) => env(i/10)).reduce((a, b) => a + b)/11;
+    if (m === 'p101') return Array.from({length:101}, (_, i) => env(i/100)).reduce((a, b) => a + b)/101;
+    let a = 0, prev = 0; R.forEach((r, i) => { if (r > prev){ a += (r - prev)*env(r); prev = r; } }); return a;
+  }
+  const cv = $('#cv-ev'), cvp = $('#cv-pr'), cva = $('#cv-apt');
+  function draw(){
+    const st = +$('#ev-s').value, t = +$('#ev-t').value; setOut('ev-s', st.toFixed(2)); setOut('ev-t', t.toFixed(2));
+    const rows = evalAt(t), kept = rows.filter(r => r.s >= st), tp = kept.filter(r => r.tp).length, fp = kept.length - tp, fn = GT.length - tp;
+    const P = kept.length ? tp/kept.length : 1, R = tp/GT.length, ap = apOf(rows, method);
+    // 影像
+    let {ctx, w, h} = sizeCanvas(cv, 1, 340); const V = view(w, h, 0, 300);
+    ctx.fillStyle = tok('--sunk'); ctx.fillRect(V.X(0), V.Y(0), 300*V.k, 300*V.k);
+    GT.forEach((g, k) => { box(ctx, V, g, tok('--good'), 2.4); txt(ctx, 'G' + (k + 1), V.X(g[0]) + 3, V.Y(g[3]) - 4, tok('--good'), 'left', 11, true); });
+    rows.forEach(r => { const on = r.s >= st, c = !on ? alpha(tok('--muted').length === 7 ? tok('--muted') : '#5A6672', .6) : r.tp ? tok('--row') : tok('--pen'); box(ctx, V, r.b, c, on ? 2 : 1.2, on ? null : [3, 3]); txt(ctx, `P${r.i + 1}`, V.X(r.b[2]) - 2, r.i % 2 ? V.Y(r.b[3]) - 4 : V.Y(r.b[1]) + 12, c, 'right', 10.5, on); });
+    // PR 曲線
+    ({ctx, w, h} = sizeCanvas(cvp, 1, 340)); const pad = {l:34, r:12, t:12, b:30}, S = Math.min(w - pad.l - pad.r, h - pad.t - pad.b), ox = pad.l, oy = pad.t;
+    const X = r => ox + r*S, Y = p => oy + S - p*S;
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(X(0), Y(1), S, S);
+    [0, .5, 1].forEach(v => { txt(ctx, String(v), X(v), Y(0) + 14, null, 'center', 10.5); txt(ctx, String(v), X(0) - 5, Y(v) + 4, null, 'right', 10.5); });
+    txt(ctx, 'Recall', X(1), Y(0) + 26, null, 'right', 11); txt(ctx, 'Precision', X(0) + 4, Y(1) + 13, null, 'left', 11);
+    const env = r0 => { let mx = 0; rows.forEach(q => { if (q.R >= r0 - 1e-12) mx = Math.max(mx, q.P); }); return mx; };
+    ctx.fillStyle = alpha(tok('--col'), .22); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); let prev = 0;
+    const Rs = [...new Set(rows.map(q => q.R))].sort((a, b) => a - b);
+    Rs.forEach(r => { const e = env(r); ctx.lineTo(X(prev), Y(e)); ctx.lineTo(X(r), Y(e)); prev = r; });
+    ctx.lineTo(X(prev), Y(0)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = tok('--row'); ctx.lineWidth = 1.5; ctx.beginPath(); rows.forEach((q, i) => i ? ctx.lineTo(X(q.R), Y(q.P)) : ctx.moveTo(X(q.R), Y(q.P))); ctx.stroke();
+    rows.forEach(q => { ctx.fillStyle = q.tp ? tok('--row') : tok('--pen'); ctx.beginPath(); ctx.arc(X(q.R), Y(q.P), 3, 0, 7); ctx.fill(); });
+    if (kept.length){ ctx.strokeStyle = tok('--col'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(R), Y(P), 7, 0, 7); ctx.stroke(); }
+    txt(ctx, `AP = ${fx(ap, 3)}`, X(1) - 4, Y(1) + 14, tok('--col'), 'right', 12, true);
+    // 不同 IoU 門檻的 AP
+    ({ctx, w, h} = sizeCanvas(cva, .75, 260)); const pd = {l:30, r:8, t:14, b:24}, bw = (w - pd.l - pd.r)/10;
+    const aps = THS.map(th => apOf(evalAt(th), method)), mean = aps.reduce((a, b) => a + b)/10, YY = v => h - pd.b - v*(h - pd.t - pd.b);
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; [0, .5, 1].forEach(v => { ctx.beginPath(); ctx.moveTo(pd.l, YY(v)); ctx.lineTo(w - pd.r, YY(v)); ctx.stroke(); txt(ctx, String(v), pd.l - 4, YY(v) + 4, null, 'right', 10.5); });
+    aps.forEach((a, i) => { const x = pd.l + i*bw + bw*.15, on = Math.abs(THS[i] - t) < 1e-9; ctx.fillStyle = on ? tok('--col') : alpha(tok('--row'), .7); ctx.fillRect(x, YY(a), bw*.7, h - pd.b - YY(a)); txt(ctx, THS[i].toFixed(2).slice(1), x + bw*.35, h - 8, on ? tok('--col') : null, 'center', 10, on); if (a > 0) txt(ctx, fx(a, 2).slice(a < 1 ? 1 : 0), x + bw*.35, YY(a) - 4, null, 'center', 9.5); });
+    ctx.strokeStyle = tok('--col'); ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(pd.l, YY(mean)); ctx.lineTo(w - pd.r, YY(mean)); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx, `AP50-95 = ${fx(mean, 3)}`, w - pd.r - 2, YY(mean) - 5, tok('--col'), 'right', 11, true);
+    // 表格
+    const tr = rows.map(r => `<tr style="${r.s >= st ? '' : 'opacity:.45'}"><td>P${r.i + 1}</td><td class="num">${r.s.toFixed(2)}</td><td class="num">${r.iou > 0 ? fx(r.iou, 2) : '0'}</td><td>${r.tp ? `<span class="chip info">TP→G${r.g + 1}</span>` : `<span class="chip bad" style="white-space:nowrap">FP${r.dup ? '（重複）' : ''}</span>`}</td><td class="num">${r.ct}/${r.cf}</td><td class="num">${fx(r.P, 3)}</td><td class="num">${fx(r.R, 1)}</td></tr>`).join('');
+    $('#ev-out').innerHTML = `IoU 門檻 ${t.toFixed(2)}、分數門檻 ${st.toFixed(2)}：保留 ${kept.length} 個框<br>TP ${tp}、FP ${fp}、FN ${fn}<br><b>Precision = ${tp}/${kept.length || 0} = ${kept.length ? fx(P, 3) : '—'}</b>　<b>Recall = ${tp}/5 = ${fx(R, 2)}</b><br>AP（${method === 'all' ? '全點' : method === 'p11' ? '11 點' : '101 點'}）= <b>${fx(ap, 3)}</b><br><br><span style="color:var(--muted)">下表依分數排序；P、R 是「保留到這一列為止」的 precision 與 recall，也就是 PR 曲線上的點。</span>`;
+    $('#ev-tbl').innerHTML = `<table><thead><tr><th>框</th><th>分數</th><th>IoU</th><th>判定</th><th>累計 TP/FP</th><th>P</th><th>R</th></tr></thead><tbody>${tr}</tbody></table>`;
+  }
+  bindRange(['ev-s','ev-t'], draw); onR(draw);
+})();
+
+/* ---------- 第 20 節：ROC-AUC 與 PR-AUC ---------- */
+(function(){
+  function ninv(p){ // Acklam 的反標準常態 CDF 近似
+    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+    const pl = 0.02425; let q, r;
+    if (p < pl){ q = Math.sqrt(-2*Math.log(p)); return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5])/((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1); }
+    if (p > 1 - pl){ q = Math.sqrt(-2*Math.log(1 - p)); return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5])/((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1); }
+    q = p - .5; r = q*q; return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5])*q/(((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+  }
+  const NP = 50; let NN = 50;
+  picker('roc-n', {50:{n:'負樣本 50（1:1）'}, 500:{n:'500（1:10）'}, 5000:{n:'5,000（1:100）'}, 50000:{n:'50,000（1:1000）'}}, '50', v => { NN = +v; draw(); });
+  const cr = $('#cv-roc'), cp = $('#cv-prc');
+  function curves(dd){
+    const pos = Array.from({length:NP}, (_, i) => ninv((i + .5)/NP) + dd), neg = Array.from({length:NN}, (_, i) => ninv((i + .5)/NN));
+    const all = pos.map(s => [s, 1]).concat(neg.map(s => [s, 0])).sort((x, y) => y[0] - x[0]);
+    let tp = 0, fp = 0, roc = 0, ap = 0, pf = 0, pt = 0; const R = [[0, 0]], P = [];
+    const step = Math.max(1, Math.floor(all.length/1500));
+    all.forEach(([s, y], i) => {
+      if (y){ tp++; ap += tp/(tp + fp); } else fp++;
+      const fpr = fp/NN, tpr = tp/NP; roc += (fpr - pf)*(tpr + pt)/2; pf = fpr; pt = tpr;
+      if (i % step === 0 || i === all.length - 1){ R.push([fpr, tpr]); P.push([tpr, tp/(tp + fp)]); }
+    });
+    return {pos, neg, R, P, roc, ap:ap/NP};
+  }
+  function axes(ctx, w, h, xl, yl){
+    const pad = {l:34, r:12, t:12, b:30}, S = Math.min(w - pad.l - pad.r, h - pad.t - pad.b), X = v => pad.l + v*S, Y = v => pad.t + S - v*S;
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(X(0), Y(1), S, S);
+    [0, .5, 1].forEach(v => { txt(ctx, String(v), X(v), Y(0) + 14, null, 'center', 10.5); txt(ctx, String(v), X(0) - 5, Y(v) + 4, null, 'right', 10.5); });
+    txt(ctx, xl, X(1), Y(0) + 26, null, 'right', 11); txt(ctx, yl, X(0) + 4, Y(1) + 13, null, 'left', 11);
+    return {X, Y};
+  }
+  function draw(){
+    const dd = +$('#roc-d').value, th = +$('#roc-t').value; setOut('roc-d', dd.toFixed(1)); setOut('roc-t', th.toFixed(2));
+    const c = curves(dd);
+    const tp = c.pos.filter(s => s >= th).length, fp = c.neg.filter(s => s >= th).length, fn = NP - tp, tn = NN - fp;
+    const tpr = tp/NP, fpr = fp/NN, prec = tp + fp ? tp/(tp + fp) : 1;
+    let {ctx, w, h} = sizeCanvas(cr, 1, 320); let A = axes(ctx, w, h, 'FPR', 'TPR');
+    ctx.strokeStyle = tok('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); ctx.lineTo(A.X(1), A.Y(1)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = alpha(tok('--row'), .18); ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); c.R.forEach(([x, y]) => ctx.lineTo(A.X(x), A.Y(y))); ctx.lineTo(A.X(1), A.Y(0)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = tok('--row'); ctx.lineWidth = 2.2; ctx.beginPath(); c.R.forEach(([x, y], i) => i ? ctx.lineTo(A.X(x), A.Y(y)) : ctx.moveTo(A.X(x), A.Y(y))); ctx.stroke();
+    ctx.strokeStyle = tok('--col'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(A.X(fpr), A.Y(tpr), 7, 0, 7); ctx.stroke();
+    txt(ctx, `ROC-AUC = ${fx(c.roc, 3)}`, A.X(1) - 4, A.Y(0) - 8, tok('--row'), 'right', 12, true);
+    ({ctx, w, h} = sizeCanvas(cp, 1, 320)); A = axes(ctx, w, h, 'Recall', 'Precision');
+    const base = NP/(NP + NN);
+    ctx.strokeStyle = tok('--muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(base)); ctx.lineTo(A.X(1), A.Y(base)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = alpha(tok('--good'), .18); ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); c.P.forEach(([x, y]) => ctx.lineTo(A.X(x), A.Y(y))); ctx.lineTo(A.X(1), A.Y(0)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = tok('--good'); ctx.lineWidth = 2.2; ctx.beginPath(); c.P.forEach(([x, y], i) => i ? ctx.lineTo(A.X(x), A.Y(y)) : ctx.moveTo(A.X(x), A.Y(y))); ctx.stroke();
+    if (tp + fp){ ctx.strokeStyle = tok('--col'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(A.X(tpr), A.Y(prec), 7, 0, 7); ctx.stroke(); }
+    txt(ctx, `PR-AUC = ${fx(c.ap, 3)}`, A.X(1) - 4, A.Y(1) + 14, tok('--good'), 'right', 12, true);
+    $('#roc-out').innerHTML = `正樣本 ${NP}、負樣本 ${NN.toLocaleString()}（1:${NN/NP}）<br><span style="color:var(--row)"><b>ROC-AUC = ${fx(c.roc, 3)}</b></span>（亂猜 = 0.5）　<span style="color:var(--good)"><b>PR-AUC = ${fx(c.ap, 3)}</b></span>（亂猜 = ${fx(base, 4)}）<br><br>分數門檻 ${th.toFixed(2)}（橘色圓圈）：TP ${tp}、FN ${fn}、FP ${fp.toLocaleString()}、TN ${tn.toLocaleString()}<br>TPR = ${tp}/${NP} = ${fx(tpr, 3)}　FPR = ${fp.toLocaleString()}/${NN.toLocaleString()} = ${fx(fpr, 4)}　<b>Precision = ${tp}/${(tp + fp).toLocaleString()} = ${tp + fp ? fx(prec, 3) : '—'}</b><br><span style="color:var(--muted)">負樣本變多時，同一個門檻的 FPR 幾乎不變，但 FP 的個數跟著暴增，precision 掉下來。</span>`;
+  }
+  bindRange(['roc-d','roc-t'], draw); onR(draw);
+})();
+
+/* ---------- 第 20 節：FPN 與 YOLOv3 ---------- */
+(function(){
+  let mode = 'fpn';
+  picker('fpn-mode', {fpn:{n:'原始 FPN（相加）'}, y3:{n:'YOLOv3（串接）'}}, 'fpn', v => { mode = v; draw(); });
+  const cv = $('#cv-fpn');
+  function draw(){
+    const {ctx, w, h} = sizeCanvas(cv, .62, 380);
+    const lv = mode === 'fpn' ? [['C2', 4], ['C3', 8], ['C4', 16], ['C5', 32]] : [['步長 8', 8], ['步長 16', 16], ['步長 32', 32]];
+    const n = lv.length, gap = (h - 40)/n, bx = w*.12, tx = w*.55, ink = tok('--ink');
+    const size = s => Math.max(22, Math.min(gap*.8, 140/Math.sqrt(s/4)));
+    txt(ctx, '由下而上（骨幹）', bx, 16, null, 'left', 12, true); txt(ctx, mode === 'fpn' ? '由上而下 → P' : '由上而下 → 輸出', tx, 16, null, 'left', 12, true);
+    const pos = lv.map((l, i) => { const y = h - 20 - (i + .5)*gap, s = size(l[1]); return {y, s, l}; });
+    pos.forEach((p, i) => {
+      const s = p.s; ctx.fillStyle = alpha(tok('--row'), .25); ctx.strokeStyle = tok('--row'); ctx.lineWidth = 1.5;
+      ctx.fillRect(bx, p.y - s/2, s, s); ctx.strokeRect(bx, p.y - s/2, s, s); txt(ctx, p.l[0], bx + s + 6, p.y + 4, tok('--row'), 'left', 11, true);
+      if (i < n - 1){ const q = pos[i + 1]; ctx.strokeStyle = tok('--muted'); ctx.beginPath(); ctx.moveTo(bx + s/2, p.y - s/2); ctx.lineTo(bx + q.s/2, q.y + q.s/2); ctx.stroke(); }
+      ctx.fillStyle = alpha(tok('--col'), .25); ctx.strokeStyle = tok('--col'); ctx.fillRect(tx, p.y - s/2, s, s); ctx.strokeRect(tx, p.y - s/2, s, s);
+      const out = mode === 'fpn' ? 'P' + (i + 2) + '：預測' : ['52×52×255', '26×26×255', '13×13×255'][i];
+      txt(ctx, out, tx + s + 6, p.y + 4, tok('--col'), 'left', 11, true);
+      // 橫向連接
+      ctx.strokeStyle = tok('--good'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + s + (mode === 'fpn' ? 30 : 46), p.y); ctx.lineTo(tx - 16, p.y); ctx.stroke();
+      ctx.fillStyle = tok('--good'); ctx.beginPath(); ctx.moveTo(tx - 6, p.y); ctx.lineTo(tx - 16, p.y - 5); ctx.lineTo(tx - 16, p.y + 5); ctx.fill();
+      if (i < n - 1) txt(ctx, mode === 'fpn' ? '1×1 卷積 + 相加' : '串接', (bx + s + tx)/2 + 10, p.y - 6, tok('--good'), 'center', 10.5);
+      if (i > 0){ const q = pos[i - 1]; ctx.strokeStyle = tok('--violet'); ctx.lineWidth = 2; const x = tx + Math.min(s, q.s)/2; ctx.beginPath(); ctx.moveTo(x, p.y + s/2); ctx.lineTo(x, q.y - q.s/2 - 4); ctx.stroke(); ctx.fillStyle = tok('--violet'); ctx.beginPath(); ctx.moveTo(x, q.y - q.s/2); ctx.lineTo(x - 5, q.y - q.s/2 - 9); ctx.lineTo(x + 5, q.y - q.s/2 - 9); ctx.fill(); txt(ctx, '上採樣 ×2', x + 8, (p.y + s/2 + q.y - q.s/2)/2 + 4, tok('--violet'), 'left', 10.5); }
+    });
+  }
+  onR(draw);
+})();
+
+(function(){
+  const A = [[10,13],[16,30],[33,23],[30,61],[62,45],[59,119],[116,90],[156,198],[373,326]], SC = ['52×52（步長 8）', '26×26（步長 16）', '13×13（步長 32）'];
+  const iouC = (a, b) => { const I = Math.min(a[0], b[0])*Math.min(a[1], b[1]); return I/(a[0]*a[1] + b[0]*b[1] - I); };
+  const cv = $('#cv-y3');
+  function draw(){
+    const w0 = +$('#y3-w').value, h0 = +$('#y3-h').value; setOut('y3-w', w0); setOut('y3-h', h0);
+    const ious = A.map(a => iouC([w0, h0], a)); let bi = 0; ious.forEach((v, i) => { if (v > ious[bi]) bi = i; });
+    const {ctx, w, h} = sizeCanvas(cv, 1, 340), S = Math.min(w, h) - 10, k = S/416, cx = w/2, cy = h/2;
+    ctx.fillStyle = tok('--sunk'); ctx.fillRect(cx - S/2, cy - S/2, S, S); ctx.strokeStyle = tok('--rule'); ctx.strokeRect(cx - S/2, cy - S/2, S, S);
+    A.forEach((a, i) => { if (i === bi) return; ctx.strokeStyle = alpha(tok('--row'), .35); ctx.lineWidth = 1; ctx.strokeRect(cx - a[0]*k/2, cy - a[1]*k/2, a[0]*k, a[1]*k); });
+    const b = A[bi]; ctx.strokeStyle = tok('--col'); ctx.lineWidth = 2.5; ctx.strokeRect(cx - b[0]*k/2, cy - b[1]*k/2, b[0]*k, b[1]*k);
+    ctx.strokeStyle = tok('--good'); ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.strokeRect(cx - w0*k/2, cy - h0*k/2, w0*k, h0*k); ctx.setLineDash([]);
+    txt(ctx, '416×416', cx - S/2 + 4, cy - S/2 + 13, null, 'left', 10.5);
+    const rows = A.map((a, i) => `<span style="${i === bi ? 'color:var(--col);font-weight:700' : ious[i] > .5 ? 'color:var(--muted)' : ''}">${['小','小','小','中','中','中','大','大','大'][i]} ${a[0]}×${a[1]}：${fx(ious[i], 2)}${i === bi ? '　← 最佳' : ious[i] > .5 ? '　（&gt;0.5，忽略）' : ''}</span>`).join('<br>');
+    $('#y3-out').innerHTML = `物體 ${w0}×${h0}（綠色虛線）<br>由 <b style="color:var(--col)">${SC[Math.floor(bi/3)]}</b> 的 anchor ${A[bi][0]}×${A[bi][1]} 負責<br><br>和 9 個 anchor 的形狀 IoU：<br>${rows}<br><br><span style="color:var(--muted)">YOLOv4 會把 IoU &gt; 0.213 的 anchor 全部當正樣本：這裡有 ${ious.filter(v => v > .213).length} 個。</span>`;
+  }
+  bindRange(['y3-w','y3-h'], draw); onR(draw);
+})();
+
+/* ---------- 第 22 節：YOLOv4 技巧 ---------- */
+(function(){
+  const GTb = [90, 100, 190, 220], cv = $('#cv-ci');
+  function draw(){
+    const x = +$('#ci-x').value, y = +$('#ci-y').value, ww = +$('#ci-w').value, hh = +$('#ci-h').value; ['x','y','w','h'].forEach(k => setOut('ci-' + k, $('#ci-' + k).value));
+    const P = [x - ww/2, y - hh/2, x + ww/2, y + hh/2], I = iou(P, GTb);
+    const C = [Math.min(P[0], GTb[0]), Math.min(P[1], GTb[1]), Math.max(P[2], GTb[2]), Math.max(P[3], GTb[3])];
+    const aC = (C[2]-C[0])*(C[3]-C[1]), aU = area(P) + area(GTb) - I*0 - (function(){ const iw = Math.max(0, Math.min(P[2],GTb[2]) - Math.max(P[0],GTb[0])), ih = Math.max(0, Math.min(P[3],GTb[3]) - Math.max(P[1],GTb[1])); return iw*ih; })();
+    const giou = 1 - I + (aC - aU)/aC;
+    const gc = [(GTb[0]+GTb[2])/2, (GTb[1]+GTb[3])/2], rho2 = (x - gc[0])**2 + (y - gc[1])**2, c2 = (C[2]-C[0])**2 + (C[3]-C[1])**2;
+    const diou = 1 - I + rho2/c2;
+    const v = 4/Math.PI**2*(Math.atan((GTb[2]-GTb[0])/(GTb[3]-GTb[1])) - Math.atan(ww/hh))**2, al = v/((1 - I) + v || 1), ciou = diou + al*v;
+    const {ctx, w, h} = sizeCanvas(cv, 1, 340), V = view(w, h, 0, 300);
+    ctx.fillStyle = tok('--sunk'); ctx.fillRect(V.X(0), V.Y(0), 300*V.k, 300*V.k);
+    box(ctx, V, C, tok('--violet'), 1.5, [4, 4]);
+    box(ctx, V, GTb, tok('--good'), 2.5); box(ctx, V, P, tok('--col'), 2.5);
+    ctx.strokeStyle = tok('--pen'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(V.X(x), V.Y(y)); ctx.lineTo(V.X(gc[0]), V.Y(gc[1])); ctx.stroke();
+    ctx.strokeStyle = alpha(tok('--violet'), .6); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(V.X(C[0]), V.Y(C[1])); ctx.lineTo(V.X(C[2]), V.Y(C[3])); ctx.stroke(); ctx.setLineDash([]);
+    [[x, y], gc].forEach(([a, b]) => { ctx.fillStyle = tok('--pen'); ctx.beginPath(); ctx.arc(V.X(a), V.Y(b), 3.5, 0, 7); ctx.fill(); });
+    txt(ctx, 'C', V.X(C[0]) + 3, V.Y(C[1]) + 12, tok('--violet'), 'left', 11, true);
+    $('#ci-out').innerHTML = `IoU = ${fx(I, 3)}<br>中心距離 ρ = ${fx(Math.sqrt(rho2), 1)}，C 的對角線 c = ${fx(Math.sqrt(c2), 1)}<br>長寬比項 v = ${fx(v, 3)}，α = ${fx(al, 3)}<br><br>IoU loss = ${fx(1 - I, 3)}<br>GIoU loss = ${fx(giou, 3)}<br>DIoU loss = ${fx(diou, 3)}<br><b style="color:var(--col)">CIoU loss = ${fx(ciou, 3)}</b><br><br><span style="color:var(--muted)">紫色虛線框是同時包住兩框的最小矩形 C；紅線是兩個中心的距離 ρ。</span>`;
+  }
+  bindRange(['ci-x','ci-y','ci-w','ci-h'], draw); onR(draw);
+})();
+
+(function(){
+  const N = 30; let mode = 'db', seed = 8;
+  picker('db-mode', {db:{n:'DropBlock'}, do:{n:'Dropout'}}, 'db', v => { mode = v; draw(); });
+  $('#db-r').addEventListener('click', () => { seed++; draw(); });
+  const cv = $('#cv-db');
+  function draw(){
+    const kp = +$('#db-k').value, bs = +$('#db-b').value; setOut('db-k', kp.toFixed(2)); setOut('db-b', bs);
+    const r = mulberry32(seed*31 + (mode === 'db' ? 7 : 1)), M = Array.from({length:N}, () => Array(N).fill(1));
+    let gamma;
+    if (mode === 'do'){ gamma = 1 - kp; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (r() < gamma) M[i][j] = 0; }
+    else { gamma = (1 - kp)/(bs*bs)*(N*N)/((N - bs + 1)**2); const half = Math.floor(bs/2);
+      for (let i = half; i < N - half; i++) for (let j = half; j < N - half; j++) if (r() < gamma) for (let a = -half; a <= half; a++) for (let b = -half; b <= half; b++) M[i + a][j + b] = 0; }
+    const dropped = M.flat().filter(v => !v).length;
+    const {ctx, w, h} = sizeCanvas(cv, 1, 320), S = Math.min(w, h) - 10, c = S/N, ox = (w - S)/2, oy = (h - S)/2;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){
+      const d = Math.hypot(i - 14.5, j - 14.5), obj = d < 10 ? .55 + .4*Math.cos(d/2.8) : .15;
+      ctx.fillStyle = M[i][j] ? alpha(tok('--row'), Math.max(.1, obj)) : tok('--paper');
+      ctx.fillRect(ox + j*c + .5, oy + i*c + .5, c - 1, c - 1);
+      if (!M[i][j]){ ctx.strokeStyle = alpha(tok('--pen'), .7); ctx.lineWidth = 1; ctx.strokeRect(ox + j*c + 1, oy + i*c + 1, c - 2, c - 2); }
+    }
+    $('#db-out').innerHTML = `${N}×${N} 特徵圖（深藍＝物體所在、激活值高）<br>${mode === 'db' ? `DropBlock：block_size = ${bs}，γ = ${fx(gamma, 4)}` : `Dropout：每個位置獨立以 ${fx(1 - kp, 2)} 的機率丟掉`}<br>實際丟掉 <b>${dropped}</b> / ${N*N} = ${fx(dropped/(N*N)*100, 1)}%<br><br><span style="color:var(--muted)">${mode === 'db' ? '整塊被挖掉，網路必須從還看得到的其他部位辨認物體。' : '零散的洞，旁邊的位置帶著幾乎一樣的資訊，網路很容易補回來。'}</span>`;
+  }
+  bindRange(['db-k','db-b'], draw); onR(draw);
+})();
+
+(function(){
+  const IM = [
+    {bg:'--row', objs:[{n:'人', b:[.3,.2,.55,.95]}, {n:'狗', b:[.6,.6,.9,.92]}]},
+    {bg:'--good', objs:[{n:'車', b:[.1,.45,.8,.85]}]},
+    {bg:'--col', objs:[{n:'貓', b:[.35,.3,.7,.75]}, {n:'瓶子', b:[.78,.4,.88,.8]}]},
+    {bg:'--violet', objs:[{n:'鳥', b:[.15,.15,.35,.35]}, {n:'鳥', b:[.5,.2,.7,.4]}, {n:'人', b:[.4,.5,.65,.98]}]}
+  ];
+  let seed = 5; $('#mo-r').addEventListener('click', () => { seed++; draw(); });
+  const cv = $('#cv-mo');
+  function draw(){
+    const r = mulberry32(seed*13), cx = .3 + .4*r(), cy = .3 + .4*r();
+    const cells = [[0, 0, cx, cy], [cx, 0, 1, cy], [0, cy, cx, 1], [cx, cy, 1, 1]];
+    const {ctx, w, h} = sizeCanvas(cv, 1, 340), S = Math.min(w, h) - 10, ox = (w - S)/2, oy = (h - S)/2, X = v => ox + v*S, Y = v => oy + v*S;
+    let kept = [], cut = 0;
+    cells.forEach((c, k) => {
+      const im = IM[k], cw = c[2] - c[0], ch = c[3] - c[1], sc = Math.max(cw, ch)*(1 + .2*r()); // 縮放後裁切：圖對齊拼接點
+      const ax = k % 2 === 0 ? c[2] - sc : c[0], ay = k < 2 ? c[3] - sc : c[1];
+      ctx.save(); ctx.beginPath(); ctx.rect(X(c[0]), Y(c[1]), cw*S, ch*S); ctx.clip();
+      ctx.fillStyle = alpha(tok(im.bg), .18); ctx.fillRect(X(c[0]), Y(c[1]), cw*S, ch*S);
+      im.objs.forEach(o => {
+        const b = [ax + o.b[0]*sc, ay + o.b[1]*sc, ax + o.b[2]*sc, ay + o.b[3]*sc];
+        const cb = [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])];
+        ctx.fillStyle = alpha(tok(im.bg), .45); ctx.fillRect(X(b[0]) + 4, Y(b[1]) + 4, (b[2]-b[0])*S - 8, (b[3]-b[1])*S - 8);
+        if (cb[2] - cb[0] > .02 && cb[3] - cb[1] > .02 && area(cb)/area(b) > .2) kept.push({n:o.n, cb, part:area(cb)/area(b)}); else cut++;
+      });
+      ctx.restore();
+    });
+    kept.forEach(o => { ctx.strokeStyle = tok('--ink'); ctx.lineWidth = 2; ctx.strokeRect(X(o.cb[0]), Y(o.cb[1]), (o.cb[2]-o.cb[0])*S, (o.cb[3]-o.cb[1])*S); txt(ctx, o.n, X(o.cb[0]) + 3, Y(o.cb[1]) + 13, tok('--ink'), 'left', 11, true); });
+    ctx.strokeStyle = tok('--pen'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(cx), Y(0)); ctx.lineTo(X(cx), Y(1)); ctx.moveTo(X(0), Y(cy)); ctx.lineTo(X(1), Y(cy)); ctx.stroke(); ctx.setLineDash([]);
+    $('#mo-out').innerHTML = `拼接點 (${fx(cx, 2)}, ${fx(cy, 2)})（紅色虛線）<br>四張圖各自縮放後，只保留落在自己那一格的部分。<br><br>保留的標註框 ${kept.length} 個：<br>${kept.map(o => `${o.n}（保留原框的 ${fx(o.part*100, 0)}%）`).join('<br>')}${cut ? `<br><span style="color:var(--muted)">另有 ${cut} 個框幾乎被切掉，丟棄。</span>` : ''}<br><br><span style="color:var(--muted)">實作上，被切掉太多的框會依面積比例或最小尺寸丟棄；保留的框則裁到格子邊界。</span>`;
+  }
+  onR(draw);
+})();
+
+(function(){
+  const cv = $('#cv-gs');
+  function draw(){
+    const s = +$('#gs-s').value, p = +$('#gs-p').value; setOut('gs-s', s.toFixed(2)); setOut('gs-p', p.toFixed(2));
+    const f = t => s/(1 + Math.exp(-t)) - (s - 1)/2, inv = v => { const q = (v + (s - 1)/2)/s; return q > 0 && q < 1 ? Math.log(q/(1 - q)) : Infinity; };
+    const {ctx, w, h} = sizeCanvas(cv, .7, 280), pad = {l:34, r:10, t:10, b:24}, lo = -.6, hi = 1.6;
+    const X = t => pad.l + (t + 8)/16*(w - pad.l - pad.r), Y = v => h - pad.b - (v - lo)/(hi - lo)*(h - pad.t - pad.b);
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    ctx.fillStyle = alpha(tok('--good'), .12); ctx.fillRect(pad.l, Y(1), w - pad.l - pad.r, Y(0) - Y(1));
+    [0, 1].forEach(v => { ctx.strokeStyle = tok('--good'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke(); ctx.setLineDash([]); txt(ctx, String(v), pad.l - 5, Y(v) + 4, null, 'right', 10.5); });
+    [-8, -4, 0, 4, 8].forEach(t => txt(ctx, String(t), X(t), h - 6, null, 'center', 10.5));
+    const curve = (g, c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); for (let i = 0; i <= 200; i++){ const t = -8 + 16*i/200; i ? ctx.lineTo(X(t), Y(g(t))) : ctx.moveTo(X(t), Y(g(t))); } ctx.stroke(); };
+    curve(t => 1/(1 + Math.exp(-t)), tok('--muted'), 1.5); curve(f, tok('--col'), 2.5);
+    txt(ctx, 'σ(t)', X(5), Y(.86), tok('--muted'), 'left', 11); txt(ctx, `${s.toFixed(2)}σ(t)−${fx((s - 1)/2, 3)}`, X(-7.6), Y(1.45), tok('--col'), 'left', 11, true);
+    const t0 = 1/(1 + Math.exp(0)), tA = Math.log(p/(1 - p)), tB = inv(p), tEdge = inv(1);
+    $('#gs-out').innerHTML = `格子內位置範圍：${fx(-(s - 1)/2, 3)} 到 ${fx(1 + (s - 1)/2, 3)}<br><br>要讓中心落在格子內 ${p.toFixed(2)} 的位置：<br>原本 σ(t)：t = ${p >= 1 ? '∞' : fx(tA, 2)}<br><b style="color:var(--col)">乘上 s 之後：t = ${isFinite(tB) ? fx(tB, 2) : '∞'}</b><br><br>剛好落在格子邊緣（1.0）：<br>原本 σ(t)：t = ∞（永遠到不了）<br>乘上 s 之後：t = ${isFinite(tEdge) ? fx(tEdge, 2) : '∞'}`;
+  }
+  bindRange(['gs-s','gs-p'], draw); onR(draw);
+})();
+
+(function(){
+  let m = 'cos', warm = true;
+  picker('cs-m', {step:{n:'階梯式'}, cos:{n:'餘弦退火'}, sgdr:{n:'SGDR（熱重啟）'}}, 'cos', v => { m = v; draw(); });
+  $('#cs-w').addEventListener('click', e => { warm = !warm; e.currentTarget.setAttribute('aria-pressed', warm); draw(); });
+  const cv = $('#cv-cs'), E = 100, mx = .01, mn = .0001, W = 5;
+  const lr = e => {
+    if (warm && e < W) return mx*Math.max(.02, e/W);
+    const t = warm ? e - W : e, T = warm ? E - W : E;
+    if (m === 'step') return mx*(t < T*.5 ? 1 : t < T*.75 ? .1 : .01);
+    if (m === 'cos') return mn + .5*(mx - mn)*(1 + Math.cos(Math.PI*t/T));
+    let start = 0, len = 10; while (t >= start + len){ start += len; len *= 2; } return mn + .5*(mx - mn)*(1 + Math.cos(Math.PI*(t - start)/len));
+  };
+  function draw(){
+    const {ctx, w, h} = sizeCanvas(cv, .45, 260), pad = {l:52, r:12, t:12, b:24};
+    const X = e => pad.l + e/E*(w - pad.l - pad.r), Y = v => h - pad.b - v/mx*(h - pad.t - pad.b)*.95;
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; ctx.strokeRect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    [0, 25, 50, 75, 100].forEach(e => txt(ctx, String(e), X(e), h - 6, null, 'center', 10.5)); [0, .005, .01].forEach(v => txt(ctx, String(v), pad.l - 5, Y(v) + 4, null, 'right', 10.5));
+    txt(ctx, 'epoch', w - pad.r - 4, h - pad.b - 6, null, 'right', 10.5);
+    ctx.strokeStyle = tok('--col'); ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 400; i++){ const e = i/4; i ? ctx.lineTo(X(e), Y(lr(Math.floor(e*1000)/1000))) : ctx.moveTo(X(e), Y(lr(0))); } ctx.stroke();
+  }
+  onR(draw);
+})();
+
+/* ---------- 第 23 節：YOLOv4 架構 ---------- */
+(function(){
+  const CS = [64, 128, 256, 512, 1024];
+  function draw(){
+    const C = CS[+$('#csp-c').value], N = +$('#csp-n').value; setOut('csp-c', C); setOut('csp-n', N);
+    const res = c => c*c + 9*c*c;
+    const plain = N*res(C), h = C/2;
+    const parts = [['split_conv0（1×1，C → C/2）', C*h], ['split_conv1（1×1，C → C/2）', C*h], [`${N} 個殘差單元（C/2 通道）`, N*res(h)], ['blocks 後的 1×1（C/2 → C/2）', h*h], ['concat_conv（1×1，C → C）', C*C]];
+    const csp = parts.reduce((s, p) => s + p[1], 0), fmt = v => v.toLocaleString();
+    $('#csp-out').innerHTML = `<b>一般階段</b>：${N} 個殘差單元 × (1×1 + 3×3)，每個處理 ${C} 通道<br>　= ${N} × (${C}² + 9×${C}²) = <b>${fmt(plain)}</b> 個權重<br><br><b>CSP 階段</b>：<br>${parts.map(p => `　${p[0]}：${fmt(p[1])}`).join('<br>')}<br>　合計 <b>${fmt(csp)}</b> 個權重<br><br>CSP 只需要一般階段的 <b style="color:var(--col)">${fx(csp/plain*100, 1)}%</b>。<br><span style="color:var(--muted)">計算量（乘加次數）約等於權重數 × 特徵圖的格數，所以比例相同。殘差單元越多（N 越大），省得越多。</span>`;
+  }
+  bindRange(['csp-c','csp-n'], draw); draw();
+})();
+
+(function(){
+  const G = 19; let k = 13, sel = [9, 9], geom;
+  picker('spp-k', {5:{n:'5×5 池化'}, 9:{n:'9×9'}, 13:{n:'13×13'}}, '13', v => { k = +v; draw(); });
+  const cv = $('#cv-spp');
+  function draw(){
+    const {ctx, w, h} = sizeCanvas(cv, 1, 340), S = Math.min(w, h) - 10, c = S/G, ox = (w - S)/2, oy = (h - S)/2; geom = {c, ox, oy};
+    const [i, j] = sel, half = (k - 1)/2;
+    [13, 9, 5].forEach((kk, q) => { const hh = (kk - 1)/2, a = Math.max(0, i - hh), b = Math.max(0, j - hh), a2 = Math.min(G - 1, i + hh), b2 = Math.min(G - 1, j + hh);
+      ctx.fillStyle = alpha([tok('--row'), tok('--good'), tok('--col')][q], kk === k ? .35 : .1); ctx.fillRect(ox + b*c, oy + a*c, (b2 - b + 1)*c, (a2 - a + 1)*c); });
+    ctx.strokeStyle = tok('--rule'); ctx.lineWidth = 1; for (let t = 0; t <= G; t++){ ctx.beginPath(); ctx.moveTo(ox + t*c, oy); ctx.lineTo(ox + t*c, oy + S); ctx.moveTo(ox, oy + t*c); ctx.lineTo(ox + S, oy + t*c); ctx.stroke(); }
+    ctx.fillStyle = tok('--ink'); ctx.fillRect(ox + j*c + 1, oy + i*c + 1, c - 2, c - 2);
+    const a = Math.max(0, i - half), b = Math.max(0, j - half), a2 = Math.min(G - 1, i + half), b2 = Math.min(G - 1, j + half), cells = (a2 - a + 1)*(b2 - b + 1);
+    $('#spp-out').innerHTML = `位置 (${i}, ${j})，${k}×${k} 最大池化<br>實際涵蓋 ${b2 - b + 1}×${a2 - a + 1} = ${cells} 格（共 361 格的 ${fx(cells/361*100, 0)}%）<br>對應 608 輸入約 ${(b2 - b + 1)*32}×${(a2 - a + 1)*32} 像素<br><br>SPP 輸出 = [原圖, 5×5, 9×9, 13×13] 串接<br>19×19×(512 × 4) = <b>19×19×2048</b><br><br><span style="color:var(--muted)">池化沒有參數；淺色是另外兩種窗口的範圍。</span>`;
+  }
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left - geom.ox, y = e.clientY - r.top - geom.oy, jj = Math.floor(x/geom.c), ii = Math.floor(y/geom.c); if (ii >= 0 && ii < G && jj >= 0 && jj < G){ sel = [ii, jj]; draw(); } });
+  onR(draw);
+})();
+
+(function(){
+  let mode = 'pan';
+  picker('pan-mode', {fpn:{n:'只有 FPN：長路徑'}, pan:{n:'加上 PAN：短路徑'}}, 'pan', v => { mode = v; draw(); });
+  const cv = $('#cv-pan');
+  function draw(){
+    const {ctx, w, h} = sizeCanvas(cv, .62, 360), L = 4, gap = (h - 60)/L, cols = [w*.1, w*.42, w*.74], bw = Math.min(70, w*.16), bh = Math.min(26, gap*.45);
+    const y = i => h - 32 - (i + .5)*gap;
+    const nm = [['C2','C3','C4','C5'], ['P2','P3','P4','P5'], ['N2','N3','N4','N5']], cl = [tok('--row'), tok('--col'), tok('--good')];
+    txt(ctx, '骨幹', cols[0], 14, null, 'left', 11, true); txt(ctx, 'FPN：由上而下', cols[1], 14, null, 'left', 11, true); if (mode === 'pan') txt(ctx, 'PAN：由下而上', cols[2], 14, null, 'left', 11, true);
+    const arrow = (x1, y1, x2, y2, c, lw, dash) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); const an = Math.atan2(y2 - y1, x2 - x1); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 8*Math.cos(an - .4), y2 - 8*Math.sin(an - .4)); ctx.lineTo(x2 - 8*Math.cos(an + .4), y2 - 8*Math.sin(an + .4)); ctx.fill(); };
+    for (let i = 0; i < L; i++){
+      for (let c = 0; c < (mode === 'pan' ? 3 : 2); c++){ ctx.fillStyle = alpha(cl[c], .22); ctx.strokeStyle = cl[c]; ctx.lineWidth = 1.5; ctx.fillRect(cols[c], y(i) - bh/2, bw, bh); ctx.strokeRect(cols[c], y(i) - bh/2, bw, bh); txt(ctx, nm[c][i], cols[c] + bw/2, y(i) + 4, cl[c], 'center', 11, true); }
+      if (i < L - 1) arrow(cols[0] + bw/2, y(i) - bh/2, cols[0] + bw/2, y(i + 1) + bh/2 + 2, tok('--muted'), 1.2);
+      arrow(cols[0] + bw, y(i), cols[1] - 2, y(i), alpha(tok('--muted').length === 7 ? tok('--muted') : '#5A6672', .6), 1);
+      if (i > 0) arrow(cols[1] + bw/2, y(i) + bh/2, cols[1] + bw/2, y(i - 1) - bh/2 - 2, tok('--col'), 1.5);
+      if (mode === 'pan'){ arrow(cols[1] + bw, y(i), cols[2] - 2, y(i), alpha(tok('--muted').length === 7 ? tok('--muted') : '#5A6672', .6), 1); if (i < L - 1) arrow(cols[2] + bw/2, y(i) - bh/2, cols[2] + bw/2, y(i + 1) + bh/2 + 2, tok('--good'), 1.5); }
+    }
+    // 長路徑：C2 一路沿骨幹到 C5 再到 P5
+    const ty = y(3) - bh/2 - 6; ctx.strokeStyle = tok('--pen'); ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(cols[0] - 8, y(0)); ctx.lineTo(cols[0] - 8, ty); ctx.lineTo(cols[1] + bw/2, ty); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx, '紅：骨幹的長路徑（可能上百層）', 4, h - 6, tok('--pen'), 'left', 10.5, true);
+    if (mode === 'pan'){ ctx.strokeStyle = tok('--good'); ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(cols[0] + bw/2, y(0) + bh/2 + 4); ctx.lineTo(cols[2] - 8, y(0) + bh/2 + 4); ctx.lineTo(cols[2] - 8, y(3)); ctx.stroke(); ctx.setLineDash([]);
+      txt(ctx, '綠：新的短路徑（不到 10 層）', w - 4, h - 6, tok('--good'), 'right', 10.5, true); }
+  }
+  onR(draw);
+})();
+
 /* ---------- 測驗 ---------- */
 (function(){
   const Q = [
@@ -1647,10 +2963,31 @@ function gridLines(ctx, V, n, size, color){ ctx.strokeStyle = color; ctx.lineWid
     {q:'把 RPN 的 2 個分數換成 C + 1 個類別分數、拿掉第二階段，最接近哪個模型？', o:['R-CNN','SSD','Selective Search','RoI Align'], a:1, e:'SSD 每個 default box 輸出 (C+1) + 4 個數。'},
     {q:'下列哪一個沒有使用 anchor？', o:['SSD','YOLOv1','YOLOv2','YOLOv3'], a:1, e:'YOLOv1 每格直接猜 2 個框；YOLOv2 才借用 anchor。'},
     {q:'YOLOv2 的 b_x = σ(t_x) + c_x，和 Faster R-CNN 的 x = A_x + A_w·d_x 相比，主要好處是？', o:['算得比較快','框的中心被鎖在所在格子內，訓練初期比較穩定','不再需要 anchor','可以預測類別'], a:1, e:'σ 的輸出在 0 到 1，中心不會跑到別的格子。'},
-    {q:'RPN 論文圖上中間層寫 256-d，用 VGG-16 時是幾維？', o:['256','512','1024','4096'], a:1, e:'256-d 是用 ZF 網路時的數字；VGG-16 最後一層卷積有 512 個通道，中間層也是 512 維。'},
+    {q:'RPN 論文圖上中間層寫 256-d，用 VGG-16 時是幾維？', o:['256','512','1024','4102'], a:1, e:'256-d 是用 ZF 網路時的數字；VGG-16 最後一層卷積有 512 個通道，中間層也是 512 維。'},
     {q:'SSD 在 Conv4_3（38×38）的輸出是 38×38×(4×(classes+4))。VOC 20 類時，每格輸出幾個數？', o:['96','100','144','4'], a:1, e:'classes 要加上背景 = 21，4 × (21 + 4) = 100。'},
     {q:'SSD 每格只有 4 或 6 個 default box，比 Faster R-CNN 的 9 個少，主要是因為？', o:['GPU 記憶體不夠','大小交給 6 張不同解析度的特徵圖分工，每層只需要少數形狀','SSD 不需要框','論文作者偷懶'], a:1, e:'38×38 管小物體、1×1 管很大的物體；每層只負責一段大小。'},
     {q:'YOLOv1 輸出 7×7×30，30 是怎麼來的？', o:['30 個類別','2 個框 × (x, y, w, h, conf) + 20 類機率','3 × 10 個 anchor','6 個尺度 × 5'], a:1, e:'2 × 5 + 20 = 30。類別機率每格一組，2 個框共用。'},
+    {q:'YOLOv2 消融表中，單獨改成全卷積 + anchor boxes 時，mAP 和召回率怎麼變？', o:['兩者都上升','mAP 從 69.5 小降到 69.2，召回率從 81% 升到 88%','兩者都下降','mAP 大幅上升、召回率不變'], a:1, e:'預測框從 98 個變成一千多個，找到的物體變多，但誤判也變多。'},
+    {q:'YOLOv2 用 k-means 挑 anchor 形狀時，距離用什麼？', o:['歐氏距離','1 − IoU','餘弦距離','曼哈頓距離'], a:1, e:'歐氏距離會讓大框主導分群；1 − IoU 只看形狀像不像。5 個 anchor 的平均 IoU 61.0，和人手挑的 9 個（60.9）差不多。'},
+    {q:'passthrough 層把 26×26×512 變成什麼形狀，再和 13×13 的特徵串接？', o:['13×13×512','13×13×1024','13×13×2048','26×26×1024'], a:2, e:'每個 2×2 區塊疊到通道方向：寬高減半、通道 ×4。'},
+    {q:'YOLOv2 的 multi-scale training 指的是？', o:['在 3 張不同解析度的特徵圖上預測','每 10 個 batch 隨機換輸入大小（320 到 608）','同時訓練 3 個不同大小的模型','測試時把多個大小的結果平均'], a:1, e:'因為是全卷積，同一組權重能吃任何 32 倍數的輸入；測試時可以選大（準）或小（快）。'},
+    {q:'消融表最後一欄的 hi-res detector（78.6 mAP）是怎麼做到的？', o:['換更大的骨幹','同一個模型，測試時輸入改成 544×544','加入第二階段','多訓練 100 個 epoch'], a:1, e:'代價是速度從 67 FPS 降到 40 FPS。'},
+    {q:'5 個標註框，模型保留 7 個框，其中 5 個 TP。precision 和 recall 各是多少？', o:['0.714、1.0','1.0、0.714','0.5、0.5','0.714、0.714'], a:0, e:'precision = 5/7（預測框中對的比例），recall = 5/5（物體中被找到的比例）。'},
+    {q:'同一個人被兩個框都框到（IoU 都超過門檻），評估時怎麼算？', o:['兩個都是 TP','分數高的是 TP，另一個是 FP','兩個都是 FP','取平均'], a:1, e:'每個標註框只能配對一次，所以 NMS 沒刪掉的重複框會拉低成績。'},
+    {q:'AP 是什麼？', o:['所有框 precision 的平均','precision–recall 曲線（插值後）下的面積','所有類別 precision 的平均','IoU 的平均'], a:1, e:'把分數門檻從高掃到低得到 PR 曲線，曲線下的面積就是這一類的 AP；所有類別平均才是 mAP。'},
+    {q:'mAP50-95 怎麼算？', o:['只算 IoU 在 0.5 到 0.95 之間的框','在 IoU 門檻 0.50、0.55、…、0.95 各算一次 mAP 再平均','mAP50 減去 mAP95','把 IoU 門檻設成 0.725'], a:1, e:'10 個門檻平均，所以同時要求找得到和框得準，數字比 mAP50 低很多。'},
+    {q:'ROC 曲線的橫軸 FPR 和 PR 曲線最大的差別是？', o:['FPR 的分母包含 TN（正確忽略的負樣本），PR 曲線完全不用 TN','FPR 就是 precision','PR 曲線用到 TN','兩者完全一樣'], a:0, e:'背景極多時 TN 很大，FPR 會顯得很小；precision 不受 TN 影響。'},
+    {q:'同一個模型，負樣本從 50 個增加到 50,000 個（分數分佈不變），會發生什麼？', o:['ROC-AUC 和 PR-AUC 都大幅下降','ROC-AUC 幾乎不變，PR-AUC 大幅下降','ROC-AUC 大幅下降，PR-AUC 不變','兩者都不變'], a:1, e:'FPR 和 TPR 在各自的類別裡算，不受比例影響；但同樣的 FPR 會帶來更多 FP，precision 下降。'},
+    {q:'物件偵測不用 ROC-AUC 的根本原因之一是？', o:['ROC 太難畫','TN（正確忽略的背景）數不出來，取決於怎麼切候選框','ROC 不能用在 GPU 上','ROC 只能用在醫療'], a:1, e:'441、8,732、2 萬個候選框都可以，FPR 就跟著任意變；TP、FP、FN 都數得出來，所以偵測用 AP。'},
+    {q:'FPN 的「由上而下」路徑做了什麼？', o:['把淺層的特徵往深層傳','把深層（語意強、解析度低）的特徵上採樣後，和淺層同解析度的特徵合併','把影像縮放成好幾種大小','把所有特徵圖平均'], a:1, e:'讓高解析度的層也帶有強語意，小物體因此更好偵測。'},
+    {q:'YOLOv3 在 416 輸入下，哪個尺度負責小物體？', o:['13×13','26×26','52×52','7×7'], a:2, e:'52×52 的步長是 8，格子最細，配最小的 3 個 anchor（10×13、16×30、33×23）。'},
+    {q:'兩框完全不重疊時，哪一種 loss 的梯度是 0？', o:['IoU loss','GIoU loss','DIoU loss','CIoU loss'], a:0, e:'不重疊時 IoU 恆為 0，1 − IoU 恆為 1；GIoU 用包圍框、DIoU／CIoU 用中心距離，仍有梯度。'},
+    {q:'YOLOv4「消除格子敏感度」要解決什麼問題？', o:['格子太大','σ(t) 永遠到不了 0 和 1，中心在格子邊緣時 t 要趨近無限大','anchor 太多','學習率太高'], a:1, e:'把 sigmoid 乘上大於 1 的係數再平移，邊緣就能用有限的 t 達到。'},
+    {q:'權重的 EMA（指數移動平均）怎麼用？', o:['訓練時用 EMA 權重算梯度','另外維護一份參數的移動平均，評估與部署時使用','把學習率做移動平均','只在第一個 epoch 使用'], a:1, e:'θ_EMA ← d·θ_EMA + (1−d)·θ，平均後的參數通常更穩定、更準。'},
+    {q:'CSP 區塊怎麼處理輸入的通道？', o:['全部通道都經過殘差單元','分成兩半：一半經過殘差單元、一半直接繞過，最後串接','把通道數加倍','只保留一半通道'], a:1, e:'昂貴的殘差單元只處理一半通道，省計算量，也讓梯度有短路徑。'},
+    {q:'YOLOv4 的 SPP 把 19×19×512 變成什麼？', o:['1×1×2048','19×19×2048（5、9、13 池化 + 原圖串接）','10×10×512','19×19×512×3'], a:1, e:'stride 1 加補邊，大小不變，通道 ×4。'},
+    {q:'YOLOv4 的修改版 SAM 和原始 SAM 最大的差別是？', o:['改用平均池化','不做通道池化，直接卷積後 sigmoid，每個位置、每個通道各一個權重','改用 softmax','只用在分類頭'], a:1, e:'原始版每個位置一個權重（所有通道共用），修改版是逐點（point-wise）。'},
+    {q:'PAN 在 FPN 之外多加了什麼？', o:['更多的 anchor','一條由下而上的短路徑，讓淺層的定位資訊快速到達深層','第二個骨幹','注意力機制'], a:1, e:'YOLOv4 再把 PAN 中的相加改成串接。'},
     {q:'一隻貓和一個杯子的中心落在 YOLOv1 的同一格，會怎樣？', o:['兩個都能正確認出','一格只有一組類別機率，其中一個會認錯或漏掉','會自動切成更細的格子','SSD 也一樣會漏'], a:1, e:'這是 YOLOv1 的結構限制；SSD 每個 default box 各自有類別分數，沒有這個問題。'}
   ];
   let ok = 0, done = 0;
@@ -1703,15 +3040,46 @@ function gridLines(ctx, V, n, size, color){ ctx.strokeStyle = color; ctx.lineWid
     ['資料增強','Data augmentation','隨機裁切、翻轉、變色，增加訓練資料的多樣性','16'],
     ['無錨框','Anchor-free','不用 anchor，直接預測到四邊的距離','15'],
     ['召回率','Recall','真實物體中被找到的比例','18'],
-    ['預印本','arXiv preprint','正式發表前先公開的論文版本','20'],
-    ['平均精度均值','mean Average Precision (mAP)','各類別 AP 的平均，偵測的主要指標','20'],
-    ['每秒影格數','Frames Per Second (FPS)','每秒能處理幾張影像','20'],
-    ['空洞卷積','Atrous / dilated convolution','卷積核跳著取樣，看得更廣','20']
+    ['消融實驗','Ablation study','逐一加上或拿掉組件，量每個組件的貢獻','19'],
+    ['批次正規化','Batch Normalization (BN)','用這一批資料的平均、變異數標準化每層輸出','19'],
+    ['直通層','Passthrough layer','把細的特徵重排後串接到粗的特徵圖','19'],
+    ['空間轉深度','Space-to-depth / reorg','把 2×2 的相鄰位置疊到通道方向','19'],
+    ['多尺度訓練','Multi-scale training','訓練時一直換輸入大小','19'],
+    ['全域平均池化','Global average pooling','把每個通道整張平均成一個數','19'],
+    ['精確率','Precision','預測框中正確的比例 TP/(TP+FP)','24'],
+    ['真陽性／假陽性／假陰性','TP / FP / FN','對的框／錯的框／漏掉的物體','24'],
+    ['精確率－召回率曲線','Precision–recall (PR) curve','分數門檻由高到低掃過時的 (recall, precision) 軌跡','24'],
+    ['平均精確率','Average Precision (AP)','一個類別的 PR 曲線下面積','24'],
+    ['ROC 曲線','Receiver Operating Characteristic curve','以 FPR 為橫軸、TPR 為縱軸的曲線','24'],
+    ['曲線下面積','Area Under the Curve (AUC)','ROC-AUC 或 PR-AUC，越大越好','24'],
+    ['假陽性率','False Positive Rate (FPR)','負樣本中被誤判為正的比例 FP/(FP+TN)','24'],
+    ['特徵金字塔網路','Feature Pyramid Network (FPN)','把深層語意由上而下傳到淺層，每一層都能預測','20'],
+    ['橫向連接','Lateral connection','FPN 中把骨幹同解析度特徵接到由上而下路徑','20'],
+    ['上採樣','Upsampling','把特徵圖放大，例如 2 倍','20'],
+    ['標籤平滑','Label smoothing','把 one-hot 標籤軟化，減少過度自信','21'],
+    ['權重指數移動平均','EMA of weights','評估時使用參數的移動平均','21'],
+    ['信心校準','Confidence calibration','讓預測機率和實際正確率一致，例如 temperature scaling','21'],
+    ['免費禮包','Bag of Freebies','只增加訓練成本的技巧','22'],
+    ['特製禮包','Bag of Specials','略增推論成本的模組或後處理','22'],
+    ['完整交並比損失','CIoU loss','同時考慮重疊、中心距離、長寬比的框 loss','22'],
+    ['跨小批次正規化','CmBN','在同一個 batch 的 mini-batch 之間累積 BN 統計量','22'],
+    ['方塊丟棄','DropBlock','丟掉特徵圖上連續的方塊','22'],
+    ['馬賽克增強','Mosaic','四張圖拼成一張的資料增強','22'],
+    ['自我對抗訓練','Self-Adversarial Training (SAT)','先改圖騙自己，再用改過的圖訓練','22'],
+    ['餘弦退火','Cosine annealing','學習率沿餘弦曲線下降','22'],
+    ['跨階段局部網路','Cross Stage Partial Network (CSP)','通道分兩半，一半走捷徑，最後串接','23'],
+    ['空間金字塔池化','Spatial Pyramid Pooling (SPP)','多種大小的池化結果串接，擴大感受野','23'],
+    ['空間注意力模組','Spatial Attention Module (SAM)','學習特徵圖上各位置的重要程度','23'],
+    ['路徑聚合網路','Path Aggregation Network (PAN)','在 FPN 後再加一條由下而上的路徑','23'],
+    ['頸部','Neck','骨幹和偵測頭之間融合特徵的部分','23'],
+    ['預印本','arXiv preprint','正式發表前先公開的論文版本','26'],
+    ['平均精度均值','mean Average Precision (mAP)','各類別 AP 的平均，偵測的主要指標','26'],
+    ['每秒影格數','Frames Per Second (FPS)','每秒能處理幾張影像','26'],
+    ['空洞卷積','Atrous / dilated convolution','卷積核跳著取樣，看得更廣','26']
   ];
   $('#gloss').innerHTML = T.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
 })();
 </script>
-
 <footer class="ls-foot" aria-label="作者與授權">
   <p><b>作者：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。</p>
   <p>內容採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。頁面中的程式碼採 MIT 授權。</p>
@@ -1719,4 +3087,5 @@ function gridLines(ctx, V, n, size, color){ ctx.strokeStyle = color; ctx.lineWid
   <p>需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。</p>
   <p><a href="../index.html">← 回到「學習空間」目錄</a></p>
 </footer>
-</body></html>
+</body>
+</html>
