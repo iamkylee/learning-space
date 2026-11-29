@@ -1,0 +1,372 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>What's UP! Calm Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a printable poster — masthead, concept statement beside the HMW card, then a five-frame storyboard of LINE chats with annotations */
+:root{
+  --bg:#eef3f1; --paper:#ffffff; --ink:#15302c; --muted:#51655f; --line:#cddbd6;
+  --accent:#0f7a6c; --accent-soft:#d6ece7; --warm:#c8811a; --warm-soft:#f8ead2;
+  --care:#7a4fa3; --care-soft:#ece3f5; --danger:#b23a3a; --danger-soft:#f6dede;
+  --bubble-me:#9be29b; --bubble-me-ink:#10301a; --bubble-bot:#ffffff; --chat:#cfe0e6;
+  --display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1917; --paper:#16231f; --ink:#e3efeb; --muted:#9db3ac; --line:#2b3d38;
+  --accent:#4cc3b0; --accent-soft:#163a34; --warm:#e7a84b; --warm-soft:#3a2c14;
+  --care:#c19ae6; --care-soft:#2e2340; --danger:#ef8a8a; --danger-soft:#3d1f1f;
+  --bubble-me:#3c7a46; --bubble-me-ink:#eaffea; --bubble-bot:#22332e; --chat:#1c2b2f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1917; --paper:#16231f; --ink:#e3efeb; --muted:#9db3ac; --line:#2b3d38;
+  --accent:#4cc3b0; --accent-soft:#163a34; --warm:#e7a84b; --warm-soft:#3a2c14;
+  --care:#c19ae6; --care-soft:#2e2340; --danger:#ef8a8a; --danger-soft:#3d1f1f;
+  --bubble-me:#3c7a46; --bubble-me-ink:#eaffea; --bubble-bot:#22332e; --chat:#1c2b2f; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.label{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px clamp(18px,3vw,34px)}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-no{font-family:var(--mono);font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:1px 9px}
+.sec-head h2{font-size:clamp(20px,2.4vw,26px)}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* toolbar */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 13px var(--body);padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.seg button:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+
+/* masthead */
+.mast{display:grid;gap:14px}
+.mast .kicker{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+.mast h1{font-size:clamp(32px,5.2vw,58px);font-weight:800;letter-spacing:-.01em}
+.mast h1 .q{color:var(--accent)}
+.mast .sub{font-size:clamp(15px,1.7vw,18px);color:var(--muted);max-width:62ch}
+.members{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.member{font-family:var(--display);font-weight:700;font-size:17px;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:3px 12px}
+
+/* bilingual mode: English first, Chinese right under it in a quieter tone */
+.bi-en{display:block}
+.bi-zh{display:block;color:var(--muted);font-size:.86em;font-weight:inherit;margin-top:2px}
+h1 .bi-zh{font-size:.5em;margin-top:8px}
+.statement.both{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.statement.both .col-zh{color:var(--muted);border-left:1px solid var(--line);padding-left:20px}
+.statement .col-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* statement */
+.stmt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:26px;align-items:start}
+.hmw{background:var(--accent-soft);border-radius:12px;padding:20px 22px;display:grid;gap:10px}
+.hmw p{font-family:var(--display);font-size:clamp(18px,2vw,22px);font-weight:700;line-height:1.35;margin:0}
+.facts{display:grid;gap:8px;margin-top:6px}
+.fact{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:13.5px}
+.fact b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:3px;white-space:nowrap}
+.statement p{margin:0 0 12px;max-width:68ch}
+.wc{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--warm-soft);color:var(--warm);border-radius:6px;padding:2px 8px}
+.ai-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.ai{border-top:2px solid var(--accent);padding-top:10px;font-size:13.5px}
+.ai h3{font-size:15px;margin-bottom:4px}
+
+/* storyboard */
+.frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.frame{display:grid;grid-template-rows:auto auto 1fr;gap:10px;min-width:0}
+.scene{display:grid;gap:4px}
+.scene .no{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;color:var(--accent)}
+.scene h3{font-size:16px}
+.scene .when{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.phone{background:var(--chat);border-radius:18px;border:6px solid var(--ink);padding:10px 8px 12px;display:flex;flex-direction:column;gap:8px;min-height:250px}
+.phone .top{font-size:11px;font-weight:700;color:var(--ink);text-align:center;opacity:.7}
+.msg{max-width:92%;border-radius:12px;padding:7px 9px;font-size:12.5px;line-height:1.45;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--bubble-me);color:var(--bubble-me-ink);border-bottom-right-radius:3px}
+.msg.bot{align-self:flex-start;background:var(--bubble-bot);color:var(--ink);border-bottom-left-radius:3px}
+.msg .tr{display:block;margin-top:4px;font-size:11px;opacity:.75;border-top:1px dashed currentColor;padding-top:3px}
+.msg .src{display:block;margin-top:4px;font-size:10.5px;color:var(--accent)}
+.msg.later{border:1.5px solid var(--warm)}
+.btns{display:flex;gap:6px;align-self:flex-start}
+.btns span{background:var(--bubble-bot);border-radius:99px;padding:2px 9px;font-size:12px}
+.note{display:grid;gap:8px;font-size:13px}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-bottom:2px}
+.tag.ai-t{background:var(--accent-soft);color:var(--accent)}
+.tag.need{background:var(--warm-soft);color:var(--warm)}
+.tag.care{background:var(--care-soft);color:var(--care)}
+.tag.danger{background:var(--danger-soft);color:var(--danger)}
+.note p{margin:0}
+
+.bounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:13px}
+.bound{background:var(--bg);border-radius:10px;padding:12px 14px}
+.bound b{display:block;font-family:var(--display);font-size:14.5px;margin-bottom:2px}
+
+.foot{font-size:12px;color:var(--muted);text-align:center}
+
+@media (max-width:1080px){.frames{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.stmt{grid-template-columns:1fr}.ai-strip,.bounds{grid-template-columns:repeat(2,minmax(0,1fr))}.frames{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.ai-strip,.bounds,.frames{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
+</style>
+<meta name="description" content="What's UP! Calm Companion：生成式 AI 心理健康概念海報，用五格 LINE 對話分鏡說明「溫暖陪伴、不取代專業」的設計邊界（中／英／雙語）。學生課程作品，非醫療建議。 Concept poster for a GenAI mental-health companion: a five-frame LINE storyboard on warm support within safe boundaries. Student course work, not medical advice.">
+<meta name="author" content="iamkylee@gmail.com">
+<style id="ls-style">
+.ls-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font:500 13px/1.4 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);background:var(--surface2,var(--bg,#f4f5f8));border-bottom:1px solid var(--line,#d6dae3);color:var(--muted,#586174)}
+.ls-top a{color:var(--accent,#2640c4);text-decoration:none;font-weight:700}
+.ls-top a:hover,.ls-top a:focus-visible{text-decoration:underline}
+.ls-foot{max-width:960px;margin:40px auto 0;padding:20px 16px 36px;border-top:1px solid var(--line,#d6dae3);font:13px/1.8 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);color:var(--muted,#586174)}
+.ls-foot p{margin:.3em 0}
+.ls-foot a{color:var(--accent,#2640c4)}
+.ls-links{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.ls-links li{border:1px solid var(--line,#d6dae3);border-radius:10px;padding:12px 14px;background:var(--surface,transparent)}
+.ls-links a{font-weight:700}
+.ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
+</style>
+<style>.ls-foot{max-width:1180px}</style>
+</head><body>
+<div class="ls-top"><a href="../index.html">← 學習空間 Learning Space</a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
+<div class="wrap">
+  <div class="bar">
+    <span class="label" data-t="topbar"></span>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language 語言">
+        <button id="lang-en" type="button" data-lang="en">English</button>
+        <button id="lang-zh" type="button" data-lang="zh">中文</button>
+        <button id="lang-both" type="button" data-lang="both">雙語 Both</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme 主題">
+        <button id="theme-auto" type="button" data-theme-opt="auto">Auto</button>
+        <button id="theme-light" type="button" data-theme-opt="light">☀︎ 淺色 Light</button>
+        <button id="theme-dark" type="button" data-theme-opt="dark">☾ 深色 Dark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section class="sec mast" aria-labelledby="title">
+    <div class="sec-head"><span class="sec-no">1</span><span class="label" data-t="s1"></span></div>
+    <span class="kicker">Generative AI for Mental Health</span>
+    <h1 id="title"><span data-t="title"></span></h1>
+    <p class="sub" data-t="subtitle"></p>
+    <div class="members">
+      <span class="label" data-t="members"></span>
+      <span class="member">黃婷琰</span>
+      <span class="member">李冠穎</span>
+      <span class="member">吳笨</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec" aria-labelledby="s2h">
+    <div class="sec-head"><span class="sec-no">2</span><h2 id="s2h" data-t="s2"></h2><span class="wc" id="wc"></span></div>
+    <div class="stmt">
+      <aside class="hmw">
+        <span class="label">How Might We</span>
+        <p data-t="hmw"></p>
+        <div class="facts">
+          <div class="fact"><b data-t="f1k"></b><span data-t="f1v"></span></div>
+          <div class="fact"><b data-t="f2k"></b><span data-t="f2v"></span></div>
+          <div class="fact"><b data-t="f3k"></b><span data-t="f3v"></span></div>
+        </div>
+      </aside>
+      <div class="statement" id="statement"></div>
+    </div>
+    <div class="ai-strip">
+      <div class="ai"><h3 data-t="ai1h"></h3><span data-t="ai1"></span></div>
+      <div class="ai"><h3 data-t="ai2h"></h3><span data-t="ai2"></span></div>
+      <div class="ai"><h3 data-t="ai3h"></h3><span data-t="ai3"></span></div>
+      <div class="ai"><h3 data-t="ai4h"></h3><span data-t="ai4"></span></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec" aria-labelledby="s3h">
+    <div class="sec-head"><span class="sec-no">3</span><h2 id="s3h" data-t="s3"></h2><span class="hint" data-t="s3hint"></span></div>
+    <div class="frames">
+
+      <article class="frame">
+        <div class="scene"><span class="no">1</span><h3 data-t="fr1h"></h3><span class="when" data-t="fr1w"></span></div>
+        <div class="phone" aria-label="LINE chat">
+          <span class="top">What's UP!</span>
+          <div class="msg me">Mình bị ốm, phải nộp đơn xin nghỉ trong bao nhiêu ngày?<span class="tr" data-t="tr1a"></span></div>
+          <div class="msg bot">Bạn điền đơn xin nghỉ trực tuyến trên iCGU trong vòng 2 ngày làm việc sau ngày nghỉ.<span class="src">📎 學生請假作業要點</span><span class="tr" data-t="tr1b"></span></div>
+          <div class="btns"><span>👍</span><span>👎</span></div>
+        </div>
+        <div class="note"><p><span class="tag ai-t" data-t="tagai"></span><br><span data-t="fr1ai"></span></p><p><span class="tag need" data-t="tagneed"></span><br><span data-t="fr1need"></span></p></div>
+      </article>
+
+      <article class="frame">
+        <div class="scene"><span class="no">2</span><h3 data-t="fr2h"></h3><span class="when" data-t="fr2w"></span></div>
+        <div class="phone" aria-label="LINE chat">
+          <span class="top">What's UP!</span>
+          <div class="msg me">Có xe buýt từ bệnh viện Lâm Khẩu về trường không? Chuyến cuối lúc mấy giờ?<span class="tr" data-t="tr2a"></span></div>
+          <div class="msg bot">Mình chưa tìm thấy thông tin chính thức 🙏 Mình đã tạo yêu cầu và sẽ nhắn bạn khi có câu trả lời đã xác minh.<span class="tr" data-t="tr2b"></span></div>
+        </div>
+        <div class="note"><p><span class="tag ai-t" data-t="tagai"></span><br><span data-t="fr2ai"></span></p><p><span class="tag need" data-t="tagneed"></span><br><span data-t="fr2need"></span></p></div>
+      </article>
+
+      <article class="frame">
+        <div class="scene"><span class="no">3</span><h3 data-t="fr3h"></h3><span class="when" data-t="fr3w"></span></div>
+        <div class="phone" aria-label="LINE chat">
+          <span class="top">What's UP!</span>
+          <div class="msg bot later">📬 Câu trả lời đã được xác minh: không có xe đưa đón riêng; từ ga A8 Bệnh viện Trường Canh, đi xe buýt 967 hoặc 202 đến trạm Đại học Trường Canh.<span class="src">📎 長庚大學 交通資訊</span><span class="tr" data-t="tr3"></span></div>
+          <div class="btns"><span>👍</span><span>👎</span></div>
+        </div>
+        <div class="note"><p><span class="tag ai-t" data-t="tagai"></span><br><span data-t="fr3ai"></span></p><p><span class="tag need" data-t="tagneed"></span><br><span data-t="fr3need"></span></p></div>
+      </article>
+
+      <article class="frame">
+        <div class="scene"><span class="no">4</span><h3 data-t="fr4h"></h3><span class="when" data-t="fr4w"></span></div>
+        <div class="phone" aria-label="LINE chat">
+          <span class="top">What's UP!</span>
+          <div class="msg me">Dạo này mình thấy rất cô đơn và nhớ nhà, không muốn đến lớp nữa.<span class="tr" data-t="tr4a"></span></div>
+          <div class="msg bot">Cảm ơn bạn đã chia sẻ 💛 Bạn không một mình. Trung tâm tư vấn sinh viên có dịch vụ tư vấn miễn phí, bảo mật, có thể dùng tiếng Anh.<span class="src">🔗 cgu.edu.tw/studentaffairs</span><span class="tr" data-t="tr4b"></span></div>
+        </div>
+        <div class="note"><p><span class="tag care" data-t="tagai"></span><br><span data-t="fr4ai"></span></p><p><span class="tag need" data-t="tagneed"></span><br><span data-t="fr4need"></span></p></div>
+      </article>
+
+      <article class="frame">
+        <div class="scene"><span class="no">5</span><h3 data-t="fr5h"></h3><span class="when" data-t="fr5w"></span></div>
+        <div class="phone" aria-label="LINE chat">
+          <span class="top">What's UP!</span>
+          <div class="msg bot">Nếu bạn đang gặp nguy hiểm ngay lúc này, hãy gọi 119 (cấp cứu) hoặc 110, hoặc đường dây hỗ trợ 1925 (24 giờ, miễn phí).<span class="src">📞 119 · 110 · 1925</span><span class="tr" data-t="tr5"></span></div>
+        </div>
+        <div class="note"><p><span class="tag danger" data-t="tagai"></span><br><span data-t="fr5ai"></span></p><p><span class="tag need" data-t="tagneed"></span><br><span data-t="fr5need"></span></p></div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="bh">
+    <div class="sec-head"><h2 id="bh" data-t="bh"></h2></div>
+    <div class="bounds">
+      <div class="bound"><b data-t="b1h"></b><span data-t="b1"></span></div>
+      <div class="bound"><b data-t="b2h"></b><span data-t="b2"></span></div>
+      <div class="bound"><b data-t="b3h"></b><span data-t="b3"></span></div>
+      <div class="bound"><b data-t="b4h"></b><span data-t="b4"></span></div>
+    </div>
+  </section>
+
+  <p class="foot" data-t="foot"></p>
+</div>
+
+<script>
+const T = {
+  topbar:{en:"Early design concept · poster",zh:"早期設計概念 · 海報"},
+  s1:{en:"Design proposal title & group members",zh:"設計提案標題與組員"},
+  title:{en:"What's UP! — a calm companion for campus life",zh:"What's UP!：陪伴外籍生的校園小幫手"},
+  subtitle:{en:"A multilingual LINE assistant that lowers the everyday stress of studying abroad at Chang Gung University, and gently opens the door to human support when a student is struggling.",
+            zh:"一個多語言的 LINE 助理，降低外籍生在長庚大學日常生活中的資訊壓力；當學生情緒低落時，溫和地引導他們找到真人支持。"},
+  members:{en:"Group members",zh:"組員"},
+  s2:{en:"Design concept statement",zh:"設計概念說明"},
+  hmw:{en:"How might we help international students at CGU handle the stress of campus life in an unfamiliar language, and reach human support before small worries grow?",
+       zh:"我們如何幫助長庚大學的外籍生，在不熟悉的語言環境中應付校園生活的壓力，並在小煩惱擴大之前就接觸到真人支持？"},
+  f1k:{en:"Whose",zh:"對象"}, f1v:{en:"International students, especially in their first months at CGU",zh:"外籍生，特別是剛到長庚的前幾個月"},
+  f2k:{en:"Where",zh:"場域"}, f2v:{en:"LINE, the app students already use every day",zh:"LINE，學生每天都在用的通訊軟體"},
+  f3k:{en:"Why AI",zh:"為何用 AI"}, f3v:{en:"Any language in, official answers out; notices tone, not just keywords",zh:"任何語言都能問，答案來自官方資料；能讀出語氣，而不只是關鍵字"},
+  ai1h:{en:"Understands any language",zh:"聽懂任何語言"}, ai1:{en:"Rewrites casual Vietnamese, Indonesian or English into searchable Chinese and English questions.",zh:"把越南文、印尼文、英文的口語問題，改寫成可以檢索的中英文問題。"},
+  ai2h:{en:"Answers from official sources",zh:"只根據官方資料回答"}, ai2:{en:"Retrieves CGU pages and regulations, answers in the student's language and cites the source.",zh:"檢索長庚官網與規章，用學生的語言回答並附上來源。"},
+  ai3h:{en:"Knows what it doesn't know",zh:"知道自己不知道"}, ai3:{en:"Opens a question for staff instead of guessing, then messages the student with a verified answer.",zh:"答不出來就開查詢單給學校，不亂猜；查證後再主動通知學生。"},
+  ai4h:{en:"Notices distress",zh:"察覺情緒困擾"}, ai4:{en:"Recognises loneliness, stress or danger in a message and switches from search tool to warm referral.",zh:"從訊息中辨識孤單、壓力或危險，從查資料模式切換成溫暖的轉介。"},
+  s3:{en:"Storyboard",zh:"情境腳本"},
+  s3hint:{en:"Linh, a Vietnamese master's student, over her first semester. Chat lines are the bot's real behaviour; grey lines are translations.",zh:"越南碩士生 Linh 的第一學期。對話內容是 Bot 實際的行為；灰色小字是翻譯。"},
+  tagai:{en:"How AI works",zh:"AI 怎麼運作"}, tagneed:{en:"Unmet need",zh:"回應的需求"},
+  fr1h:{en:"A small question, a big worry",zh:"小問題，大擔心"}, fr1w:{en:"Week 3 · 11 pm, sick in her dorm",zh:"第 3 週 · 晚上 11 點，在宿舍生病"},
+  tr1a:{en:"I'm sick. Within how many days must I apply for leave?",zh:"我生病了，請假要在幾天內申請？"},
+  tr1b:{en:"Fill in the online leave form on iCGU within 2 working days after the leave day.",zh:"請在請假後 2 個工作日內，到 iCGU 填寫線上假單。"},
+  fr1ai:{en:"Rewrites the Vietnamese question, finds the leave regulation, answers in Vietnamese with the source.",zh:"改寫越南文問題，找到請假作業要點，用越南文回答並附來源。"},
+  fr1need:{en:"Rules exist only in Chinese PDFs; not knowing them makes being ill more stressful.",zh:"規定只有中文 PDF；搞不清楚規定，讓生病時更焦慮。"},
+  fr2h:{en:"When it doesn't know",zh:"答不出來的時候"}, fr2w:{en:"Week 4 · after a hospital visit",zh:"第 4 週 · 看完醫生後"},
+  tr2a:{en:"Is there a bus from Linkou hospital back to campus? When is the last one?",zh:"林口長庚醫院有車回學校嗎？末班幾點？"},
+  tr2b:{en:"I couldn't find an official answer yet 🙏 I've opened a request and will message you once it's verified.",zh:"目前找不到官方資料 🙏 已建立查詢單，查證後會主動通知你。"},
+  fr2ai:{en:"Finds no grounded answer, so it says so and opens a ticket. A research agent searches official pages; a judge model checks the draft.",zh:"找不到有根據的答案，就照實說並開查詢單；研究代理搜尋官網，再由另一個模型審核草稿。"},
+  fr2need:{en:"Guessing would erode trust; asking staff in Chinese feels like a burden.",zh:"亂猜會失去信任；用中文問學校人員又讓人有負擔。"},
+  fr3h:{en:"The answer comes back",zh:"答案回來了"}, fr3w:{en:"Next day · push message",zh:"隔天 · 推播訊息"},
+  tr3:{en:"Verified answer: there is no dedicated shuttle; from A8 Chang Gung Hospital station take bus 967 or 202 to the CGU stop.",zh:"查證後的答案：沒有專用接駁車；從 A8 長庚醫院站搭 967 或 202 公車到長庚大學站。"},
+  fr3ai:{en:"Staff approve the verified answer, it is pushed in Vietnamese, and 👍 feedback lets it join the knowledge base for the next student.",zh:"學校人員核准查證後的答案，以越南文推播；學生按 👍 後，答案會進入知識庫，下一位同學就能直接查到。"},
+  fr3need:{en:"Feeling remembered by the school builds belonging; one answer helps many students.",zh:"被學校「記得」帶來歸屬感；一個答案能幫到許多同學。"},
+  fr4h:{en:"Not a campus question",zh:"不是校務問題"}, fr4w:{en:"Week 9 · late at night",zh:"第 9 週 · 深夜"},
+  tr4a:{en:"Lately I feel very lonely and homesick, and I don't want to go to class.",zh:"最近覺得很孤單、很想家，不想去上課。"},
+  tr4b:{en:"Thank you for telling me 💛 You're not alone. The student counseling center offers free, confidential counseling, also in English.",zh:"謝謝你願意說出來 💛 你不是一個人。學生諮商中心提供免費、保密的諮商，也可以用英文。"},
+  fr4ai:{en:"Detects a wellbeing message instead of a question. It does not counsel or diagnose; it replies warmly in her language and refers her to people. The message is not stored.",zh:"辨識出這是情緒訊息而不是問題。它不諮商、不診斷，只用她的語言溫暖回應並轉介給真人；這則訊息不會被儲存。"},
+  fr4need:{en:"Students rarely know counseling exists, is free, or speaks English; a private first step is easier.",zh:"學生常不知道諮商是免費的、可以用英文；私下的第一步比較容易踏出。"},
+  fr5h:{en:"If it is serious",zh:"如果情況嚴重"}, fr5w:{en:"Safety net · any time",zh:"安全網 · 任何時候"},
+  tr5:{en:"If you are in danger right now, call 119 (ambulance) or 110, or the 1925 support line (24 hours, free).",zh:"如果你現在有立即危險，請撥 119（救護）或 110，或 1925 安心專線（24 小時、免付費）。"},
+  fr5ai:{en:"When a message suggests self-harm or danger, the reply adds emergency numbers and campus emergency contacts first. Humans take over from here.",zh:"訊息透露自傷或危險時，回覆會優先附上緊急電話與校內緊急聯絡方式，接下來交給真人處理。"},
+  fr5need:{en:"In a crisis the right number matters more than any answer.",zh:"危機時，正確的電話比任何答案都重要。"},
+  bh:{en:"Boundaries we designed for",zh:"我們設下的界線"},
+  b1h:{en:"Not a therapist",zh:"不是治療師"}, b1:{en:"The bot never counsels or diagnoses; it connects students to trained people.",zh:"Bot 不諮商、不診斷，只把學生連結到受過訓練的人。"},
+  b2h:{en:"Private by default",zh:"預設保護隱私"}, b2:{en:"Wellbeing messages are not stored; students can erase their history with /delete.",zh:"情緒相關訊息不儲存；學生可以用 /delete 刪除自己的紀錄。"},
+  b3h:{en:"Grounded or silent",zh:"有根據才回答"}, b3:{en:"Answers come only from official CGU sources, with links; otherwise a person verifies first.",zh:"答案只來自長庚官方資料並附連結；沒有資料就先由真人查證。"},
+  b4h:{en:"Benefits are possibilities",zh:"效益是可能性"}, b4:{en:"Less information anxiety and earlier help-seeking are hopes to test with students, not claims.",zh:"降低資訊焦慮、更早求助，是需要和學生一起驗證的期待，不是既定成效。"},
+  foot:{en:"What's UP! · Generative AI for Mental Health · early design concept",zh:"What's UP! · 生成式 AI 與心理健康 · 早期設計概念"}
+};
+const STATEMENT = {
+  en:[
+    "<b>How might we</b> help international students at Chang Gung University handle the stress of campus life in an unfamiliar language, and reach human support before small worries grow?",
+    "For many international students, stress starts with information. Notices, rules and deadlines are mostly in Chinese and scattered across dozens of office websites. Not knowing how to request sick leave or whether a scholarship deadline has passed adds quiet, daily anxiety, and asking again and again can feel embarrassing. What's UP! is a LINE companion that students message in their own language. It answers from official CGU sources with links. When it does not know, it says so, opens a question for staff, and messages the student once a verified answer exists.",
+    "Generative AI makes this possible. It rewrites casual questions in any language into searchable Chinese and English, grounds each answer in retrieved official pages, and recognises when a message is about loneliness, stress or danger rather than a campus procedure. In those moments it stops acting like a search tool, replies warmly, and points to free, confidential counseling in English, or to 1925 and 119 in a crisis. Those messages are never stored.",
+    "The possible value is less information anxiety, a lower barrier to asking, and earlier, private steps toward human help."
+  ],
+  zh:[
+    "<b>我們如何</b>幫助長庚大學的外籍生，在不熟悉的語言環境中應付校園生活的壓力，並在小煩惱擴大之前就接觸到真人支持？",
+    "對許多外籍生來說，壓力從資訊開始。公告、規定和截止日大多是中文，又分散在幾十個處室網站。不知道怎麼請病假、不確定獎學金是否已經截止，這些都會累積成每天的焦慮；一再發問也讓人不好意思。What's UP! 是一個 LINE 小幫手，學生用自己的語言傳訊息，它根據長庚官方資料回答並附上連結。答不出來時，它會照實說、替學生開查詢單，等學校查證後再主動通知。",
+    "生成式 AI 讓這件事做得到：它能把任何語言的口語問題改寫成可檢索的中英文，讓每個答案都有官方資料根據，也能辨識訊息是在談孤單、壓力或危險，而不是校務流程。這時它不再像搜尋工具，而是溫暖回應，並介紹免費、保密、可用英文的諮商服務；危機時則提供 1925 與 119。這些訊息不會被儲存。",
+    "可能帶來的價值包括：降低資訊焦慮、降低發問門檻，以及更早、私下地踏出求助的第一步。"
+  ]
+};
+function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+function words(html){return html.replace(/<[^>]+>/g," ").trim().split(/\s+/).filter(Boolean).length}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function render(lang){
+  document.documentElement.lang = lang==="en" ? "en" : "zh-Hant";
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const v=T[el.dataset.t]; if(!v) return;
+    if(lang==="both" && v.en!==v.zh){
+      el.innerHTML = `<span class="bi-en" lang="en">${esc(v.en)}</span><span class="bi-zh" lang="zh-Hant">${esc(v.zh)}</span>`;
+    } else {
+      el.textContent = lang==="both" ? v.en : v[lang];
+    }
+  });
+  const box = document.getElementById("statement");
+  if(lang==="both"){
+    box.classList.add("both");
+    box.innerHTML = `<div lang="en"><span class="col-label">English</span>${STATEMENT.en.map(p=>`<p>${p}</p>`).join("")}</div>`
+                  + `<div class="col-zh" lang="zh-Hant"><span class="col-label">中文</span>${STATEMENT.zh.map(p=>`<p>${p}</p>`).join("")}</div>`;
+  } else {
+    box.classList.remove("both");
+    box.innerHTML = STATEMENT[lang].map(p=>`<p>${p}</p>`).join("");
+  }
+  const enCount = STATEMENT.en.reduce((n,p)=>n+words(p),0);
+  document.getElementById("wc").textContent = lang==="zh" ? `英文版 ${enCount} 字（規定 100–250）`
+    : lang==="both" ? `${enCount} words · 英文版 ${enCount} 字（100–250）` : `${enCount} words (100–250 required)`;
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lang===lang)));
+  store("poster-lang", lang);
+}
+
+function setTheme(opt){
+  const root=document.documentElement;
+  if(opt==="light"||opt==="dark") root.setAttribute("data-theme",opt); else root.removeAttribute("data-theme");
+  document.querySelectorAll("[data-theme-opt]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.themeOpt===opt)));
+  store("poster-theme", opt);
+}
+
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.lang)));
+document.querySelectorAll("[data-theme-opt]").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeOpt)));
+const savedLang = store("poster-lang");
+render(["en","zh","both"].includes(savedLang) ? savedLang : "both");
+const savedTheme = store("poster-theme");
+setTheme(["light","dark"].includes(savedTheme) ? savedTheme : "auto");
+</script>
+
+<footer class="ls-foot" aria-label="Author and license">
+  <p><b>作者 Author：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。 Created with Claude's help; reviewed and shared by the author.</p>
+  <p>本頁是學生課程的概念海報，<b>不是醫療建議，也不是長庚大學的官方服務</b>；對話為示意情境。若你或身邊的人正感到難受，請聯絡學校諮商中心或撥打安心專線 1925（24 小時、免費）；緊急危險請撥 119／110。</p>
+  <p>This page is a student concept poster. <b>It is not medical advice and not an official Chang Gung University service</b>; the chats are illustrative scenarios. If you or someone near you is struggling, contact your campus counselling centre or Taiwan's 1925 helpline (24 h, free); in an emergency call 119 / 110.</p>
+  <p>內容採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。 Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: use, share and adapt with credit to iamkylee@gmail.com and a link to <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>, noting any changes. LINE and other product names belong to their owners and are not covered.</p>
+  <p>需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。 Citation or licensing questions: <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>. <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+  <p><a href="../index.html">← 回到「學習空間」目錄 Back to Learning Space</a></p>
+</footer>
+</body></html>
