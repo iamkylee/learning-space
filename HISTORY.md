@@ -1,5 +1,8 @@
 # HISTORY
 
+## v0.14.0 — 2026-12-01
+- 新增「What's UP! 期末專題報告」（`notes/whatsup-report.html`，原頁有中／英／雙語切換）；雙語返回列與頁尾（註明學生草案、非官方服務、課程投影片與評分標準不在授權內）；原頁指向 claude.ai 的 Architecture Guide 連結改為站內連結；首頁新增雙語卡片。
+
 ## v0.13.0 — 2026-11-29
 - 新增「What's UP! Calm Companion」生成式 AI 心理健康概念海報（`notes/calm-companion.html`，原頁有中／英／雙語與深淺色切換）；雙語返回列與頁尾（註明非醫療建議、非官方服務，附 1925 安心專線）；首頁「專案與工作坊」新增雙語卡片。
 
