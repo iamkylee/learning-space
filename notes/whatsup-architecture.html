@@ -43,6 +43,15 @@ body.m-both p>.en,body.m-both li>.en,body.m-both td>.en,body.m-both .blk>.en,bod
 body.m-both h1 .en,body.m-both h2 .en,body.m-both h3 .en{display:block;font-size:.58em;font-weight:500;margin-top:.15em}
 body.m-both h3 .en{font-size:.8em}
 body.m-both .chip .en{display:block;font-size:.82em}
+body.m-both .lang .en{display:none}
+/* ranking example */
+.calc{font-family:var(--f-mono);font-size:13.5px;line-height:1.8}
+.calc b{color:var(--fg)}
+.rank-tbl td:first-child{white-space:nowrap}
+.rank-tbl .win td{background:var(--green-soft)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0}
+.pipe .chip{max-width:200px}
+.num{font-variant-numeric:tabular-nums}
 /* bar */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -156,6 +165,7 @@ footer{max-width:1080px;margin:0 auto;color:var(--muted);font-size:13px;padding-
     <a href="#arch"><span class="zh">架構</span><span class="en">Architecture</span></a>
     <a href="#storage"><span class="zh">資料保存</span><span class="en">Storage</span></a>
     <a href="#walk"><span class="zh">一題的旅程</span><span class="en">Walkthrough</span></a>
+    <a href="#search"><span class="zh">檢索排序</span><span class="en">Ranking</span></a>
     <a href="#tickets"><span class="zh">Ticket</span><span class="en">Tickets</span></a>
     <a href="#code"><span class="zh">程式碼</span><span class="en">Code map</span></a>
     <a href="#decisions"><span class="zh">設計決策</span><span class="en">Decisions</span></a>
@@ -166,6 +176,11 @@ footer{max-width:1080px;margin:0 auto;color:var(--muted);font-size:13px;padding-
     <button type="button" data-m="zh" aria-pressed="false">中文</button>
     <button type="button" data-m="en" aria-pressed="false">English</button>
     <button type="button" data-m="both" aria-pressed="true">雙語 Both</button>
+  </div>
+  <div class="lang" role="group" aria-label="Theme 主題">
+    <button type="button" data-th="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-th="light" aria-pressed="false">☀︎ <span class="zh">淺色</span><span class="en">Light</span></button>
+    <button type="button" data-th="dark" aria-pressed="false">☾ <span class="zh">深色</span><span class="en">Dark</span></button>
   </div>
 </div></div>
 
@@ -229,7 +244,7 @@ footer{max-width:1080px;margin:0 auto;color:var(--muted);font-size:13px;padding-
       <div class="chip user"><b><span class="zh">學生在 LINE 提問</span><span class="en">Student asks on LINE</span></b><span class="zh">任何語言</span><span class="en">Any language</span></div><span class="arr">→</span>
       <div class="chip"><b>/callback</b><span class="zh">驗證簽章，先回 200</span><span class="en">Verify signature, return 200 first</span></div><span class="arr">→</span>
       <div class="chip ai"><b><span class="zh">一次改寫</span><span class="en">One-shot rewrite</span></b><span class="zh">語言、繁中、英文、意圖、類別（含詞彙表）</span><span class="en">Language, zh, en, intent, category (uses glossary)</span></div><span class="arr">→</span>
-      <div class="chip"><b><span class="zh">混合檢索</span><span class="en">Hybrid search</span></b>BM25(zh) + dense(zh, en, <span class="zh">原文</span><span class="en">original</span>) → RRF</div><span class="arr">→</span>
+      <div class="chip"><b><span class="zh">混合檢索</span><span class="en">Hybrid search</span></b><span class="zh">BM25（繁中）＋ 向量（繁中、英文、原句）→ RRF</span><span class="en">BM25 (zh) + dense (zh, en, original) → RRF</span></div><span class="arr">→</span>
       <div class="chip ai"><b><span class="zh">回答＋信心</span><span class="en">Answer + confidence</span></b><span class="zh">JSON：grounded、answer、cited</span><span class="en">JSON: grounded, answer, cited</span></div>
     </div>
     <div class="fork">
@@ -322,6 +337,66 @@ https://www.cgu.edu.tw/generalaffairs/Contents?nodeId=12887</pre>
       <p><span class="zh">回答寫入 <code>answers</code>，對話寫入 <code>messages</code>（之後追問會用到）。回覆附上 quick reply 按鈕；對正式庫答案按 👎 會開 Ticket。</span><span class="en">The answer goes into <code>answers</code> and the turn into <code>messages</code> for follow-ups. The reply carries quick-reply buttons; 👎 on a production answer opens a ticket.</span></p>
     </div></div>
   </div>
+</section>
+
+<!-- SEARCH & RANKING -->
+<section id="search">
+  <h2><span class="zh">檢索與排序：混合檢索和 RRF 怎麼算</span><span class="en">Search and ranking: how hybrid search and RRF work</span></h2>
+  <p class="blk"><span class="zh">學生的問題要從一千多段資料裡找出最相關的幾段。只用一種方法容易漏掉，所以 <code>kb.search()</code> 同時用兩種方法、多種問法各查一次，再用 RRF 把名次合併。</span><span class="en">A question has to be matched against well over a thousand chunks. One method alone misses things, so <code>kb.search()</code> runs two methods with several phrasings and merges the rankings with RRF.</span></p>
+
+  <h3><span class="zh">1. 四份排名清單</span><span class="en">1. Four ranked lists</span></h3>
+  <p class="blk"><span class="zh">改寫步驟先產生三種問法，例如學生問 “Is the university gym open on Sundays?”：</span><span class="en">The rewrite step produces three phrasings. For “Is the university gym open on Sundays?”:</span></p>
+  <div class="tw"><table>
+    <tr><th><span class="zh">清單</span><span class="en">List</span></th><th><span class="zh">方法</span><span class="en">Method</span></th><th><span class="zh">用哪個問法</span><span class="en">Query used</span></th><th><span class="zh">擅長</span><span class="en">Good at</span></th></tr>
+    <tr><td>A</td><td>BM25</td><td><span class="zh">繁中改寫：長庚大學的體適能中心在星期日是否營業？</span><span class="en">zh rewrite: 長庚大學的體適能中心在星期日是否營業？</span></td><td><span class="zh">專有名詞、精確關鍵字</span><span class="en">Exact terms and names</span></td></tr>
+    <tr><td>B</td><td><span class="zh">向量</span><span class="en">Dense</span></td><td><span class="zh">繁中改寫</span><span class="en">zh rewrite</span></td><td rowspan="3"><span class="zh">看得懂意思：gym 和「體適能中心」字面不同，向量卻很接近</span><span class="en">Meaning: “gym” and 體適能中心 look nothing alike but sit close as vectors</span></td></tr>
+    <tr><td>C</td><td><span class="zh">向量</span><span class="en">Dense</span></td><td><span class="zh">英文改寫：Is the CGU fitness center open on Sundays?</span><span class="en">en rewrite: Is the CGU fitness center open on Sundays?</span></td></tr>
+    <tr><td>D</td><td><span class="zh">向量</span><span class="en">Dense</span></td><td><span class="zh">學生原句</span><span class="en">The student's original sentence</span></td></tr>
+  </table></div>
+  <p class="blk"><span class="zh">每份清單取前 20 段（<code>CANDIDATE_K</code>）。問題裡有學年度時，還會多查一次拿掉學年度的版本，讓舊年度發布的總覽頁也能被找到。</span><span class="en">Each list keeps its top 20 (<code>CANDIDATE_K</code>). When the question names an academic year, one more query without the year runs, so overview pages published in earlier years still surface.</span></p>
+
+  <h3><span class="zh">2. RRF：依名次給分再加總</span><span class="en">2. RRF: score by rank, then add up</span></h3>
+<pre>score(chunk) = Σ  1 / (60 + rank)      ← every list the chunk appears in
+               lists</pre>
+  <p class="blk"><span class="zh">用名次而不用原始分數，是因為 BM25 分數和向量相似度單位不同，不能直接相加。60 是 RRF 原始論文（Cormack 等，2009）建議的常數 <code>RRF_K</code>，作用是讓名次之間差距不要太大：</span><span class="en">Ranks are used instead of raw scores because BM25 scores and cosine similarities are on different scales. 60 is the constant <code>RRF_K</code> recommended by the original RRF paper (Cormack et al., 2009); it keeps the gap between ranks small:</span></p>
+  <div class="tw"><table class="num">
+    <tr><th><span class="zh">名次</span><span class="en">Rank</span></th><th>1 ÷ rank</th><th>1 ÷ (60 + rank)</th></tr>
+    <tr><td>1</td><td>1.000</td><td>0.0164</td></tr>
+    <tr><td>2</td><td>0.500</td><td>0.0161</td></tr>
+    <tr><td>10</td><td>0.100</td><td>0.0143</td></tr>
+  </table></div>
+  <p class="blk"><span class="zh">不加 60 時，在任何一份清單拿第 1 名就幾乎贏定；加了 60 之後，在很多份清單都排得前面，比在一份清單拿第一更重要。</span><span class="en">Without 60, first place in any single list nearly wins outright. With it, ranking well in many lists matters more than topping one.</span></p>
+
+  <h3><span class="zh">3. 算一次看看</span><span class="en">3. A worked example</span></h3>
+  <div class="tw"><table class="rank-tbl num">
+    <tr><th><span class="zh">候選段落</span><span class="en">Candidate</span></th><th>A BM25</th><th><span class="zh">B 中文向量</span><span class="en">B zh dense</span></th><th><span class="zh">C 英文向量</span><span class="en">C en dense</span></th><th><span class="zh">D 原句向量</span><span class="en">D original dense</span></th><th><span class="zh">RRF 分數</span><span class="en">RRF score</span></th></tr>
+    <tr class="win"><td><span class="zh">甲 體適能中心開放時間</span><span class="en">A1 Fitness centre hours</span></td><td>#1</td><td>#2</td><td>#1</td><td>#3</td><td><b>0.0648</b></td></tr>
+    <tr><td><span class="zh">乙 宿舍健身房公告</span><span class="en">A2 Dorm gym notice</span></td><td>#5</td><td>#1</td><td>#2</td><td>#1</td><td>0.0643</td></tr>
+    <tr><td><span class="zh">丙 僑生慢跑日活動</span><span class="en">A3 Jogging day event</span></td><td>#2</td><td>—</td><td>—</td><td>—</td><td>0.0161</td></tr>
+  </table></div>
+  <div class="card calc">
+    <span class="zh">甲</span><span class="en">A1</span> = 1/61 + 1/62 + 1/61 + 1/63 = 0.0164 + 0.0161 + 0.0164 + 0.0159 = <b>0.0648</b><br>
+    <span class="zh">乙</span><span class="en">A2</span> = 1/65 + 1/61 + 1/62 + 1/61 = 0.0154 + 0.0164 + 0.0161 + 0.0164 = <b>0.0643</b><br>
+    <span class="zh">丙</span><span class="en">A3</span> = 1/62 = <b>0.0161</b>
+  </div>
+  <p class="blk"><span class="zh">分數本身沒有意義（0.0648 不是 64.8% 相關），只用來排順序。甲在四份清單都排前三名，所以贏過三份清單有兩個第 1 名、但 BM25 只排第 5 的乙。丙只被 BM25 找到，代表它只是字面剛好對到幾個詞。</span><span class="en">The number itself means nothing (0.0648 is not “64.8% relevant”); it only orders results. A1 is top-three in all four lists, so it beats A2, which has two first places but sits fifth in BM25. A3 was found by BM25 alone, meaning it only matched a few words.</span></p>
+  <div class="callout"><span class="zh">這個例子只有三段候選，所以丙其實也會被交給回答模型。實際上四份清單合計通常有 40–60 段候選，只要有 8 段出現在兩份以上清單（分數約 0.03 以上），只出現一次的丙就會被擠出前 8 名。</span><span class="en">With only three candidates, A3 would still be passed on. In practice the four lists yield 40–60 candidates, and once eight of them appear in two or more lists (scores around 0.03 and up), a one-list chunk like A3 drops out of the top 8.</span></div>
+
+  <h3><span class="zh">4. 調整後取前 8 段</span><span class="en">4. Adjust, then keep the top 8</span></h3>
+  <div class="pipe">
+    <div class="chip"><b><span class="zh">4 份清單 × 前 20</span><span class="en">4 lists × top 20</span></b><code>CANDIDATE_K = 20</code></div><span class="arr">→</span>
+    <div class="chip"><b>RRF</b><code>RRF_K = 60</code></div><span class="arr">→</span>
+    <div class="chip st"><b><span class="zh">調整權重</span><span class="en">Weights</span></b><span class="zh">過期 ×0.5、待確認 ×0.9</span><span class="en">expired ×0.5, staging ×0.9</span></div><span class="arr">→</span>
+    <div class="chip"><b><span class="zh">每份文件最多 2 段</span><span class="en">Max 2 per document</span></b><code>MAX_PER_DOC = 2</code></div><span class="arr">→</span>
+    <div class="chip kb"><b><span class="zh">取前 8 段</span><span class="en">Keep top 8</span></b><code>TOP_K = 8</code></div><span class="arr">→</span>
+    <div class="chip ai"><b><span class="zh">回答模型</span><span class="en">Answer model</span></b></div>
+  </div>
+  <ul>
+    <li><span class="zh">同一份長 PDF 最多留 2 段，其餘由其他文件補上，所以最後 8 段不一定是 RRF 分數最高的前 8 名。</span><span class="en">A long PDF keeps at most two chunks and the rest are filled from other documents, so the final eight are not always the eight highest RRF scores.</span></li>
+    <li><span class="zh">問「有哪些」的獎學金或學費題目，會把總覽頁最相關的那一節放到第 1 位（<code>rag.add_overview()</code>），總數仍是 8 段。</span><span class="en">For “which … are there” questions about scholarships or fees, the best-matching section of the overview page is placed first (<code>rag.add_overview()</code>); the total stays at eight.</span></li>
+    <li><span class="zh">向量計算優先用本機 bge-m3（和學校 API 同一個模型），失敗才用 API；兩者都失敗時只剩清單 A（BM25）繼續運作。</span><span class="en">Embeddings come from a local bge-m3 first (the same model as the school API), with the API as backup; if both fail, list A (BM25) keeps the bot answering on its own.</span></li>
+  </ul>
+  <p class="blk"><span class="zh">程式位置：<code>kb.search()</code>、<code>kb._bm25_search()</code>、<code>kb._dense()</code>；參數在 <code>config.py</code>。</span><span class="en">Code: <code>kb.search()</code>, <code>kb._bm25_search()</code>, <code>kb._dense()</code>; settings in <code>config.py</code>.</span></p>
 </section>
 
 <!-- TICKETS -->
@@ -534,14 +609,25 @@ docker compose up -d --build
     document.body.classList.remove("m-zh","m-en","m-both");
     document.body.classList.add("m-"+m);
     document.documentElement.lang = m==="en" ? "en" : "zh-Hant";
-    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed", String(b.dataset.m===m));});
+    document.querySelectorAll("[data-m]").forEach(function(b){b.setAttribute("aria-pressed", String(b.dataset.m===m));});
     try{localStorage.setItem("whatsup-lang",m);}catch(e){}
   }
   var h=(location.hash||"").slice(1), saved=null;
   try{saved=localStorage.getItem("whatsup-lang");}catch(e){}
   set(modes.indexOf(h)>=0 ? h : (saved||"both"));
-  document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.m);});});
+  document.querySelectorAll("[data-m]").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.m);});});
   window.addEventListener("hashchange",function(){var x=location.hash.slice(1); if(modes.indexOf(x)>=0) set(x);});
+
+  /* 淺色／深色／跟隨系統 Light / dark / follow the system */
+  function theme(t){
+    if(t==="light"||t==="dark") document.documentElement.setAttribute("data-theme",t);
+    else { t="auto"; document.documentElement.removeAttribute("data-theme"); }
+    document.querySelectorAll("[data-th]").forEach(function(b){b.setAttribute("aria-pressed", String(b.dataset.th===t));});
+    try{localStorage.setItem("whatsup-theme",t);}catch(e){}
+  }
+  var th=null; try{th=localStorage.getItem("whatsup-theme");}catch(e){}
+  theme(th);
+  document.querySelectorAll("[data-th]").forEach(function(b){b.addEventListener("click",function(){theme(b.dataset.th);});});
 })();
 </script>
 
