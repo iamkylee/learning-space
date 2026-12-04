@@ -1,5 +1,8 @@
 # HISTORY
 
+## v0.15.0 — 2026-12-04
+- 新增「IDRiD 成果報告」（`notes/idrid-report.html`，中／英／雙語切換）與 15 張眼底照片（`notes/img_grades/`，來自 IDRiD 資料集，CC BY 4.0，已縮小並裁切）。原檔缺少 html／head／body 標籤，已補齊結構；加入返回列與中英頁尾（註明非醫療建議、影像授權與引用）；首頁新增雙語卡片。
+
 ## v0.14.1 — 2026-12-02
 - 更新「What's UP! 架構與程式碼導覽」：新增「檢索與排序：混合檢索和 RRF 怎麼算」一節（四份排名清單、RRF 計分範例）與深／淺色主題切換。原版歸檔為 `_originals/whatsup-architecture-guide-v1.html`。
 
