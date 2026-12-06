@@ -1,8 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>IDRiD 成果報告</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -58,6 +54,7 @@ a { color: var(--ours); }
 :root[data-lang="both"] .short .en, :root[data-lang="both"] .bar .en, :root[data-lang="both"] .pill .en,
 :root[data-lang="both"] .seg .en, :root[data-lang="both"] .kpi .l .en { display: none !important; }
 :root[data-lang="both"] .inl .en { display: inline; margin: 0 0 0 .4em; }
+:root[data-lang="both"] svg tspan.en { display: none !important; }
 :root[data-lang="both"] .inl .en::before { content: "/ "; }
 :root[data-lang="both"] h1 .en { font-size: .52em; font-weight: 500; margin-top: 8px; }
 :root[data-lang="both"] h2 .en { font-size: .62em; font-weight: 500; margin-top: 4px; }
@@ -260,7 +257,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
   .toggles { order: -1; width: 100%; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: no-preference) { .fill { transition: width .6s ease; } }
-</style><meta name="description" content="IDRiD 2026 深度學習期末競賽成果報告：糖尿病視網膜病變 5 級分類，用 EfficientNet-B2＋B0 投票把交叉驗證準確率從 52% 推到 73%（中／英／雙語）。 Final report for the IDRiD 2026 deep-learning competition: 5-grade diabetic retinopathy classification, EfficientNet-B2+B0 ensemble, cross-validation accuracy 52% to 73%.">
+</style><meta name="description" content="IDRiD 2026 深度學習期末競賽成果報告（個人版）：糖尿病視網膜病變 5 級分類，EfficientNet-B2＋B0 投票，交叉驗證準確率 52% 到 73%（中／英／雙語）。 Personal final report for the IDRiD 2026 deep-learning competition: 5-grade diabetic retinopathy, EfficientNet-B2+B0 ensemble, cross-validation accuracy 52% to 73%.">
 <meta name="author" content="iamkylee@gmail.com">
 <style id="ls-style">
 .ls-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font:500 13px/1.4 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);background:var(--surface2,var(--bg,#f4f5f8));border-bottom:1px solid var(--line,#d6dae3);color:var(--muted,#586174)}
@@ -275,8 +272,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 .ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
 </style>
 <style>.ls-foot{max-width:980px}.ls-top{position:relative;z-index:30}</style>
-</head>
-<body>
+</head><body>
 <div class="ls-top"><a href="../index.html"><span class="zh">← 學習空間</span><span class="en">← Learning Space</span></a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
 <div class="bar">
   <div class="wrap">
@@ -285,7 +281,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       <a href="#grades"><span class="zh">認識 DR 分級</span><span class="en">DR grades</span></a>
       <a href="#why"><span class="zh">為什麼選這個架構</span><span class="en">Why this architecture</span></a>
       <a href="#effnet"><span class="zh">EfficientNet 技術教學</span><span class="en">EfficientNet tutorial</span></a>
-      <a href="#efforts"><span class="zh">我們的努力</span><span class="en">Our efforts</span></a>
+      <a href="#efforts"><span class="zh">我的努力</span><span class="en">My efforts</span></a>
       <a href="#round10"><span class="zh">第十輪新技術</span><span class="en">Round 10</span></a>
       <a href="#size"><span class="zh">分數與檔案大小</span><span class="en">Accuracy vs size</span></a>
       <a href="#results"><span class="zh">測試結果</span><span class="en">Results</span></a>
@@ -311,7 +307,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
     <div>
       <div class="eyebrow"><span class="zh">IDRiD 2026 · 糖尿病視網膜病變 5 級分類</span><span class="en">IDRiD 2026 · 5-grade diabetic retinopathy</span></div>
       <h1><span class="zh">用兩個 EfficientNet，把準確率從 52% 推到 73%</span><span class="en">Two EfficientNets took accuracy from 52% to 73%</span></h1>
-      <p class="lead"><span class="zh">最後上傳的模型是 EfficientNet-B2 加 B0 兩個模型一起投票，檔案 47 MB。用 5 折交叉驗證估計的真實準確率是 73.37%，比官方範例高約 21 個百分點。</span><span class="en">The final submission is EfficientNet-B2 and B0 voting together in a 47 MB file. Its honest 5-fold cross-validation accuracy is 73.37%, about 21 points above the official baseline.</span></p>
+      <p class="lead"><span class="zh">IDRiD 全名是 <b>Indian Diabetic Retinopathy Image Dataset</b>（印度糖尿病視網膜病變影像資料集）。最後上傳的模型是 EfficientNet-B2 加 B0 兩個模型一起投票，檔案 47 MB。用 5 折交叉驗證估計的真實準確率是 73.37%，比官方範例高約 21 個百分點。</span><span class="en">IDRiD stands for the <b>Indian Diabetic Retinopathy Image Dataset</b>. The final submission is EfficientNet-B2 and B0 voting together in a 47 MB file. Its honest 5-fold cross-validation accuracy is 73.37%, about 21 points above the official baseline.</span></p>
       <div class="kpis">
         <div class="kpi hl"><div class="v">73.37%</div><div class="l"><span class="zh">交叉驗證準確率<br>413 張答對 303 張</span><span class="en">Cross-validation accuracy<br>303 of 413 correct</span></div></div>
         <div class="kpi"><div class="v">46.8 MB</div><div class="l"><span class="zh">上傳檔大小<br>原本 10 模型版 241 MB</span><span class="en">Submission size<br>down from 241 MB</span></div></div>
@@ -339,7 +335,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
     <p><span class="zh">糖尿病視網膜病變（DR）是高血糖長期傷害視網膜微血管造成的。分級依照國際標準 ICDR，看的是眼底照片上出現了<b>哪些病灶、有多少、分布在哪裡</b>。下面每個等級各挑一張，標出病灶並說明為什麼是這一級。</span><span class="en">Diabetic retinopathy (DR) is damage to the retina’s small vessels from years of high blood sugar. Grading follows the international ICDR scale, which looks at <b>which lesions appear, how many and where</b>. Below is one image per grade, with the lesions marked and the reason for the grade.</span></p>
   </div>
   <div class="stack">
-    <div class="callout"><p><span class="zh"><b>先說明：</b>我不是醫師。圖上的標記是我對照 ICDR 標準用肉眼找出來的，沒有經過眼科醫師確認，只用來學習和說明報告，不能拿來診斷。等級標籤是 IDRiD 專家給的，我們沒有改動。照片的挑法：從 413 張中，取 4 個模型（B2、B0，各兩個 seed）<b>都答對、平均信心最高</b>的照片，所以它們是「模型最有把握」的例子，不一定是教科書上最典型的。</span><span class="en"><b>Note first:</b> I am not a doctor. The marks are my own reading of each image against the ICDR scale, not checked by an ophthalmologist; they are for learning and for this report, not for diagnosis. Grade labels are IDRiD’s expert labels, unchanged. How images were chosen: of the 413, the one per grade that all four models (B2 and B0, two seeds each) got right with the highest average confidence. So these are the cases the models are surest about, not necessarily textbook examples.</span></p></div>
+    <div class="callout"><p><span class="zh"><b>先說明：</b>我不是醫師。圖上的標記是我對照 ICDR 標準用肉眼找出來的，沒有經過眼科醫師確認，只用來學習和說明報告，不能拿來診斷。等級標籤是 IDRiD 專家給的，我沒有改動。照片的挑法：從 413 張中，取 4 個模型（B2、B0，各兩個 seed）<b>都答對、平均信心最高</b>的照片，所以它們是「模型最有把握」的例子，不一定是教科書上最典型的。</span><span class="en"><b>Note first:</b> I am not a doctor. The marks are my own reading of each image against the ICDR scale, not checked by an ophthalmologist; they are for learning and for this report, not for diagnosis. Grade labels are IDRiD’s expert labels, unchanged. How images were chosen: of the 413, the one per grade that all four models (B2 and B0, two seeds each) got right with the highest average confidence. So these are the cases the models are surest about, not necessarily textbook examples.</span></p></div>
 
     <div class="panel">
       <h3><span class="zh">ICDR 五級標準</span><span class="en">The five ICDR grades</span></h3>
@@ -347,7 +343,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <thead><tr><th><span class="zh">級</span><span class="en">Grade</span></th><th><span class="zh">名稱</span><span class="en">Name</span></th><th><span class="zh">判斷依據</span><span class="en">Criterion</span></th><th class="n"><span class="zh">張數</span><span class="en">Images</span></th></tr></thead>
         <tbody><tr><td><span class="gbadge g0">0</span></td><td><span class="zh">沒有 DR</span><span class="en">No DR</span></td><td><span class="zh">沒有任何異常</span><span class="en">No abnormalities</span></td><td class="n">134</td></tr><tr><td><span class="gbadge g1">1</span></td><td><span class="zh">輕度</span><span class="en">Mild NPDR</span></td><td><span class="zh"><b>只有</b>微血管瘤</span><span class="en">Microaneurysms <b>only</b></span></td><td class="n">20</td></tr><tr><td><span class="gbadge g2">2</span></td><td><span class="zh">中度</span><span class="en">Moderate NPDR</span></td><td><span class="zh">比只有微血管瘤多，但未達重度（出血、滲出、棉絮斑等）</span><span class="en">More than microaneurysms only, less than severe (haemorrhages, exudates, cotton-wool spots…)</span></td><td class="n">136</td></tr><tr><td><span class="gbadge g3">3</span></td><td><span class="zh">重度</span><span class="en">Severe NPDR</span></td><td><span class="zh">4-2-1 規則任一項：四象限各 20+ 出血／兩象限靜脈串珠／一象限明顯 IRMA；且沒有新生血管</span><span class="en">Any of the 4-2-1 rule: 20+ haemorrhages in each of 4 quadrants / venous beading in 2 / prominent IRMA in 1; and no new vessels</span></td><td class="n">74</td></tr><tr><td><span class="gbadge g4">4</span></td><td><span class="zh">增殖型</span><span class="en">Proliferative DR</span></td><td><span class="zh">新生血管，或玻璃體／視網膜前出血</span><span class="en">New vessels, or vitreous / preretinal haemorrhage</span></td><td class="n">49</td></tr></tbody>
       </table></div>
-      <p class="src"><span class="zh">NPDR = 非增殖型；張數是 train + val 共 413 張。標準來源：Wilkinson et al., Ophthalmology 2003（ICDR 量表）。</span><span class="en">NPDR = non-proliferative; image counts are train + val (413). Source: Wilkinson et al., Ophthalmology 2003 (ICDR scale).</span></p>
+      <p class="src"><span class="zh">NPDR = 非增殖型；張數是 train + val 共 413 張。<b>出處：</b>五個等級是國際臨床糖尿病視網膜病變量表（ICDR；Wilkinson et al., <i>Ophthalmology</i> 2003），IDRiD 的等級標籤就是照這個量表標註（Porwal et al., <i>Data</i> 2018）。「判斷依據」欄是我依該量表精簡改寫，不是原文；中度括號內只是常見例子，不是完整條件。</span><span class="en">NPDR = non-proliferative; image counts are train + val (413). <b>Source:</b> the five grades are the International Clinical Diabetic Retinopathy scale (ICDR; Wilkinson et al., <i>Ophthalmology</i> 2003), and IDRiD’s grade labels follow this scale (Porwal et al., <i>Data</i> 2018). The Criterion column is my condensed paraphrase of the scale, not its exact wording; the examples in brackets for moderate are common findings, not the full definition.</span></p>
     </div>
 
     <div class="panel">
@@ -383,7 +379,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <div class="gtext">
           <figure class="zoom"><div class="zwrap"><img src="img_grades/g1_zoom.jpg" width="480" height="480" loading="lazy" alt="zoom IDRiD_079"><svg class="marks zm" viewBox="0 0 480 480" aria-hidden="true"><circle cx="160" cy="305" r="26"/><g class="nb"><circle cx="183" cy="282" r="12"/><text x="183" y="287">1</text></g><circle cx="335" cy="170" r="26"/><g class="nb"><circle cx="358" cy="147" r="12"/><text x="358" y="152">1</text></g></svg></div><figcaption class="note"><span class="zh">放大約 10 倍，並加強對比：兩個圈裡各有一個圓形小紅點，就是微血管瘤（①）。它們不和血管相連，大小比最細的血管還小。</span><span class="en">About 10× zoom with contrast boosted: each circle holds one small round red dot, a microaneurysm (①). They are not attached to vessels and are smaller than the thinnest vessel.</span></figcaption></figure>
           <ol class="lesions"><li><span class="num">1</span><div><span class="zh"><b>微血管瘤（microaneurysm, MA）</b>：微血管壁變弱鼓起的小囊。照片上是很小的圓形紅點，通常比旁邊最細的血管還細小。</span><span class="en"><b>Microaneurysms (MA)</b>: small pouches where a capillary wall has weakened. They show as tiny round red dots, often smaller than the thinnest nearby vessel.</span></div></li></ol>
-          <p class="why"><b><span class="zh">為什麼是這一級：</span><span class="en">Why this grade: </span></b><span class="zh">ICDR 的定義是「<b>只有</b>微血管瘤」。這張除了中心窩旁這兩個點，其他看起來都正常。<br><b>和模型的關係：</b>原圖約 3,400 px 寬，這個點直徑約 8–10 px；縮成 512 px 輸入後只剩 1–2 px。這就是輕度最難的原因（413 張只有 20 張，上傳的 B2 + B0 答對 10 張），也是我們試「放大到 768」和「眼底增強」的理由。</span><span class="en">ICDR defines it as microaneurysms <b>only</b>. Apart from these two dots beside the fovea, the image looks normal.<br><b>Link to the model:</b> the original is about 3,400 px wide and each dot is 8–10 px; at the 512 px input it shrinks to 1–2 px. That is why mild is the hardest grade (20 of 413 images; the B2 + B0 upload gets 10 right) and why we tried upscaling to 768 and fundus enhancement.</span></p>
+          <p class="why"><b><span class="zh">為什麼是這一級：</span><span class="en">Why this grade: </span></b><span class="zh">ICDR 的定義是「<b>只有</b>微血管瘤」。這張除了中心窩旁這兩個點，其他看起來都正常。<br><b>和模型的關係：</b>原圖約 3,400 px 寬，這個點直徑約 8–10 px；縮成 512 px 輸入後只剩 1–2 px。這就是輕度最難的原因（413 張只有 20 張，上傳的 B2 + B0 答對 10 張），也是我試「放大到 768」和「眼底增強」的理由。</span><span class="en">ICDR defines it as microaneurysms <b>only</b>. Apart from these two dots beside the fovea, the image looks normal.<br><b>Link to the model:</b> the original is about 3,400 px wide and each dot is 8–10 px; at the 512 px input it shrinks to 1–2 px. That is why mild is the hardest grade (20 of 413 images; the B2 + B0 upload gets 10 right) and why I tried upscaling to 768 and fundus enhancement.</span></p>
         </div>
       </div>
     </article>
@@ -433,7 +429,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
   <div class="sec-head">
     <div class="k"><span class="zh">為什麼選這個架構</span><span class="en">Why this architecture</span></div>
     <h2><span class="zh">先看資料的限制，再讓候選模型在同一個標準下比賽</span><span class="en">Start from the data's limits, then let candidates compete under one rule</span></h2>
-    <p><span class="zh">我們不是一開始就決定用 EfficientNet。我們先整理這份資料的四個限制，從課堂教過的模型和它們的延伸裡挑出候選，再用同一套 5 折交叉驗證比較。EfficientNet 是比出來的結果。</span><span class="en">We did not pick EfficientNet in advance. We listed four limits of this dataset, chose candidates from the course models and their successors, and compared them with the same 5-fold cross-validation. EfficientNet won that comparison.</span></p>
+    <p><span class="zh">我不是一開始就決定用 EfficientNet。我先整理這份資料的四個限制，從課堂教過的模型和它們的延伸裡挑出候選，再用同一套 5 折交叉驗證比較。EfficientNet 是比出來的結果。</span><span class="en">I did not pick EfficientNet in advance. I listed four limits of this dataset, chose candidates from the course models and their successors, and compared them with the same 5-fold cross-validation. EfficientNet won that comparison.</span></p>
   </div>
 
   <div class="grid2">
@@ -452,12 +448,12 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       </div>
     </div>
     <div class="panel">
-      <h3><span class="zh">當初怎麼想到這些模型</span><span class="en">How we arrived at these models</span></h3>
+      <h3><span class="zh">當初怎麼想到這些模型</span><span class="en">How I arrived at these models</span></h3>
       <div class="steps mt6">
         <div class="step"><div><h3><span class="zh">從課堂模型出發</span><span class="en">Start from a course model</span></h3><p><span class="zh">先用課堂教過的 ResNet18 加 ImageNet 預訓練，馬上從 52% 升到 70%，確認「轉移學習」是最大的關鍵。</span><span class="en">ResNet18 with ImageNet weights jumped from 52% to 70%, confirming that transfer learning is the key.</span></p></div></div>
-        <div class="step"><div><h3><span class="zh">找「參數少但看得細」的模型</span><span class="en">Look for small models that see fine detail</span></h3><p><span class="zh">ResNet18 有 1,100 萬參數。我們找參數更少、又專門為高解析度設計的架構，EfficientNet 正好符合，它結合了 MobileNetV2、SENet、ResNet、NAS 等幾項成熟技術（下一節逐一介紹）。</span><span class="en">ResNet18 has 11 M parameters. EfficientNet is smaller, designed for higher resolution, and combines proven techniques such as MobileNetV2, SENet, ResNet and NAS (explained in the next section).</span></p></div></div>
+        <div class="step"><div><h3><span class="zh">找「參數少但看得細」的模型</span><span class="en">Look for small models that see fine detail</span></h3><p><span class="zh">ResNet18 有 1,100 萬參數。我找參數更少、又專門為高解析度設計的架構，EfficientNet 正好符合，它結合了 MobileNetV2、SENet、ResNet、NAS 等幾項成熟技術（下一節逐一介紹）。</span><span class="en">ResNet18 has 11 M parameters. EfficientNet is smaller, designed for higher resolution, and combines proven techniques such as MobileNetV2, SENet, ResNet and NAS (explained in the next section).</span></p></div></div>
         <div class="step"><div><h3><span class="zh">同一把尺比較</span><span class="en">Compare with one ruler</span></h3><p><span class="zh">ResNet、DenseNet、RegNet、ConvNeXt、YOLO 分類版和 EfficientNet B0／B2，全部用相同的增強、相同的 5 折切法比較。</span><span class="en">ResNet, DenseNet, RegNet, ConvNeXt, YOLO-cls and EfficientNet B0/B2 all used the same augmentation and the same 5-fold split.</span></p></div></div>
-        <div class="step"><div><h3><span class="zh">事先定好規則</span><span class="en">Fix the rule in advance</span></h3><p><span class="zh">規則是「取交叉驗證前兩名一起投票」，避免在幾十種組合裡挑運氣最好的。前兩名是 B2 和 B0。</span><span class="en">The rule was "ensemble the top two by cross-validation", so we would not pick the luckiest of many combinations. The top two were B2 and B0.</span></p></div></div>
+        <div class="step"><div><h3><span class="zh">事先定好規則</span><span class="en">Fix the rule in advance</span></h3><p><span class="zh">規則是「取交叉驗證前兩名一起投票」，避免在幾十種組合裡挑運氣最好的。前兩名是 B2 和 B0。</span><span class="en">The rule was "ensemble the top two by cross-validation", so I would not pick the luckiest of many combinations. The top two were B2 and B0.</span></p></div></div>
       </div>
     </div>
   </div>
@@ -492,7 +488,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
     <div class="paper">
       <div class="paper-k"><span class="zh">論文出處</span><span class="en">Paper</span></div>
       <p><b>Mingxing Tan, Quoc V. Le.</b> “EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks.” <i>Proceedings of the 36th International Conference on Machine Learning (ICML)</i>, 2019, pp. 6105–6114.</p>
-      <p class="note"><a href="https://arxiv.org/abs/1905.11946" target="_blank" rel="noopener">arXiv:1905.11946</a> · <span class="zh">官方程式碼</span><span class="en">official code</span>: <a href="https://github.com/tensorflow/tpu/tree/master/models/official/efficientnet" target="_blank" rel="noopener">tensorflow/tpu</a> · <span class="zh">我們使用的實作</span><span class="en">implementation we used</span>: <code>torchvision.models.efficientnet_b0 / b2</code></p>
+      <p class="note"><a href="https://arxiv.org/abs/1905.11946" target="_blank" rel="noopener">arXiv:1905.11946</a> · <span class="zh">官方程式碼</span><span class="en">official code</span>: <a href="https://github.com/tensorflow/tpu/tree/master/models/official/efficientnet" target="_blank" rel="noopener">tensorflow/tpu</a> · <span class="zh">我使用的實作</span><span class="en">implementation I used</span>: <code>torchvision.models.efficientnet_b0 / b2</code></p>
     </div>
 
     <!-- ===== basic terms ===== -->
@@ -516,7 +512,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
           <p><span class="zh">每一層的輸出數值範圍可能越來越大或越來越小，讓訓練不穩定。<b>BN</b> 把每個通道的數值調整成平均 0、標準差 1 左右，再讓模型學一個縮放和平移。EfficientNet 每個卷積後面都接 BN。</span><span class="en">Layer outputs can drift to very large or small ranges, making training unstable. <b>BN</b> rescales each channel to roughly mean 0 and standard deviation 1, then learns a scale and shift. EfficientNet puts BN after every convolution.</span></p>
         </div></details>
         <details class="card"><summary><b><span class="zh">ImageNet 與 Top-1 準確率</span><span class="en">ImageNet and top-1 accuracy</span></b></summary><div class="dbody">
-          <p><span class="zh"><b>ImageNet</b> 是約 128 萬張照片、1000 個類別（貓、車、杯子…）的資料集，是影像模型的標準考試。<b>Top-1 準確率</b>是「模型第一名的答案就是正確答案」的比例。我們用的「預訓練權重」，就是模型先在 ImageNet 上學過一遍的結果。</span><span class="en"><b>ImageNet</b> is a dataset of about 1.28 million photos in 1000 classes (cats, cars, cups…) and the standard benchmark for image models. <b>Top-1 accuracy</b> is the share of images where the model's first answer is correct. The "pre-trained weights" we use come from training on ImageNet first.</span></p>
+          <p><span class="zh"><b>ImageNet</b> 是約 128 萬張照片、1000 個類別（貓、車、杯子…）的資料集，是影像模型的標準考試。<b>Top-1 準確率</b>是「模型第一名的答案就是正確答案」的比例。我用的「預訓練權重」，就是模型先在 ImageNet 上學過一遍的結果。</span><span class="en"><b>ImageNet</b> is a dataset of about 1.28 million photos in 1000 classes (cats, cars, cups…) and the standard benchmark for image models. <b>Top-1 accuracy</b> is the share of images where the model's first answer is correct. The "pre-trained weights" I use come from training on ImageNet first.</span></p>
         </div></details>
       </div>
     </div>
@@ -570,7 +566,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <details class="card"><summary><span class="tag">2016</span><b>Stochastic Depth</b><span class="sub"><span class="zh">隨機深度</span><span class="en">randomly skip blocks in training</span></span></summary><div class="dbody">
           <p class="cite">Huang, Sun, Liu, Sedra, Weinberger. “Deep Networks with Stochastic Depth.” ECCV 2016.</p>
           <p><b><span class="zh">怎麼做：</span><span class="en">How: </span></b><span class="zh">訓練時，每個有捷徑的區塊都有一定機率被整個跳過，只走捷徑（torchvision 的 EfficientNet 最多 20%，越後面的區塊機率越高）。預測時所有區塊都會用。</span><span class="en">During training, each block with a shortcut is skipped with some probability, leaving only the shortcut (up to 20% in torchvision's EfficientNet, higher for later blocks). All blocks are used at prediction time.</span></p>
-          <p><b><span class="zh">為什麼有用：</span><span class="en">Why it helps: </span></b><span class="zh">效果像同時訓練很多個「淺一點的網路」再平均，是很強的正規化（regularization，防止過擬合的方法），對只有 413 張圖的我們特別有幫助。這也是我們上傳前要「凍結」模型的原因：凍結會把這個訓練專用的分支拿掉。</span><span class="en">It is like training many shallower networks and averaging them, a strong regulariser (a method that prevents overfitting), which helps with only 413 images. It is also why we freeze the model before upload: freezing removes this training-only branch.</span></p>
+          <p><b><span class="zh">為什麼有用：</span><span class="en">Why it helps: </span></b><span class="zh">效果像同時訓練很多個「淺一點的網路」再平均，是很強的正規化（regularization，防止過擬合的方法），對只有 413 張圖的我特別有幫助。這也是我上傳前要「凍結」模型的原因：凍結會把這個訓練專用的分支拿掉。</span><span class="en">It is like training many shallower networks and averaging them, a strong regulariser (a method that prevents overfitting), which helps with only 413 images. It is also why I freeze the model before upload: freezing removes this training-only branch.</span></p>
         </div></details>
       </div>
     </div>
@@ -613,7 +609,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <div><b id="dwR">8.2×</b><span><span class="zh">少幾倍</span><span class="en">Times fewer</span></span></div>
       </div>
       <div class="callout mt10">
-        <p><span class="zh"><b>為什麼對我們重要：</b>運算量省下來，才負擔得起 512×512 的大圖。微血管瘤在 512 像素的圖上只有幾個像素大，如果為了省運算把圖縮小，病灶就看不見了。EfficientNet 用省下來的運算量換高解析度。</span><span class="en"><b>Why it matters to us:</b> the saving is what makes 512×512 inputs affordable. Microaneurysms are only a few pixels wide at 512 px; shrinking the image to save computation would make them disappear. EfficientNet spends the saving on resolution.</span></p>
+        <p><span class="zh"><b>為什麼對我重要：</b>運算量省下來，才負擔得起 512×512 的大圖。微血管瘤在 512 像素的圖上只有幾個像素大，如果為了省運算把圖縮小，病灶就看不見了。EfficientNet 用省下來的運算量換高解析度。</span><span class="en"><b>Why it matters to me:</b> the saving is what makes 512×512 inputs affordable. Microaneurysms are only a few pixels wide at 512 px; shrinking the image to save computation would make them disappear. EfficientNet spends the saving on resolution.</span></p>
       </div>
     </div>
 
@@ -662,30 +658,30 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 
     <!-- ===== why chosen ===== -->
     <div class="panel">
-      <h3><span class="zh">為什麼選它：每個優點對應到這次比賽的哪個困難</span><span class="en">Why we chose it: each advantage vs. a difficulty of this competition</span></h3>
+      <h3><span class="zh">為什麼選它：每個優點對應到這次比賽的哪個困難</span><span class="en">Why I chose it: each advantage vs. a difficulty of this competition</span></h3>
       <div class="cards mt10">
         <details class="card" open><summary><b><span class="zh">困難 1：只有 413 張圖，模型容易死背</span><span class="en">Difficulty 1: only 413 images, easy to memorise</span></b></summary><div class="dbody">
           <p><span class="zh"><b>為什麼是問題：</b>參數越多，模型越有能力把每張訓練圖的答案「背起來」，看到新圖就猜錯（過擬合）。413 張對深度學習來說非常少，ImageNet 有 128 萬張。</span><span class="en"><b>Why it is a problem:</b> the more parameters, the easier it is to memorise each training image and fail on new ones (overfitting). 413 images is tiny; ImageNet has 1.28 million.</span></p>
           <p><span class="zh"><b>EfficientNet 怎麼解決：</b>深度可分離卷積讓參數很少；全域平均池化取代大的全連接層；內建隨機深度和 Dropout 兩種正規化。</span><span class="en"><b>How EfficientNet helps:</b> depthwise separable convolutions keep parameters low; global average pooling replaces big FC layers; stochastic depth and dropout are built in.</span></p>
-          <p><span class="zh"><b>我們的數字：</b>換成 5 類輸出後，B0 只有 401 萬參數、B2 771 萬，比 ResNet18（1,118 萬）和 ConvNeXt-Tiny（2,782 萬）少很多，交叉驗證卻比它們高。</span><span class="en"><b>Our numbers:</b> with a 5-class output, B0 has 4.01 M parameters and B2 7.71 M, far fewer than ResNet18 (11.18 M) or ConvNeXt-Tiny (27.82 M), yet both score higher in cross-validation.</span></p>
+          <p><span class="zh"><b>我的數字：</b>換成 5 類輸出後，B0 只有 401 萬參數、B2 771 萬，比 ResNet18（1,118 萬）和 ConvNeXt-Tiny（2,782 萬）少很多，交叉驗證卻比它們高。</span><span class="en"><b>My numbers:</b> with a 5-class output, B0 has 4.01 M parameters and B2 7.71 M, far fewer than ResNet18 (11.18 M) or ConvNeXt-Tiny (27.82 M), yet both score higher in cross-validation.</span></p>
         </div></details>
         <details class="card"><summary><b><span class="zh">困難 2：病灶很小，需要高解析度</span><span class="en">Difficulty 2: tiny lesions need high resolution</span></b></summary><div class="dbody">
           <p><span class="zh"><b>為什麼是問題：</b>微血管瘤是 DR 最早期的徵兆，在 512×512 的圖上只有幾個像素。解析度一低就看不見，但解析度高運算量就大。</span><span class="en"><b>Why it is a problem:</b> microaneurysms, the earliest sign of DR, are a few pixels wide at 512×512. Lower resolution hides them, but higher resolution costs computation.</span></p>
-          <p><span class="zh"><b>EfficientNet 怎麼解決：</b>運算量省下來可以處理大圖；而且 B2 本來設計給 260×260，我們餵 512×512，等於多用了近 2 倍的解析度。複合縮放的論文也指出，解析度和深度、寬度一樣重要。</span><span class="en"><b>How EfficientNet helps:</b> its efficiency affords large inputs; B2 was designed for 260 px and we feed 512 px, almost twice its design resolution. The compound-scaling paper shows resolution matters as much as depth and width.</span></p>
-          <p><span class="zh"><b>我們的數字：</b>B2 的重度答對 48/74，在前九輪 19 個方案裡最高（第十輪的 768＋眼底增強有 51/74，但整體只有 65.86%）。</span><span class="en"><b>Our numbers:</b> B2 recognised 48/74 severe cases, the best of the 19 configurations in rounds 1–9 (round 10's 768 + Ben run reached 51/74 but only 65.86% overall).</span></p>
+          <p><span class="zh"><b>EfficientNet 怎麼解決：</b>運算量省下來可以處理大圖；而且 B2 本來設計給 260×260，我餵 512×512，等於多用了近 2 倍的解析度。複合縮放的論文也指出，解析度和深度、寬度一樣重要。</span><span class="en"><b>How EfficientNet helps:</b> its efficiency affords large inputs; B2 was designed for 260 px and I feed 512 px, almost twice its design resolution. The compound-scaling paper shows resolution matters as much as depth and width.</span></p>
+          <p><span class="zh"><b>我的數字：</b>B2 的重度答對 48/74，在前九輪 19 個方案裡最高（第十輪的 768＋眼底增強有 51/74，但整體只有 65.86%）。</span><span class="en"><b>My numbers:</b> B2 recognised 48/74 severe cases, the best of the 19 configurations in rounds 1–9 (round 10's 768 + Ben run reached 51/74 but only 65.86% overall).</span></p>
         </div></details>
         <details class="card"><summary><b><span class="zh">困難 3：要判斷「出現了哪些病灶」</span><span class="en">Difficulty 3: deciding which lesions are present</span></b></summary><div class="dbody">
           <p><span class="zh"><b>為什麼是問題：</b>DR 分級的依據是病灶的種類和數量：只有微血管瘤是輕度，出血和滲出物增加是中度到重度，出現新生血管是增殖型。模型要能依每張圖決定看哪些特徵。</span><span class="en"><b>Why it is a problem:</b> grades depend on lesion type and amount: microaneurysms only is mild, more haemorrhages and exudates is moderate to severe, new vessels is proliferative. The model must choose which features to use per image.</span></p>
           <p><span class="zh"><b>EfficientNet 怎麼解決：</b>每個區塊都有 SE 注意力，依每張圖調整各種特徵的權重。</span><span class="en"><b>How EfficientNet helps:</b> every block has SE attention that re-weights features per image.</span></p>
-          <p><span class="zh"><b>我們的數字：</b>同樣的訓練設定，B0 比 ResNet18（沒有 SE）高 6.1 個百分點，約多答對 25 張。</span><span class="en"><b>Our numbers:</b> with the same recipe, B0 beats ResNet18 (no SE) by 6.1 points, about 25 more images.</span></p>
+          <p><span class="zh"><b>我的數字：</b>同樣的訓練設定，B0 比 ResNet18（沒有 SE）高 6.1 個百分點，約多答對 25 張。</span><span class="en"><b>My numbers:</b> with the same recipe, B0 beats ResNet18 (no SE) by 6.1 points, about 25 more images.</span></p>
         </div></details>
         <details class="card"><summary><b><span class="zh">困難 4：檔案要上傳，還要在平台上跑得動</span><span class="en">Difficulty 4: the file must upload and run on the platform</span></b></summary><div class="dbody">
-          <p><span class="zh"><b>為什麼是問題：</b>平台只收一個 TorchScript 檔，檔案太大上傳和評分都很久。我們的 234 MB 檔案跑了 20 分鐘以上都沒有結果。</span><span class="en"><b>Why it is a problem:</b> the platform takes a single TorchScript file; large files upload and score slowly. Our 234 MB file had no result after 20+ minutes.</span></p>
+          <p><span class="zh"><b>為什麼是問題：</b>平台只收一個 TorchScript 檔，檔案太大上傳和評分都很久。我的 234 MB 檔案跑了 20 分鐘以上都沒有結果。</span><span class="en"><b>Why it is a problem:</b> the platform takes a single TorchScript file; large files upload and score slowly. My 234 MB file had no result after 20+ minutes.</span></p>
           <p><span class="zh"><b>EfficientNet 怎麼解決：</b>NAS 搜尋時就把運算量當成目標，模型天生就小；torchvision 有內建的預訓練權重，可以直接轉成 TorchScript。</span><span class="en"><b>How EfficientNet helps:</b> NAS treated computation as an objective, so the model is small by design; torchvision provides pre-trained weights that convert directly to TorchScript.</span></p>
-          <p><span class="zh"><b>我們的數字：</b>B0 一個 16.5 MB、B2 一個 31.5 MB，最終 B2 + B0 只有 46.8 MB，平台順利出分。</span><span class="en"><b>Our numbers:</b> B0 is 16.5 MB and B2 31.5 MB; the final B2 + B0 file is 46.8 MB and scored normally.</span></p>
+          <p><span class="zh"><b>我的數字：</b>B0 一個 16.5 MB、B2 一個 31.5 MB，最終 B2 + B0 只有 46.8 MB，平台順利出分。</span><span class="en"><b>My numbers:</b> B0 is 16.5 MB and B2 31.5 MB; the final B2 + B0 file is 46.8 MB and scored normally.</span></p>
         </div></details>
         <details class="card"><summary><b><span class="zh">補充：為什麼不是更大的 B3～B7</span><span class="en">Note: why not the larger B3–B7</span></b></summary><div class="dbody">
-          <p><span class="zh">模型變大會同時卡在三個地方：<b>檔案大小</b>（平台要上傳、要跑得完）、<b>運算與記憶體</b>（我們用 32 GB 的 Mac 訓練），以及<b>資料量</b>（413 張圖夠不夠它學）。前兩個是硬限制，第三個是根據實驗推估。</span><span class="en">A larger model runs into three limits at once: <b>file size</b> (the platform must upload and run it), <b>compute and memory</b> (we train on a 32 GB Mac), and <b>data</b> (whether 413 images are enough). The first two are hard limits; the third is an estimate from our experiments.</span></p>
+          <p><span class="zh">模型變大會同時卡在三個地方：<b>檔案大小</b>（平台要上傳、要跑得完）、<b>運算與記憶體</b>（我用 32 GB 的 Mac 訓練），以及<b>資料量</b>（413 張圖夠不夠它學）。前兩個是硬限制，第三個是根據實驗推估。</span><span class="en">A larger model runs into three limits at once: <b>file size</b> (the platform must upload and run it), <b>compute and memory</b> (I train on a 32 GB Mac), and <b>data</b> (whether 413 images are enough). The first two are hard limits; the third is an estimate from my experiments.</span></p>
           <div class="tbl mt10"><table>
             <thead><tr><th></th><th class="n"><span class="zh">參數（5 類）</span><span class="en">Params (5 cls)</span></th><th class="n"><span class="zh">一個模型</span><span class="en">One model</span></th><th class="n"><span class="zh">運算量（512 輸入）</span><span class="en">FLOPs (512 input)</span></th><th><span class="zh">結論</span><span class="en">Verdict</span></th></tr></thead>
             <tbody>
@@ -695,8 +691,91 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
               <tr><td>B7</td><td class="n">63.8 M</td><td class="n"><span class="zh">約 250 MB</span><span class="en">≈ 250 MB</span></td><td class="n"><span class="zh">約 13×</span><span class="en">≈ 13×</span></td><td><span class="zh">三個限制都超過</span><span class="en">Fails all three limits</span></td></tr>
             </tbody>
           </table></div>
-          <p class="mt10"><span class="zh"><b>B3 實際發生的事：</b>第 1 折前 12 輪，每輪約 1～5 分鐘，和 B2 差不多；第 13 輪開始 32 GB 記憶體用完，系統改用硬碟當記憶體（swap），每輪變成 27～138 分鐘。第 1 折花了約 8.5 小時，照這個速度 5 折要 40 小時以上，所以中止。問題出在記憶體，不是算不動；換成記憶體較大的 GPU，或調小批次大小，有機會跑完。</span><span class="en"><b>What happened with B3:</b> in fold 1 the first 12 epochs took 1–5 minutes each, close to B2. From epoch 13 the 32 GB of memory ran out and the Mac swapped to disk, so each epoch took 27–138 minutes. Fold 1 took about 8.5 hours; 5 folds would have taken over 40, so we stopped. The bottleneck was memory, not raw compute; a GPU with more memory or a smaller batch could finish it.</span></p>
-          <p class="mt10"><span class="zh"><b>B7 為什麼不考慮：</b>一個 B7 就約 250 MB，比在平台上跑 20 分鐘都沒有結果的 234 MB 檔還大；運算量約 B0 的 13 倍，連 B3 都跑不完的 Mac 不可能訓練。資料量方面，ConvNeXt-Tiny（2,782 萬參數）只有 69.25%，沒有比 B2 好，所以我們推估 413 張圖不夠讓更大的模型發揮。這一點沒有實際用 B7 驗證。</span><span class="en"><b>Why not B7:</b> one B7 is about 250 MB, bigger than the 234 MB file that never scored on the platform; it needs about 13× the compute of B0, impossible on a Mac that could not finish B3. On data, ConvNeXt-Tiny (27.8 M parameters) scored only 69.25%, below B2, so we estimate 413 images cannot make use of a much larger model. We did not test B7 directly.</span></p>
+          <p class="mt10"><span class="zh"><b>B3 實際發生的事：</b>第 1 折前 12 輪，每輪約 1～5 分鐘，和 B2 差不多；第 13 輪開始 32 GB 記憶體用完，系統改用硬碟當記憶體（swap），每輪變成 27～138 分鐘。第 1 折花了約 8.5 小時，照這個速度 5 折要 40 小時以上，所以中止。問題出在記憶體，不是算不動；換成記憶體較大的 GPU，或調小批次大小，有機會跑完。</span><span class="en"><b>What happened with B3:</b> in fold 1 the first 12 epochs took 1–5 minutes each, close to B2. From epoch 13 the 32 GB of memory ran out and the Mac swapped to disk, so each epoch took 27–138 minutes. Fold 1 took about 8.5 hours; 5 folds would have taken over 40, so I stopped. The bottleneck was memory, not raw compute; a GPU with more memory or a smaller batch could finish it.</span></p>
+          <p class="mt10"><span class="zh"><b>B7 為什麼不考慮：</b>一個 B7 就約 250 MB，比在平台上跑 20 分鐘都沒有結果的 234 MB 檔還大；運算量約 B0 的 13 倍，連 B3 都跑不完的 Mac 不可能訓練。資料量方面，ConvNeXt-Tiny（2,782 萬參數）只有 69.25%，沒有比 B2 好，所以我推估 413 張圖不夠讓更大的模型發揮。這一點沒有實際用 B7 驗證。</span><span class="en"><b>Why not B7:</b> one B7 is about 250 MB, bigger than the 234 MB file that never scored on the platform; it needs about 13× the compute of B0, impossible on a Mac that could not finish B3. On data, ConvNeXt-Tiny (27.8 M parameters) scored only 69.25%, below B2, so I estimate 413 images cannot make use of a much larger model. I did not test B7 directly.</span></p>
+        </div></details>
+        <details class="card" id="shape"><summary><b><span class="zh">補充：為什麼是「窄 → 寬 → 窄」，不用 ResNet 的「寬 → 窄 → 寬」</span><span class="en">Note: why narrow → wide → narrow, not ResNet's wide → narrow → wide</span></b></summary><div class="dbody">
+          <p><span class="zh">方塊高度代表通道數，數字是通道數。<b style='color:var(--accent)'>橘色箭頭</b>是「看空間」的卷積（3×3 這類，負責找形狀），灰色箭頭是只混通道的 1×1 卷積。dw 是深度卷積（每個通道各看各的）。</span><span class="en">Box height shows channel count (number below). <b style='color:var(--accent)'>Orange arrows</b> are spatial convolutions (3×3 and similar, which find shapes); grey arrows are 1×1 convolutions that only mix channels. dw means depthwise (each channel on its own).</span></p>
+          <div class="chart"><svg viewBox="0 0 760 312" role="img" aria-label="block shapes">
+<defs><marker id="shpA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="shpB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+<text x="14" y="18" class="lbl" style="font-weight:700"><tspan class="zh">ResNet18（我用的）：等寬</tspan><tspan class="en">ResNet18 (mine): constant width</tspan></text>
+<rect x="22" y="56.2" width="30" height="47.5" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="37.0" y="140" text-anchor="middle">128</text>
+<rect x="126" y="56.2" width="30" height="47.5" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="141.0" y="140" text-anchor="middle">128</text>
+<rect x="230" y="56.2" width="30" height="47.5" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="245.0" y="140" text-anchor="middle">128</text>
+<line x1="56" y1="80" x2="122" y2="80" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#shpB)"/>
+<text x="89.0" y="73" text-anchor="middle" style="fill:var(--accent);font-weight:700">3×3</text>
+<line x1="160" y1="80" x2="226" y2="80" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#shpB)"/>
+<text x="193.0" y="73" text-anchor="middle" style="fill:var(--accent);font-weight:700">3×3</text>
+<text x="394" y="18" class="lbl" style="font-weight:700"><tspan class="zh">ResNet50 的瓶頸：寬 → 窄 → 寬</tspan><tspan class="en">ResNet50 bottleneck: wide → narrow → wide</tspan></text>
+<rect x="402" y="46.4" width="30" height="67.2" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="417.0" y="140" text-anchor="middle">256</text>
+<rect x="506" y="63.2" width="30" height="33.6" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="521.0" y="140" text-anchor="middle">64</text>
+<rect x="610" y="63.2" width="30" height="33.6" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="625.0" y="140" text-anchor="middle">64</text>
+<rect x="714" y="46.4" width="30" height="67.2" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="729.0" y="140" text-anchor="middle">256</text>
+<line x1="436" y1="80" x2="502" y2="80" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="469.0" y="73" text-anchor="middle">1×1</text>
+<line x1="540" y1="80" x2="606" y2="80" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#shpB)"/>
+<text x="573.0" y="73" text-anchor="middle" style="fill:var(--accent);font-weight:700">3×3</text>
+<line x1="644" y1="80" x2="710" y2="80" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="677.0" y="73" text-anchor="middle">1×1</text>
+<text x="14" y="174" class="lbl" style="font-weight:700"><tspan class="zh">EfficientNet MBConv：窄 → 寬 → 窄</tspan><tspan class="en">EfficientNet MBConv: narrow → wide → narrow</tspan></text>
+<rect x="22" y="222.7" width="30" height="26.6" rx="3" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="1.5"/>
+<text x="37.0" y="296" text-anchor="middle">40</text>
+<rect x="126" y="203.5" width="30" height="65.1" rx="3" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="1.5"/>
+<text x="141.0" y="296" text-anchor="middle">240</text>
+<rect x="230" y="203.5" width="30" height="65.1" rx="3" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="1.5"/>
+<text x="245.0" y="296" text-anchor="middle">240</text>
+<rect x="334" y="222.7" width="30" height="26.6" rx="3" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="1.5"/>
+<text x="349.0" y="296" text-anchor="middle">40</text>
+<line x1="56" y1="236" x2="122" y2="236" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="89.0" y="229" text-anchor="middle">1×1</text>
+<line x1="160" y1="236" x2="226" y2="236" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#shpB)"/>
+<text x="193.0" y="229" text-anchor="middle" style="fill:var(--accent);font-weight:700">dw 3×3/5×5</text>
+<line x1="264" y1="236" x2="330" y2="236" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="297.0" y="229" text-anchor="middle">1×1</text>
+<text x="394" y="174" class="lbl" style="font-weight:700"><tspan class="zh">ConvNeXt-Tiny：也是窄 → 寬 → 窄</tspan><tspan class="en">ConvNeXt-Tiny: also narrow → wide → narrow</tspan></text>
+<rect x="402" y="215.4" width="30" height="41.2" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="417.0" y="296" text-anchor="middle">96</text>
+<rect x="506" y="215.4" width="30" height="41.2" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="521.0" y="296" text-anchor="middle">96</text>
+<rect x="610" y="194.8" width="30" height="82.3" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="625.0" y="296" text-anchor="middle">384</text>
+<rect x="714" y="215.4" width="30" height="41.2" rx="3" fill="var(--soft)" stroke="var(--other)" stroke-width="1.5"/>
+<text x="729.0" y="296" text-anchor="middle">96</text>
+<line x1="436" y1="236" x2="502" y2="236" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#shpB)"/>
+<text x="469.0" y="229" text-anchor="middle" style="fill:var(--accent);font-weight:700">dw 7×7</text>
+<line x1="540" y1="236" x2="606" y2="236" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="573.0" y="229" text-anchor="middle">1×1</text>
+<line x1="644" y1="236" x2="710" y2="236" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#shpA)"/>
+<text x="677.0" y="229" text-anchor="middle">1×1</text>
+</svg></div>
+          <p class="mt10"><b><span class="zh">核心原因：深度卷積讓「在寬的地方看空間」變便宜</span><span class="en">The core reason: depthwise convolution makes spatial work in the wide space cheap</span></b></p>
+          <p><span class="zh">一般的 3×3 卷積，每個輸出通道都要看所有輸入通道，運算量和「通道數的平方」成正比：在 256 通道做是在 64 通道做的 16 倍。所以 ResNet50 先用 1×1 把通道壓到 64，在窄的地方做 3×3，再擴回 256，目的是省運算。深度卷積每個通道只看自己，運算量只和通道數成正比，所以 MobileNetV2／EfficientNet 敢反過來：先把通道擴張 6 倍，在寬的地方做空間卷積，再壓回窄的。上面的「深度可分離卷積」互動圖可以算出差多少。</span><span class="en">A standard 3×3 convolution lets every output channel read every input channel, so its cost grows with the <b>square</b> of the channel count: doing it at 256 channels costs 16× doing it at 64. ResNet50 therefore squeezes to 64 with a 1×1, runs the 3×3 there and expands back to 256, purely to save computation. A depthwise convolution reads only its own channel, so its cost grows linearly, which lets MobileNetV2/EfficientNet do the opposite: expand 6×, run the spatial step in the wide space, then project back. The depthwise panel above computes the difference.</span></p>
+          <p><span class="zh">為什麼「在寬的地方看空間」比較好：深度卷積每個通道只能學一種空間樣式，通道越多，能同時找的樣式（小紅點、黃斑點、血管邊緣……）就越多。區塊之間的主幹道是窄的，也讓參數和模型檔案保持很小。這是 MobileNetV2 論文和我前面 MBConv 圖的說法。</span><span class="en">Why the wide space helps: each depthwise channel learns one spatial pattern, so more channels means more patterns found at once (red dots, yellow spots, vessel edges…). The narrow path between blocks keeps parameters and file size small. That is the MobileNetV2 paper's argument and the one in my MBConv diagram.</span></p>
+          <p class="mt10"><b><span class="zh">網路上常見的說法裡，有幾點要修正</span><span class="en">Common explanations online that need correcting</span></b></p>
+          <ul class="plain">
+            <li><span class="zh"><b>我比較的 ResNet18 其實不是「寬 → 窄 → 寬」。</b>ResNet18／34 用的是兩個 3×3 卷積、通道不變的基本區塊；「寬 → 窄 → 寬」的瓶頸區塊從 ResNet50 才開始用。我沒有測 ResNet50。</span><span class="en"><b>The ResNet18 I compared is not wide → narrow → wide.</b> ResNet18/34 use a basic block of two 3×3 convolutions at constant width; the bottleneck starts at ResNet50, which I did not test.</span></li>
+            <li><span class="zh"><b>ConvNeXt-Tiny 也是「窄 → 寬 → 窄」。</b>它的區塊是 96 通道做 7×7 深度卷積，再擴張成 384、壓回 96。它一樣是倒瓶頸，參數 2,782 萬，結果 69.25%，仍輸給 B2。所以「窄 → 寬 → 窄」這個形狀本身，不能解釋全部的差距。</span><span class="en"><b>ConvNeXt-Tiny is also narrow → wide → narrow.</b> Its block runs a 7×7 depthwise at 96 channels, expands to 384 and projects back to 96. It is an inverted bottleneck too, with 27.82 M parameters, and scored 69.25%, still below B2. So the shape alone cannot explain the gap.</span></li>
+            <li><span class="zh"><b>小病灶會不會消失，主要看「空間解析度」，不是通道數。</b>微血管瘤在 512 輸入只有 1～2 px，真正把它「縮掉」的是每段的降採樣（步長 2），兩種結構都有。把通道壓窄會損失資訊，但沒有證據說它專門吃掉小紅點。我沒有做實驗驗證這一點。</span><span class="en"><b>Whether tiny lesions survive depends mainly on spatial resolution, not channel count.</b> A microaneurysm is 1–2 px at 512 px input; what shrinks it away is the stride-2 downsampling in each stage, which both designs have. Squeezing channels loses information, but nothing shows it targets small red dots, and I did not test this.</span></li>
+            <li><span class="zh"><b>EfficientNet 參數少，但訓練時不省記憶體、也不比較快。</b>擴張 6 倍後的特徵圖在訓練時都要存起來算梯度，所以很吃記憶體：B3 就是因為 32 GB 用完才跑不完。在我的 Mac 上，5 折訓練 B0 要 50.6 分鐘，ResNet18 只要 33.4 分鐘。</span><span class="en"><b>EfficientNet has few parameters, but it does not save training memory or time.</b> The 6× expanded feature maps must be stored for back-propagation, which is memory-hungry; that is exactly why B3 ran out of 32 GB. On my Mac, 5-fold training took 50.6 minutes for B0 and only 33.4 for ResNet18.</span></li>
+          </ul>
+          <div class="tbl mt10"><table>
+            <thead><tr><th><span class="zh">模型</span><span class="en">Model</span></th><th><span class="zh">區塊形狀</span><span class="en">Block shape</span></th><th><span class="zh">空間卷積在哪</span><span class="en">Where the spatial conv runs</span></th><th class="n"><span class="zh">參數</span><span class="en">Params</span></th><th class="n"><span class="zh">交叉驗證</span><span class="en">CV</span></th></tr></thead>
+            <tbody>
+              <tr><td>ResNet18</td><td><span class="zh">等寬</span><span class="en">constant width</span></td><td><span class="zh">一般 3×3，兩次</span><span class="en">standard 3×3, twice</span></td><td class="n">11.18 M</td><td class="n">64.89%<br><small>basic 68.52%</small></td></tr>
+              <tr><td>ConvNeXt-Tiny</td><td><span class="zh">窄 → 寬 → 窄</span><span class="en">narrow → wide → narrow</span></td><td><span class="zh">窄的地方，dw 7×7</span><span class="en">narrow side, dw 7×7</span></td><td class="n">27.82 M</td><td class="n">69.25%</td></tr>
+              <tr><td>EfficientNet-B0</td><td><span class="zh">窄 → 寬 → 窄</span><span class="en">narrow → wide → narrow</span></td><td><span class="zh">寬的地方，dw 3×3／5×5</span><span class="en">wide side, dw 3×3/5×5</span></td><td class="n">4.01 M</td><td class="n">70.94%</td></tr>
+              <tr><td>EfficientNet-B2</td><td><span class="zh">窄 → 寬 → 窄</span><span class="en">narrow → wide → narrow</span></td><td><span class="zh">寬的地方，dw 3×3／5×5</span><span class="en">wide side, dw 3×3/5×5</span></td><td class="n">7.71 M</td><td class="n">71.67%</td></tr>
+            </tbody>
+          </table></div>
+          <p class="mt10"><span class="zh"><b>我的結論：</b>EfficientNet 贏，是幾件事加在一起：在寬的地方用便宜的深度卷積看空間、每個區塊都有 SE 注意力、參數少比較不容易在 413 張圖上死背、加上 NAS 調好的深度和寬度。我的實驗是整個模型對整個模型，沒有辦法單獨分出「區塊形狀」貢獻了多少；B0 比 ResNet18 高的 6.1 個百分點，也是這些差異加總的結果，不只是 SE。</span><span class="en"><b>My conclusion:</b> EfficientNet wins through several things together: cheap depthwise spatial convolutions in the wide space, SE attention in every block, few parameters that are harder to overfit on 413 images, and NAS-tuned depth and width. My experiments compare whole models, so I cannot isolate how much the block shape contributes; B0's 6.1-point lead over ResNet18 is the sum of all these differences, not SE alone.</span></p>
+          <div class="callout mt10"><p><span class="zh"><b>簡報可以這樣講：</b>ResNet50 是「要找細節時才擠進窄巷子」，因為一般 3×3 卷積太貴；EfficientNet 換成便宜的深度卷積，才負擔得起「把東西攤在大桌上找」。但同樣攤大桌的 ConvNeXt 沒有贏，所以形狀只是原因之一。</span><span class="en"><b>For the slides:</b> ResNet50 squeezes into a narrow alley to look for detail because standard 3×3 convolutions are expensive; EfficientNet switches to cheap depthwise convolutions, so it can afford to spread everything on a big table. But ConvNeXt also uses a big table and did not win, so the shape is only one of the reasons.</span></p></div>
         </div></details>
       </div>
     </div>
@@ -705,15 +784,15 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 
 <section id="efforts">
   <div class="sec-head">
-    <div class="k"><span class="zh">我們的努力</span><span class="en">Our efforts</span></div>
+    <div class="k"><span class="zh">我的努力</span><span class="en">My efforts</span></div>
     <h2><span class="zh">十輪實驗、25 個方案，每個都用 5 折交叉驗證</span><span class="en">Ten rounds, 25 configurations, all with 5-fold cross-validation</span></h2>
-    <p><span class="zh">除了換模型，我們把課堂講義〈不換模型也能提升訓練〉裡的方法逐一試過。每個方案都在 Mac 上跑完整 5 折，合計約 31 小時。1 張圖約 0.24%，差距小於 2% 我們視為平手。</span><span class="en">Beyond changing the model, we tested the methods from the lecture "How can we improve training without changing the model?". Every configuration ran full 5-fold CV on a Mac, about 31 hours in total. One image ≈ 0.24%; gaps under 2 points count as ties.</span></p>
+    <p><span class="zh">除了換模型，我把課堂講義〈不換模型也能提升訓練〉裡的方法逐一試過。每個方案都在 Mac 上跑完整 5 折，合計約 31 小時。1 張圖約 0.24%，差距小於 2% 我視為平手。</span><span class="en">Beyond changing the model, I tested the methods from the lecture "How can we improve training without changing the model?". Every configuration ran full 5-fold CV on a Mac, about 31 hours in total. One image ≈ 0.24%; gaps under 2 points count as ties.</span></p>
   </div>
 
   <div class="stack">
     <div class="panel">
       <h3><span class="zh">每個方法的效果（和 EfficientNet-B0 基準 70.94% 比）</span><span class="en">Effect of each method (vs. EfficientNet-B0 baseline, 70.94%)</span></h3>
-      <p class="note"><span class="zh">灰色帶是 ±2% 的雜訊範圍。點一條橫條看我們做了什麼、為什麼有效或無效。</span><span class="en">The grey band is the ±2-point noise range. Click a bar to see what we did and why it worked or not.</span></p>
+      <p class="note"><span class="zh">灰色帶是 ±2% 的雜訊範圍。點一條橫條看我做了什麼、為什麼有效或無效。</span><span class="en">The grey band is the ±2-point noise range. Click a bar to see what I did and why it worked or not.</span></p>
       <div class="chart" id="effortChart"></div>
       <div class="legend">
         <span><i style="background:var(--good)"></i><span class="zh">有效</span><span class="en">Effective</span></span>
@@ -743,10 +822,10 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <h3><span class="zh">判斷後刻意不用的</span><span class="en">Deliberately not used</span></h3>
         <ul class="plain mt10">
           <li><span class="zh"><b>CutMix、Mosaic</b>：等級由整張圖的病灶決定，剪貼可能剪掉病灶，標籤就錯了。</span><span class="en"><b>CutMix, Mosaic</b>: the grade depends on lesions across the image; cut-and-paste can remove them and make the label wrong.</span></li>
-          <li><span class="zh"><b>Early stopping</b>：每折驗證只有約 83 張，挑最高那輪等於挑運氣，所以固定用最後一輪。</span><span class="en"><b>Early stopping</b>: each fold has ~83 val images, so picking the best epoch picks luck. We always keep the last epoch.</span></li>
+          <li><span class="zh"><b>Early stopping</b>：每折驗證只有約 83 張，挑最高那輪等於挑運氣，所以固定用最後一輪。</span><span class="en"><b>Early stopping</b>: each fold has ~83 val images, so picking the best epoch picks luck. I always keep the last epoch.</span></li>
           <li><span class="zh"><b>Temperature scaling</b>：只改變信心程度，不改變答案，對準確率沒有影響。</span><span class="en"><b>Temperature scaling</b>: changes confidence, not the answer, so accuracy is unaffected.</span></li>
           <li><span class="zh"><b>CIoU、DropBlock</b>：前者是偵測框專用；後者已有輸入遮塊、隨機深度、dropout 類似效果。</span><span class="en"><b>CIoU, DropBlock</b>: the first is for bounding boxes; random erasing, stochastic depth and dropout already cover the second.</span></li>
-          <li><span class="zh"><b>自己改標籤</b>：需要醫師判斷，我們不做。</span><span class="en"><b>Relabelling</b>: needs an ophthalmologist, so we did not.</span></li>
+          <li><span class="zh"><b>自己改標籤</b>：需要醫師判斷，我不做。</span><span class="en"><b>Relabelling</b>: needs an ophthalmologist, so I did not.</span></li>
         </ul>
       </div>
     </div>
@@ -755,7 +834,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       <h3><span class="zh">十輪實驗的時間軸</span><span class="en">Timeline of the ten rounds</span></h3>
       <p class="note"><span class="zh">每一輪看完結果，再決定下一輪要試什麼。</span><span class="en">Each round's results decided what to try next.</span></p>
       <div class="tbl mt10"><table>
-        <thead><tr><th class="n"><span class="zh">輪</span><span class="en">Round</span></th><th><span class="zh">試了什麼</span><span class="en">What we tried</span></th><th class="n"><span class="zh">最佳結果</span><span class="en">Best result</span></th><th><span class="zh">學到什麼</span><span class="en">What we learned</span></th></tr></thead>
+        <thead><tr><th class="n"><span class="zh">輪</span><span class="en">Round</span></th><th><span class="zh">試了什麼</span><span class="en">What I tried</span></th><th class="n"><span class="zh">最佳結果</span><span class="en">Best result</span></th><th><span class="zh">學到什麼</span><span class="en">What I learned</span></th></tr></thead>
         <tbody>
           <tr><td class="n">1</td><td><span class="zh">ResNet18 四種設定（官方增強、strong、只練 12 輪、768 解析度）＋ EfficientNet-B0</span><span class="en">ResNet18 in four setups (official aug, strong, 12 epochs, 768 px) + EfficientNet-B0</span></td><td class="n">B0 70.94%</td><td><span class="zh">換成 EfficientNet 最有效；ResNet18 加強增強反而 −3.6%</span><span class="en">Switching to EfficientNet helped most; strong aug hurt ResNet18 by 3.6</span></td></tr>
           <tr><td class="n">2</td><td><span class="zh">EfficientNet-B0 改回官方增強（拆開看增強的效果）</span><span class="en">EfficientNet-B0 with official aug (isolate the augmentation effect)</span></td><td class="n">68.04%</td><td><span class="zh">strong 增強對 B0 是 +2.9%</span><span class="en">Strong aug is worth +2.9 for B0</span></td></tr>
@@ -766,7 +845,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
           <tr><td class="n">7</td><td><span class="zh">權重 EMA、一致性損失</span><span class="en">Weight EMA, consistency loss</span></td><td class="n">71.43%</td><td><span class="zh">平手，在雜訊範圍內</span><span class="en">Ties, within noise</span></td></tr>
           <tr><td class="n">8</td><td><span class="zh">自我對抗訓練（SAT）</span><span class="en">Self-adversarial training</span></td><td class="n">48.43%</td><td><span class="zh">大幅變差</span><span class="en">Much worse</span></td></tr>
           <tr><td class="n">9</td><td><span class="zh">Ben Graham 前處理</span><span class="en">Ben Graham preprocessing</span></td><td class="n">65.13%</td><td><span class="zh">變差 −5.8%，不採用</span><span class="en">−5.8, not adopted</span></td></tr>
-          <tr><td class="n">10</td><td><span class="zh">組員 V14 的做法：眼底增強 σ 5、放大到 768、Focal Loss、換 seed 與多 seed 組合</span><span class="en">A teammate's V14 ideas: Ben Graham σ 5, 768 px, Focal Loss, new seeds and seed ensembles</span></td><td class="n"><span class="zh">組合 74.09%</span><span class="en">Ens. 74.09%</span></td><td><span class="zh">單一模型都沒變好；只換 seed 就差 2.4～2.7%；組合只多 3 張，不換上傳檔（見「第十輪新技術」）</span><span class="en">No single model improved; a seed change alone moves 2.4–2.7; best ensemble +3 images, submission kept (see "Round 10")</span></td></tr>
+          <tr><td class="n">10</td><td><span class="zh">隊友彭柏穎 V14 的做法：眼底增強 σ 5、放大到 768、Focal Loss、換 seed 與多 seed 組合</span><span class="en">My teammate 彭柏穎's V14 ideas: Ben Graham σ 5, 768 px, Focal Loss, new seeds and seed ensembles</span></td><td class="n"><span class="zh">組合 74.09%</span><span class="en">Ens. 74.09%</span></td><td><span class="zh">單一模型都沒變好；只換 seed 就差 2.4～2.7%；組合只多 3 張，不換上傳檔（見「第十輪新技術」）</span><span class="en">No single model improved; a seed change alone moves 2.4–2.7; best ensemble +3 images, submission kept (see "Round 10")</span></td></tr>
         </tbody>
       </table></div>
       <p class="src"><span class="zh">之後用全部 413 張重新訓練 B2、B0 各一個，做成 47 MB 的上傳檔（見「分數與檔案大小」）。</span><span class="en">Afterwards one B2 and one B0 were retrained on all 413 images to make the 47 MB submission (see "Accuracy vs. file size").</span></p>
@@ -807,10 +886,10 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <div><h3 style="font-size:.98rem"><span class="zh">誠實的評估方式</span><span class="en">Honest evaluation</span></h3><p class="note"><span class="zh">把 train 和 val 合成 413 張做 5 折交叉驗證，每張圖都由沒看過它的模型判斷。比只看 84 張 val 的誤差少約一半。例如 ResNet18 在 val 上第 6 輪 70.2%、第 7 輪就掉到 59.5%，只看 val 等於在挑運氣。</span><span class="en">Train + val pooled into 413 images for 5-fold CV; every image is judged by a model that never saw it. About half the noise of 84-image val. For example, ResNet18 scored 70.2% on val at epoch 6 and 59.5% at epoch 7; picking by val is picking luck.</span></p></div>
         <div><h3 style="font-size:.98rem"><span class="zh">影像快取</span><span class="en">Image cache</span></h3><p class="note"><span class="zh">原圖約 3400 px，先縮成 768 px 存起來，資料從 3.6 GB 變 41 MB，訓練快很多。</span><span class="en">Originals are ~3400 px; caching at 768 px shrinks data from 3.6 GB to 41 MB and speeds up training.</span></p></div>
         <div><h3 style="font-size:.98rem"><span class="zh">修正記憶體爆量</span><span class="en">Memory fix</span></h3><p class="note"><span class="zh">一致性損失第一次跑到 30 GB 卡住，改成一次只保留一張計算圖，順利跑完。</span><span class="en">The consistency loss first grew to 30 GB and stalled; keeping one graph at a time fixed it.</span></p></div>
-        <div><h3 style="font-size:.98rem"><span class="zh">對齊平台環境</span><span class="en">Match the platform</span></h3><p class="note"><span class="zh">平台是 torch 1.12 + GPU，會印出警告讓結果被判成「不是 JSON」。我們把模型凍結（torch.jit.freeze），並在本機裝同版本 torch 驗證。</span><span class="en">The platform's torch 1.12 + GPU printed warnings that made the output "not valid JSON". We froze the model (torch.jit.freeze) and verified it with the same torch version locally.</span></p></div>
+        <div><h3 style="font-size:.98rem"><span class="zh">對齊平台環境</span><span class="en">Match the platform</span></h3><p class="note"><span class="zh">平台是 torch 1.12 + GPU，會印出警告讓結果被判成「不是 JSON」。我把模型凍結（torch.jit.freeze），並在本機裝同版本 torch 驗證。</span><span class="en">The platform's torch 1.12 + GPU printed warnings that made the output "not valid JSON". I froze the model (torch.jit.freeze) and verified it with the same torch version locally.</span></p></div>
         <div><h3 style="font-size:.98rem"><span class="zh">縮小上傳檔</span><span class="en">Smaller submission</span></h3><p class="note"><span class="zh">10 個模型的 234 MB 檔案在平台跑超過 20 分鐘。改成每個方案各 1 個模型、用全部 413 張訓練，檔案 47 MB、分數估計不變。</span><span class="en">The 234 MB ten-model file ran over 20 minutes. One model per configuration, trained on all 413 images, gives 47 MB with the same estimate.</span></p></div>
         <div><h3 style="font-size:.98rem"><span class="zh">交叉驗證記憶體釋放</span><span class="en">Free GPU memory between folds</span></h3><p class="note"><span class="zh">第十輪發現 Mac 的 GPU（MPS）每折結束不會自己還記憶體，B2 跑到第 4 折累積到 25 GB，每輪從 1 分鐘變 10～35 分鐘。改成每折結束主動釋放後，768 的實驗也能穩定跑完，結果不受影響。</span><span class="en">In round 10 the Mac GPU (MPS) kept memory between folds; B2 reached 25 GB by fold 4 and epochs slowed from 1 to 10–35 minutes. Freeing it after each fold let even the 768 runs finish steadily, with results unaffected.</span></p></div>
-        <div><h3 style="font-size:.98rem"><span class="zh">不用權重先估上傳檔</span><span class="en">Estimate uploads without weights</span></h3><p class="note"><span class="zh">用隨機權重建出和真正上傳檔一樣的結構，先量檔案大小和推論時間（estimate_upload.py）。例如組員的 B0@1024 ×5 約 79 MB，但 CPU 推論要 442 秒，是現在檔案的 8 倍。</span><span class="en">Build the same structure as a real upload with random weights to measure size and inference time first (estimate_upload.py). For example, a teammate's B0@1024 ×5 is about 79 MB but needs 442 s on CPU, 8× our current file.</span></p></div>
+        <div><h3 style="font-size:.98rem"><span class="zh">不用權重先估上傳檔</span><span class="en">Estimate uploads without weights</span></h3><p class="note"><span class="zh">用隨機權重建出和真正上傳檔一樣的結構，先量檔案大小和推論時間（estimate_upload.py）。例如隊友的 B0@1024 ×5 約 79 MB，但 CPU 推論要 442 秒，是現在檔案的 8 倍。</span><span class="en">Build the same structure as a real upload with random weights to measure size and inference time first (estimate_upload.py). For example, my teammate's B0@1024 ×5 is about 79 MB but needs 442 s on CPU, 8× my current file.</span></p></div>
         <div><h3 style="font-size:.98rem"><span class="zh">不改官方程式</span><span class="en">Official code untouched</span></h3><p class="note"><span class="zh">官方 <code>evaluate.py</code> 完全沒動，每個上傳檔都先用它驗證過，和平台算法相同。</span><span class="en">The official <code>evaluate.py</code> was never modified; every file was checked with it first.</span></p></div>
       </div>
     </div>
@@ -820,13 +899,13 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 <section id="round10">
   <div class="sec-head">
     <div class="k"><span class="zh">第十輪：新技術測試</span><span class="en">Round 10: new techniques</span></div>
-    <h2><span class="zh">把組員的做法逐一驗證，結論是維持原本的上傳檔</span><span class="en">We tested a teammate's ideas one by one and kept our submission</span></h2>
-    <p><span class="zh">組員彭的 V14 / 改良版用了幾個我們還沒試過的做法：眼底增強、放大解析度、Focal Loss，還有同設定多 seed 組合。第十輪把它們放進同一套 5 折交叉驗證裡比較，每次只改一處（768 的兩個方案例外）。換檔規則在開跑前就定好：組合要比 73.37% <b>多答對 8 張以上（+2%）</b>才換上傳檔。6 個方案共訓練約 9 小時。</span><span class="en">A teammate's V14 / improved model used ideas we had not tried: fundus enhancement, higher resolution, Focal Loss and multi-seed ensembles. Round 10 put each into the same 5-fold cross-validation, changing one thing at a time (except the two 768 runs). The switch rule was fixed before running: an ensemble must beat 73.37% by <b>8 or more images (+2 points)</b>. The six configurations took about 9 hours of training.</span></p>
+    <h2><span class="zh">把隊友彭柏穎的做法逐一驗證，結論是維持原本的上傳檔</span><span class="en">I tested my teammate 彭柏穎's ideas one by one and kept my submission</span></h2>
+    <p><span class="zh">隊友彭柏穎的 V14 / 改良版用了幾個我還沒試過的做法：眼底增強、放大解析度、Focal Loss，還有同設定多 seed 組合。第十輪把它們放進同一套 5 折交叉驗證裡比較，每次只改一處（768 的兩個方案例外）。換檔規則在開跑前就定好：組合要比 73.37% <b>多答對 8 張以上（+2%）</b>才換上傳檔。6 個方案共訓練約 9 小時。</span><span class="en">My teammate 彭柏穎's V14 / improved model used ideas I had not tried: fundus enhancement, higher resolution, Focal Loss and multi-seed ensembles. Round 10 put each into the same 5-fold cross-validation, changing one thing at a time (except the two 768 runs). The switch rule was fixed before running: an ensemble must beat 73.37% by <b>8 or more images (+2 points)</b>. The six configurations took about 9 hours of training.</span></p>
   </div>
 
   <div class="stack">
     <div class="callout">
-      <p><span class="zh"><b>一句話結論：</b>沒有任何做法讓單一模型變好；最好的組合「B2×2 + B0×2（兩個 seed）」是 74.09%，只多 3 張，檔案卻大一倍，所以上傳檔維持 B2 + B0（73.37%）。另一個收穫是量到了「運氣」有多大：同設定只換 seed，單一模型就差 2.4～2.7%。</span><span class="en"><b>In one line:</b> no technique improved a single model; the best ensemble, B2×2 + B0×2 (two seeds), reached 74.09%, only 3 images more at twice the file size, so we kept B2 + B0 (73.37%). We also measured how big luck is: changing only the seed moves a single model by 2.4–2.7 points.</span></p>
+      <p><span class="zh"><b>一句話結論：</b>沒有任何做法讓單一模型變好；最好的組合「B2×2 + B0×2（兩個 seed）」是 74.09%，只多 3 張，檔案卻大一倍，所以上傳檔維持 B2 + B0（73.37%）。另一個收穫是量到了「運氣」有多大：同設定只換 seed，單一模型就差 2.4～2.7%。</span><span class="en"><b>In one line:</b> no technique improved a single model; the best ensemble, B2×2 + B0×2 (two seeds), reached 74.09%, only 3 images more at twice the file size, so I kept B2 + B0 (73.37%). I also measured how big luck is: changing only the seed moves a single model by 2.4–2.7 points.</span></p>
     </div>
 
     <div class="panel">
@@ -853,7 +932,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
           <p class="cite">Ben Graham, Kaggle Diabetic Retinopathy Detection 2015 冠軍做法 / winning solution.</p>
           <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">把圖做一次高斯模糊，再算 <span class="mono">4 × (原圖 − 模糊圖) + 0.5</span>，眼底圓形外面塗成灰色。這一步寫在模型裡，平台的 evaluate.py 不用改。</span><span class="en">Blur the image with a Gaussian and compute <span class="mono">4 × (image − blur) + 0.5</span>; the area outside the fundus circle becomes grey. The step is inside the model, so the platform's evaluate.py is unchanged.</span></p>
           <p><b><span class="zh">原理：</span><span class="en">Idea: </span></b><span class="zh">模糊圖代表「整體亮度和顏色」，減掉之後只剩局部的變化，例如血管、出血點、滲出物的邊緣；不同相機、不同光線造成的明暗差異也一起被消掉。</span><span class="en">The blurred copy is the overall brightness and colour; subtracting it leaves local changes such as vessels and lesion edges, and removes differences between cameras and lighting.</span></p>
-          <p><b><span class="zh">sigma 是什麼：</span><span class="en">What sigma is: </span></b><span class="zh">sigma 是高斯模糊的「半徑」，單位是像素（以 512 px 的輸入計）。sigma 越大，模糊得越厲害，只有很大範圍的亮度變化會被減掉；sigma 越小，模糊圖越接近原圖，連中等大小的病灶和顏色也會被減掉。第 9 輪用 sigma 10，第 10 輪改用組員的 sigma 5。下面可以拉動 sigma 看效果。</span><span class="en">Sigma is the blur radius in pixels (at 512 px input). A larger sigma blurs more, so only broad brightness changes are removed; a smaller sigma keeps the blurred copy close to the original, so medium-sized lesions and colour are removed too. Round 9 used sigma 10; round 10 tried the teammate's sigma 5. Drag sigma below to see the effect.</span></p>
+          <p><b><span class="zh">sigma 是什麼：</span><span class="en">What sigma is: </span></b><span class="zh">sigma 是高斯模糊的「半徑」，單位是像素（以 512 px 的輸入計）。sigma 越大，模糊得越厲害，只有很大範圍的亮度變化會被減掉；sigma 越小，模糊圖越接近原圖，連中等大小的病灶和顏色也會被減掉。第 9 輪用 sigma 10，第 10 輪改用隊友的 sigma 5。下面可以拉動 sigma 看效果。</span><span class="en">Sigma is the blur radius in pixels (at 512 px input). A larger sigma blurs more, so only broad brightness changes are removed; a smaller sigma keeps the blurred copy close to the original, so medium-sized lesions and colour are removed too. Round 9 used sigma 10; round 10 tried my teammate's sigma 5. Drag sigma below to see the effect.</span></p>
           <div class="chart" id="benChart"></div>
           <div class="ctrl">
             <label for="benS" class="note"><span class="zh">sigma（模糊半徑）</span><span class="en">sigma (blur radius)</span> = <b class="num" id="benSv">5</b> px</label>
@@ -877,45 +956,45 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
                 <tr><td>Ben σ = 5</td><td class="n">64.41% <span style="color:var(--bad)">(−6.5)</span></td><td class="n">78 / 136</td><td class="n">10 / 20</td></tr>
               </tbody>
             </table></div>
-            <p class="mt10"><b><span class="zh">為什麼會這樣（推測）：</span><span class="en">Why (our reading): </span></b><span class="zh">Ben 沒有增加任何資訊，只是把同一批像素換個方式呈現。CNN 的第一層卷積本來就會自己學「找邊緣、找局部變化」，不需要我們先幫它做；反而被減掉的大範圍亮度和顏色，正是判斷滲出（黃色）和大片出血的線索。中度主要靠滲出和出血判斷，所以掉最多（97 → 77 張）。這是根據結果的推測，沒有另外做實驗證明。</span><span class="en">Ben adds no information; it re-expresses the same pixels. A CNN’s first layers already learn to find edges and local changes, so doing it for them gains nothing, while the broad brightness and colour that get removed are exactly the cues for exudates (yellow) and large haemorrhages. Moderate depends on those, so it dropped most (97 → 77). This is our reading of the results, not tested by a separate experiment.</span></p>
-            <p><b><span class="zh">那 Kaggle 2015 冠軍為什麼有效？</span><span class="en">Then why did it win Kaggle 2015?</span></b><span class="zh">當時有 3.5 萬張圖、來自很多不同相機，明暗差異很大，而且模型從零開始訓練。Ben 的主要作用是把不同相機的明暗拉齊。IDRiD 都來自同一家診所，差異本來就小，加上我們用預訓練模型，這個好處就用不到了。</span><span class="en">That competition had 35,000 images from many cameras with very different lighting, and models were trained from scratch. Ben’s main job was to even out lighting across cameras. IDRiD comes from one clinic, so the differences are small, and with a pre-trained model the benefit disappears.</span></p>
-            <div class="callout mt10"><p><span class="zh"><b>簡報可以這樣說：</b>人眼覺得清楚的預處理，不一定對模型有幫助。我們實測後發現準確率下降約 6%，所以最終模型沒有使用。預處理要用數據驗證，不能只靠直覺。</span><span class="en"><b>For the presentation:</b> preprocessing that looks clearer to people does not necessarily help the model. We measured a drop of about 6 points, so the final model does not use it. Preprocessing has to be validated with data, not intuition.</span></p></div>
+            <p class="mt10"><b><span class="zh">為什麼會這樣（推測）：</span><span class="en">Why (my reading): </span></b><span class="zh">Ben 沒有增加任何資訊，只是把同一批像素換個方式呈現。CNN 的第一層卷積本來就會自己學「找邊緣、找局部變化」，不需要我先幫它做；反而被減掉的大範圍亮度和顏色，正是判斷滲出（黃色）和大片出血的線索。中度主要靠滲出和出血判斷，所以掉最多（97 → 77 張）。這是根據結果的推測，沒有另外做實驗證明。</span><span class="en">Ben adds no information; it re-expresses the same pixels. A CNN’s first layers already learn to find edges and local changes, so doing it for them gains nothing, while the broad brightness and colour that get removed are exactly the cues for exudates (yellow) and large haemorrhages. Moderate depends on those, so it dropped most (97 → 77). This is my reading of the results, not tested by a separate experiment.</span></p>
+            <p><b><span class="zh">那 Kaggle 2015 冠軍為什麼有效？</span><span class="en">Then why did it win Kaggle 2015?</span></b><span class="zh">當時有 3.5 萬張圖、來自很多不同相機，明暗差異很大，而且模型從零開始訓練。Ben 的主要作用是把不同相機的明暗拉齊。IDRiD 都來自同一家診所，差異本來就小，加上我用預訓練模型，這個好處就用不到了。</span><span class="en">That competition had 35,000 images from many cameras with very different lighting, and models were trained from scratch. Ben’s main job was to even out lighting across cameras. IDRiD comes from one clinic, so the differences are small, and with a pre-trained model the benefit disappears.</span></p>
+            <div class="callout mt10"><p><span class="zh"><b>簡報可以這樣說：</b>人眼覺得清楚的預處理，不一定對模型有幫助。我實測後發現準確率下降約 6%，所以最終模型沒有使用。預處理要用數據驗證，不能只靠直覺。</span><span class="en"><b>For the presentation:</b> preprocessing that looks clearer to people does not necessarily help the model. I measured a drop of about 6 points, so the final model does not use it. Preprocessing has to be validated with data, not intuition.</span></p></div>
           </div>
         </div></details>
 
         <details class="card"><summary><span class="tag">--seed 3000</span><b><span class="zh">換 seed 3000（B0、B2）</span><span class="en">Training seed 3000 (B0, B2)</span></b><span class="sub"><span class="zh">同設定再訓練一次，量出運氣有多大</span><span class="en">train the same recipe again to measure luck</span></span></summary><div class="dbody">
           <p><b><span class="zh">seed 是什麼：</span><span class="en">What a seed is: </span></b><span class="zh">seed（亂數種子）決定訓練時所有「隨機」的部分：資料增強怎麼旋轉、怎麼裁切，每一批抽到哪幾張圖，dropout 關掉哪些數字，分類層的初始值。換 seed 就像同一個學生、同一本書、同樣的讀書方法，只是練習題的順序和題目變化不同。</span><span class="en">A seed fixes everything random in training: how images are rotated and cropped, which images form each batch, which values dropout zeroes, the classifier's initial weights. A new seed is like the same student with the same book and method, practising in a different order.</span></p>
-          <p><b><span class="zh">我們怎麼做：</span><span class="en">What we did: </span></b><span class="zh">只換訓練 seed（2026 → 3000），<b>5 折的切法不變</b>，所以兩次結果是對同一批圖的預測，可以直接比較，也可以直接組合評分。</span><span class="en">Only the training seed changed (2026 → 3000); <b>the 5-fold split stayed the same</b>, so both runs predict the same images and can be compared or combined directly.</span></p>
-          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">B0 從 70.94% 變 68.52%，B2 從 71.67% 變 69.01%。什麼都沒改，只換 seed 就差了 2.4～2.7%，兩次預測不同的圖有 71 張（B0）和 61 張（B2）。這證明單一模型差 2% 左右多半是運氣，也說明我們「差距小於 2% 算平手」的規則是必要的。</span><span class="en">B0 went from 70.94% to 68.52% and B2 from 71.67% to 69.01%. Nothing changed but the seed, yet accuracy moved 2.4–2.7 points, and 71 (B0) and 61 (B2) images were predicted differently. Gaps of about 2 points between single models are mostly luck, which is why we treat gaps under 2 points as ties.</span></p>
+          <p><b><span class="zh">我怎麼做：</span><span class="en">What I did: </span></b><span class="zh">只換訓練 seed（2026 → 3000），<b>5 折的切法不變</b>，所以兩次結果是對同一批圖的預測，可以直接比較，也可以直接組合評分。</span><span class="en">Only the training seed changed (2026 → 3000); <b>the 5-fold split stayed the same</b>, so both runs predict the same images and can be compared or combined directly.</span></p>
+          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">B0 從 70.94% 變 68.52%，B2 從 71.67% 變 69.01%。什麼都沒改，只換 seed 就差了 2.4～2.7%，兩次預測不同的圖有 71 張（B0）和 61 張（B2）。這證明單一模型差 2% 左右多半是運氣，也說明我「差距小於 2% 算平手」的規則是必要的。</span><span class="en">B0 went from 70.94% to 68.52% and B2 from 71.67% to 69.01%. Nothing changed but the seed, yet accuracy moved 2.4–2.7 points, and 71 (B0) and 61 (B2) images were predicted differently. Gaps of about 2 points between single models are mostly luck, which is why I treat gaps under 2 points as ties.</span></p>
         </div></details>
 
         <details class="card"><summary><span class="tag">--focal-gamma 1</span><b>Focal Loss γ = 1</b><span class="sub"><span class="zh">讓模型多花力氣在難的圖上</span><span class="en">spend more effort on hard images</span></span></summary><div class="dbody">
           <p class="cite">Lin, Goyal, Girshick, He, Dollár. “Focal Loss for Dense Object Detection.” ICCV 2017（RetinaNet）.</p>
-          <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">一般的 cross-entropy（交叉熵）對每張圖一視同仁。Focal Loss 把每張圖的損失再乘上 <span class="mono">(1 − p)<sup>γ</sup></span>，p 是模型給正確答案的機率。已經很有把握的圖（p 接近 1）損失變很小；沒把握或答錯的難圖保留大部分損失。γ 越大越偏重難圖，γ = 0 就是一般的 cross-entropy。我們保留類別加權和 label smoothing，只把 CE 換成 Focal。</span><span class="en">Ordinary cross-entropy treats every image alike. Focal Loss multiplies each image's loss by <span class="mono">(1 − p)<sup>γ</sup></span>, where p is the probability of the correct class. Confident images (p near 1) contribute little; hard or wrong ones keep most of their loss. A larger γ focuses more on hard images; γ = 0 is plain cross-entropy. Class weights and label smoothing were kept.</span></p>
+          <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">一般的 cross-entropy（交叉熵）對每張圖一視同仁。Focal Loss 把每張圖的損失再乘上 <span class="mono">(1 − p)<sup>γ</sup></span>，p 是模型給正確答案的機率。已經很有把握的圖（p 接近 1）損失變很小；沒把握或答錯的難圖保留大部分損失。γ 越大越偏重難圖，γ = 0 就是一般的 cross-entropy。我保留類別加權和 label smoothing，只把 CE 換成 Focal。</span><span class="en">Ordinary cross-entropy treats every image alike. Focal Loss multiplies each image's loss by <span class="mono">(1 − p)<sup>γ</sup></span>, where p is the probability of the correct class. Confident images (p near 1) contribute little; hard or wrong ones keep most of their loss. A larger γ focuses more on hard images; γ = 0 is plain cross-entropy. Class weights and label smoothing were kept.</span></p>
           <div class="formula">
             <div>p = 0.9 → <span class="zh">損失乘</span><span class="en">loss ×</span> 0.1</div>
             <div>p = 0.5 → <span class="zh">損失乘</span><span class="en">loss ×</span> 0.5</div>
             <div>p = 0.1 → <span class="zh">損失乘</span><span class="en">loss ×</span> 0.9</div>
           </div>
-          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">70.46%，和基準只差 2 張，平手。原本用在物件偵測，那裡背景框多到數萬個，簡單樣本壓倒一切；我們只有 5 類、413 張，又已經有類別加權，Focal 能多做的事不多。</span><span class="en">70.46%, 2 images from the baseline, a tie. It was designed for object detection, where tens of thousands of easy background boxes dominate; with 5 classes, 413 images and class weights already in place, there is little left for it to fix.</span></p>
+          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">70.46%，和基準只差 2 張，平手。原本用在物件偵測，那裡背景框多到數萬個，簡單樣本壓倒一切；我只有 5 類、413 張，又已經有類別加權，Focal 能多做的事不多。</span><span class="en">70.46%, 2 images from the baseline, a tie. It was designed for object detection, where tens of thousands of easy background boxes dominate; with 5 classes, 413 images and class weights already in place, there is little left for it to fix.</span></p>
         </div></details>
 
         <details class="card"><summary><span class="tag">--img-size 768</span><b><span class="zh">放大到 768</span><span class="en">Upscale to 768</span></b><span class="sub"><span class="zh">模型內把 512 的圖放大再判斷</span><span class="en">enlarge the 512 input inside the model</span></span></summary><div class="dbody">
-          <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">評分程式固定給模型 512 × 512 的圖。我們在模型最前面加一層，用雙線性插值把 512 放大成 768，再交給 EfficientNet。放大這一步寫在模型檔裡，平台不用改。</span><span class="en">The grader always feeds 512 × 512. A first layer in the model upsamples it to 768 with bilinear interpolation before EfficientNet; the step is inside the model file, so the platform is unchanged.</span></p>
+          <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">評分程式固定給模型 512 × 512 的圖。我在模型最前面加一層，用雙線性插值把 512 放大成 768，再交給 EfficientNet。放大這一步寫在模型檔裡，平台不用改。</span><span class="en">The grader always feeds 512 × 512. A first layer in the model upsamples it to 768 with bilinear interpolation before EfficientNet; the step is inside the model file, so the platform is unchanged.</span></p>
           <p><b><span class="zh">為什麼可能有用：</span><span class="en">Why it might help: </span></b><span class="zh">放大不會增加新的資訊，但卷積每一步看的範圍是固定的像素數。圖放大後，同一個微血管瘤佔的像素變多，經過網路一次次縮小後，最後的特徵圖還能保留它。EfficientNet-B0 原本設計給 224 px，512 已經是 2.3 倍。</span><span class="en">Upscaling adds no information, but each convolution sees a fixed number of pixels. A microaneurysm covers more pixels after upscaling and survives the network's repeated downsampling better. B0 was designed for 224 px; 512 is already 2.3×.</span></p>
           <p><b><span class="zh">代價：</span><span class="en">Cost: </span></b><span class="zh">運算量約 2.25 倍（768² ÷ 512²）。檔案大小不變（參數一樣），但 84 張的 CPU 推論時間從約 53 秒增加到約 77 秒；訓練時 32 GB Mac 記憶體不夠，batch 從 16 改成 8，5 折要 130 分鐘（512 是 51 分鐘）。</span><span class="en">About 2.25× compute. The file size is unchanged (same parameters), but CPU inference for 84 images rises from about 53 s to 77 s; training ran out of memory on the 32 GB Mac at batch 16, so batch 8 was used, and 5 folds took 130 minutes (51 at 512).</span></p>
-          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">68.77%，比基準低 2.2%，沒有幫助。第 1 輪 ResNet18 用 768 是 67.07%，也低於 512 官方增強版的 68.52%。我們推測的原因（沒有另外驗證）：放大後病灶的大小和 ImageNet 預訓練時看到的物體比例差更多，而 413 張圖不夠讓模型重新適應。</span><span class="en">68.77%, 2.2 points below the baseline. ResNet18 at 768 in round 1 scored 67.07%, also below its 512 official-augmentation run (68.52%). Our guess, not separately tested: enlarged lesions drift further from the object scale seen in ImageNet pre-training, and 413 images are too few to re-adapt.</span></p>
+          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">68.77%，比基準低 2.2%，沒有幫助。第 1 輪 ResNet18 用 768 是 67.07%，也低於 512 官方增強版的 68.52%。我推測的原因（沒有另外驗證）：放大後病灶的大小和 ImageNet 預訓練時看到的物體比例差更多，而 413 張圖不夠讓模型重新適應。</span><span class="en">68.77%, 2.2 points below the baseline. ResNet18 at 768 in round 1 scored 67.07%, also below its 512 official-augmentation run (68.52%). My guess, not separately tested: enlarged lesions drift further from the object scale seen in ImageNet pre-training, and 413 images are too few to re-adapt.</span></p>
         </div></details>
 
-        <details class="card"><summary><span class="tag">768 + ben 5</span><b><span class="zh">768 + 眼底增強</span><span class="en">768 + Ben Graham</span></b><span class="sub"><span class="zh">組員 V14 的組合</span><span class="en">the teammate's V14 combination</span></span></summary><div class="dbody">
+        <details class="card"><summary><span class="tag">768 + ben 5</span><b><span class="zh">768 + 眼底增強</span><span class="en">768 + Ben Graham</span></b><span class="sub"><span class="zh">隊友 V14 的組合</span><span class="en">my teammate's V14 combination</span></span></summary><div class="dbody">
           <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">兩招一起用：先做 Ben Graham sigma 5，再放大到 768。</span><span class="en">Both together: Ben Graham sigma 5, then upscale to 768.</span></p>
           <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">65.86%。有趣的是<b>重度答對 51/74，是全部 25 個方案裡最高的</b>（B2 是 48），但中度從 97 掉到 76，有 45 張中度被判成重度。也就是說，它變得很會找病灶，卻分不清「病灶多一點」和「病灶很多」。整體變差，所以不採用。</span><span class="en">65.86%. Interestingly, <b>its severe recall, 51/74, is the best of all 25 configurations</b> (B2: 48), but moderate fell from 97 to 76, with 45 moderate images called severe. It finds lesions well but cannot tell "some" from "many". Worse overall, so not adopted.</span></p>
         </div></details>
 
         <details class="card"><summary><span class="tag"><span class="zh">4 個模型</span><span class="en">4 models</span></span><b><span class="zh">B2×2 + B0×2（兩個 seed 都用）</span><span class="en">B2×2 + B0×2 (both seeds)</span></b><span class="sub"><span class="zh">多 seed 集成</span><span class="en">seed ensemble</span></span></summary><div class="dbody">
           <p><b><span class="zh">做法：</span><span class="en">How: </span></b><span class="zh">把 4 個模型的機率平均：B2 和 B0 各用 seed 2026 和 seed 3000 訓練。這叫「多 seed 集成」：同樣的設定訓練好幾次，每次犯的錯不一樣，平均之後一部分錯誤會互相抵消。</span><span class="en">Average the probabilities of four models: B2 and B0, each trained with seed 2026 and seed 3000. Training the same recipe several times gives different mistakes, and averaging cancels some of them.</span></p>
-          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">74.09%，答對 306 張，是目前最高分，比現在的上傳檔多 3 張。</span><span class="en">74.09%, 306 correct, our best score so far and 3 images more than the current submission.</span></p>
-          <p><b><span class="zh">為什麼不換：</span><span class="en">Why we did not switch: </span></b><span class="zh">事先定的門檻是多 8 張；而且檔案從 46.5 MB 變 92.9 MB，推論時間從約 53 秒變約 115 秒。剛剛也量到只換 seed 就會差 10 張左右，多 3 張在運氣範圍內，不值得用兩倍的檔案去換。</span><span class="en">The pre-set threshold was 8 images, and the file would double from 46.5 MB to 92.9 MB with inference rising from about 53 s to 115 s. We just measured that a seed change alone moves about 10 images, so +3 is within luck and not worth a file twice as large.</span></p>
+          <p><b><span class="zh">結果：</span><span class="en">Result: </span></b><span class="zh">74.09%，答對 306 張，是目前最高分，比現在的上傳檔多 3 張。</span><span class="en">74.09%, 306 correct, my best score so far and 3 images more than the current submission.</span></p>
+          <p><b><span class="zh">為什麼不換：</span><span class="en">Why I did not switch: </span></b><span class="zh">事先定的門檻是多 8 張；而且檔案從 46.5 MB 變 92.9 MB，推論時間從約 53 秒變約 115 秒。剛剛也量到只換 seed 就會差 10 張左右，多 3 張在運氣範圍內，不值得用兩倍的檔案去換。</span><span class="en">The pre-set threshold was 8 images, and the file would double from 46.5 MB to 92.9 MB with inference rising from about 53 s to 115 s. I just measured that a seed change alone moves about 10 images, so +3 is within luck and not worth a file twice as large.</span></p>
         </div></details>
       </div>
     </div>
@@ -997,7 +1076,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
           <tr><td>B2 + B0 + DenseNet + RegNet</td><td class="n">72.88%</td><td class="n"><span class="zh">約 100 MB</span><span class="en">≈ 100 MB</span></td><td><span class="zh">加更多模型反而下降</span><span class="en">More models, lower score</span></td></tr>
         </tbody>
       </table></div>
-      <p class="mt10"><span class="zh"><b>為什麼不換成最高的 73.85%？</b>從很多組合裡挑最高分，挑得越多，最高的那個越可能只是運氣好（選擇偏差），換到測試集通常會縮水。差距只有 2 張圖（0.48%），遠小於 2% 的雜訊範圍，所以照事先定好的規則，維持 B2 + B0。</span><span class="en"><b>Why not switch to the top 73.85%?</b> The more combinations you search, the more likely the best one is just lucky (selection bias), and it usually shrinks on the test set. The gap is 2 images (0.48 points), well inside the 2-point noise, so we kept B2 + B0 as the pre-set rule says.</span></p>
+      <p class="mt10"><span class="zh"><b>為什麼不換成最高的 73.85%？</b>從很多組合裡挑最高分，挑得越多，最高的那個越可能只是運氣好（選擇偏差），換到測試集通常會縮水。差距只有 2 張圖（0.48%），遠小於 2% 的雜訊範圍，所以照事先定好的規則，維持 B2 + B0。</span><span class="en"><b>Why not switch to the top 73.85%?</b> The more combinations you search, the more likely the best one is just lucky (selection bias), and it usually shrinks on the test set. The gap is 2 images (0.48 points), well inside the 2-point noise, so I kept B2 + B0 as the pre-set rule says.</span></p>
     </div>
 
     <div class="panel">
@@ -1042,7 +1121,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       <div class="panel">
         <span class="pill tie"><span class="zh">比賽當天</span><span class="en">Competition day</span></span>
         <div class="big mt10"><span class="zh">約 73%</span><span class="en">≈ 73%</span> <small>±4%</small></div>
-        <p class="note mt6"><span class="zh">隱藏測試集約 103 張，大家都沒看過。預估答對約 71～79 張。</span><span class="en">Hidden test set of about 103 unseen images; we expect about 71–79 correct.</span></p>
+        <p class="note mt6"><span class="zh">隱藏測試集約 103 張，大家都沒看過。預估答對約 71～79 張。</span><span class="en">Hidden test set of about 103 unseen images; I expect about 71–79 correct.</span></p>
       </div>
     </div>
 
@@ -1086,7 +1165,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         </table></div>
         <p class="mt10"><span class="zh">單獨看，B2 答對 296 張、B0 答對 293 張。有 67 張圖只有其中一個答對；投票時機率平均，比較有把握的一方通常會勝出，所以合起來答對 303 張，比任何一個單獨都多。</span><span class="en">Alone, B2 gets 296 right and B0 293. On 67 images only one of them is right; averaging probabilities usually lets the more confident model win, so together they get 303, more than either alone.</span></p>
         <h3 class="mt18" style="font-size:.98rem"><span class="zh">公平比較：只用 train 訓練</span><span class="en">Fair check: trained on train only</span></h3>
-        <p class="note mt6"><span class="zh">為了確認結論不是交叉驗證造成的，我們另外只用 train 329 張訓練、考 val 84 張，兩邊都取最後一輪：EfficientNet-B0 65.48%，ResNet18 61.90%，B0 仍高約 3.6%。（ResNet18 上傳時的 70.24% 是 20 輪裡挑最好的一輪。）</span><span class="en">To make sure the conclusion is not an artefact of CV, we also trained on the 329 train images only and scored the 84 val images, last epoch for both: EfficientNet-B0 65.48%, ResNet18 61.90%, so B0 still leads by about 3.6. (ResNet18's uploaded 70.24% was the best of 20 epochs.)</span></p>
+        <p class="note mt6"><span class="zh">為了確認結論不是交叉驗證造成的，我另外只用 train 329 張訓練、考 val 84 張，兩邊都取最後一輪：EfficientNet-B0 65.48%，ResNet18 61.90%，B0 仍高約 3.6%。（ResNet18 上傳時的 70.24% 是 20 輪裡挑最好的一輪。）</span><span class="en">To make sure the conclusion is not an artefact of CV, I also trained on the 329 train images only and scored the 84 val images, last epoch for both: EfficientNet-B0 65.48%, ResNet18 61.90%, so B0 still leads by about 3.6. (ResNet18's uploaded 70.24% was the best of 20 epochs.)</span></p>
       </div>
     </div>
 
@@ -1107,7 +1186,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 <section id="conclusion">
   <div class="sec-head">
     <div class="k"><span class="zh">總結</span><span class="en">Conclusion</span></div>
-    <h2><span class="zh">我們學到的事</span><span class="en">What we learned</span></h2>
+    <h2><span class="zh">我學到的事</span><span class="en">What I learned</span></h2>
   </div>
   <div class="grid2">
     <div class="panel">
@@ -1117,7 +1196,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
         <li><span class="zh"><b>選對架構比堆大模型有用</b>：EfficientNet 參數比 ResNet18、ConvNeXt 少，準確率卻更高。</span><span class="en"><b>The right architecture beats a bigger one</b>: EfficientNet has fewer parameters than ResNet18 or ConvNeXt yet scores higher.</span></li>
         <li><span class="zh"><b>不同模型一起投票</b>：B2 和 B0 錯在不同的圖上，合起來多答對約 10 張。</span><span class="en"><b>Ensembling different models</b>: B2 and B0 err on different images; together they get about 10 more right.</span></li>
         <li><span class="zh"><b>大多數訓練技巧在這份資料上沒有明顯效果</b>：EMA、一致性損失、類別採樣都在雜訊內；MixUp、SAT 會破壞小病灶，明顯變差。</span><span class="en"><b>Most training tricks did not help here</b>: EMA, consistency loss and class sampling were within noise; MixUp and SAT damage small lesions and hurt.</span></li>
-        <li><span class="zh"><b>評估方式要誠實</b>：val 只有 84 張，排行榜的 97% 不代表實力；我們用交叉驗證的 73% 做所有決定。</span><span class="en"><b>Evaluate honestly</b>: with 84 val images the 97% leaderboard score says little; every decision used the 73% CV score.</span></li>
+        <li><span class="zh"><b>評估方式要誠實</b>：val 只有 84 張，排行榜的 97% 不代表實力；我用交叉驗證的 73% 做所有決定。</span><span class="en"><b>Evaluate honestly</b>: with 84 val images the 97% leaderboard score says little; every decision used the 73% CV score.</span></li>
         <li><span class="zh"><b>先量清楚運氣，再談進步</b>：同設定只換 seed，單一模型就差 2.4～2.7%。第十輪的新做法都沒有超過這個範圍，最好的組合只多 3 張，所以維持原本的上傳檔。</span><span class="en"><b>Measure luck before claiming gains</b>: changing only the seed moves a single model 2.4–2.7 points. No round-10 idea exceeded that, and the best ensemble gained only 3 images, so the submission stayed.</span></li>
         <li><span class="zh"><b>小檔案也能一樣準</b>：最後用 47 MB 達到和 234 MB 相同的估計分數，平台很快就能評分。</span><span class="en"><b>Small can be just as accurate</b>: 47 MB matches the 234 MB estimate and scores quickly on the platform.</span></li>
       </ul>
@@ -1139,19 +1218,14 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <p><span class="zh">IDRiD 2026 深度學習期末競賽成果報告。所有數字來自 <code>project/outputs/</code> 的實驗紀錄，並用未修改的官方 <code>evaluate.py</code> 驗證。完整實驗紀錄見 <code>docs/experiments.html</code>，英文書面報告見 <code>docs/IDRiD2026_Final_Report.docx</code>。</span><span class="en">IDRiD 2026 Deep Learning final competition report. All numbers come from the logs in <code>project/outputs/</code> and were checked with the unmodified official <code>evaluate.py</code>. Full experiment log: <code>docs/experiments.html</code>; written report: <code>docs/IDRiD2026_Final_Report.docx</code>.</span></p>
-  </div>
-</footer>
 
 <footer class="ls-foot" aria-label="Author and license">
   <p class="zh"><b>作者：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。</p>
   <p class="en"><b>Author: <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> | Created with Claude's help; reviewed and shared by the author.</p>
   <p class="zh"><b>本頁不是醫療建議。</b>眼底照片上的病灶標記是作者依 ICDR 標準自行判讀，未經眼科醫師確認，僅供學習與說明報告，不能用於診斷。準確率是在課程競賽資料上的結果，不代表臨床表現。</p>
   <p class="en"><b>This page is not medical advice.</b> The lesion marks on the fundus photos are the author's own reading against the ICDR scale, not checked by an ophthalmologist; they are for learning and for this report, not for diagnosis. Accuracy figures are on course-competition data and do not reflect clinical performance.</p>
-  <p class="zh">眼底照片來自 IDRiD 資料集（Porwal et al., <i>Data</i> 2018，<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本頁已縮小並裁切放大，版權與授權屬原資料集作者，請依其條款引用。EfficientNet、ICDR 量表、Ben Graham 前處理等引用內容屬原作者。</p>
-  <p class="en">Fundus photographs come from the IDRiD dataset (Porwal et al., <i>Data</i> 2018, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); they are resized and cropped here, and credit and licence stay with the dataset authors, so please cite them under their terms. EfficientNet, the ICDR scale and Ben Graham preprocessing belong to their original authors.</p>
+  <p class="zh">眼底照片來自 IDRiD 資料集（Porwal et al., <i>Data</i> 2018，<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本頁已縮小、裁切放大或做影像增強，版權與授權屬原資料集作者，請依其條款引用。EfficientNet、ICDR 量表、Ben Graham 前處理等引用內容屬原作者。</p>
+  <p class="en">Fundus photographs come from the IDRiD dataset (Porwal et al., <i>Data</i> 2018, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); they are resized, cropped or image-enhanced here, and credit and licence stay with the dataset authors, so please cite them under their terms. EfficientNet, the ICDR scale and Ben Graham preprocessing belong to their original authors.</p>
   <p class="zh">本頁其餘文字與圖表採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。</p>
   <p class="en">The rest of this page's text and charts are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: use, share and adapt with credit to iamkylee@gmail.com and a link to <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>, noting any changes.</p>
   <p class="zh">需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。發現錯誤歡迎到 <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a> 回報。</p>
@@ -1481,10 +1555,10 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       why: { zh: "是單一 B0 最好的一組，但只多 2 張圖，在雜訊內；訓練時間是 2 倍。第一次跑記憶體漲到 30 GB，改寫成一次只保留一張計算圖才跑完。", en: "Best single B0, but only 2 images better, within noise, at twice the training time. The first run grew to 30 GB; keeping one graph at a time fixed it." } },
     { k: { zh: "權重 EMA", en: "Weight EMA" }, d: 0.24, s: "tie", res: "71.19%",
       what: { zh: "訓練時維護權重的移動平均（衰減 0.99），評估和匯出都用平均後的權重。", en: "Keep a moving average of the weights (decay 0.99) and use it for evaluation and export." },
-      why: { zh: "我們本來就用 cosine 學習率，最後幾輪學習率很小、權重已經很穩，EMA 能平均掉的晃動不多。", en: "The cosine schedule already ends with a tiny learning rate, so there is little jitter left to average." } },
+      why: { zh: "我本來就用 cosine 學習率，最後幾輪學習率很小、權重已經很穩，EMA 能平均掉的晃動不多。", en: "The cosine schedule already ends with a tiny learning rate, so there is little jitter left to average." } },
     { k: { zh: "Focal Loss γ = 1（第十輪）", en: "Focal Loss γ = 1 (round 10)" }, d: -0.48, s: "tie", res: "70.46%",
       what: { zh: "損失乘上 (1 − p)^γ，p 是正確答案的機率：有把握的圖損失變小，難圖保留大部分損失。保留類別加權和 label smoothing。", en: "Multiply the loss by (1 − p)^γ, where p is the probability of the correct class: confident images count less, hard ones keep most of their loss. Class weights and label smoothing kept." },
-      why: { zh: "只差 2 張，平手。Focal 原本是給物件偵測用，那裡簡單的背景框有幾萬個；我們只有 5 類，又已經有類別加權，能多做的不多。", en: "2 images apart, a tie. Focal Loss targets object detection, where tens of thousands of easy background boxes dominate; with 5 classes and class weights already, little is left to fix." } },
+      why: { zh: "只差 2 張，平手。Focal 原本是給物件偵測用，那裡簡單的背景框有幾萬個；我只有 5 類，又已經有類別加權，能多做的不多。", en: "2 images apart, a tie. Focal Loss targets object detection, where tens of thousands of easy background boxes dominate; with 5 classes and class weights already, little is left to fix." } },
     { k: { zh: "排除可疑樣本", en: "Exclude suspicious images" }, d: -0.48, s: "tie", res: "70.46%",
       what: { zh: "找出 20 張「模型很有把握卻答錯」的圖，只在訓練時排除，評分仍用 413 張。", en: "Drop 20 confidently-wrong images from training only; scoring still uses all 413." },
       why: { zh: "這份名單本來就從結果挑出，結果應該偏樂觀，仍然沒有變好，代表這些圖不是拖累分數的主因。", en: "The list came from the results themselves, so the test is optimistic, yet nothing improved: these images are not what limits accuracy." } },
@@ -1504,13 +1578,13 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
       what: { zh: "答錯相鄰等級罰比較輕。", en: "Penalise errors to neighbouring grades less." },
       why: { zh: "模型變得更愛往相鄰等級猜：中度被判成重度從 23 張變 29 張。", en: "The model leaned further toward neighbouring grades: moderate → severe errors rose from 23 to 29." } },
     { k: { zh: "768 + 眼底增強 σ 5（第十輪）", en: "768 + Ben σ 5 (round 10)" }, d: -5.08, s: "bad", res: "65.86%",
-      what: { zh: "組員 V14 的組合：先做 Ben Graham σ 5，再放大到 768（batch 8）。", en: "The teammate's V14 combination: Ben Graham σ 5, then upscale to 768 (batch 8)." },
+      what: { zh: "隊友 V14 的組合：先做 Ben Graham σ 5，再放大到 768（batch 8）。", en: "My teammate's V14 combination: Ben Graham σ 5, then upscale to 768 (batch 8)." },
       why: { zh: "重度答對 51/74 是全部方案最高，但中度從 97 掉到 76（45 張中度被判成重度），整體變差。", en: "Severe recall 51/74 is the best of all configurations, but moderate fell from 97 to 76 (45 moderate called severe); worse overall." } },
     { k: { zh: "Ben Graham 前處理 σ 10", en: "Ben Graham preprocessing σ 10" }, d: -5.81, s: "bad", res: "65.13%",
       what: { zh: "Kaggle DR 比賽冠軍的前處理：原圖減掉模糊版（4 ×（原圖 − 模糊）+ 0.5），讓病灶邊緣更明顯，並把眼底外的黑邊遮成灰色。寫在模型裡面，上傳檔不用改。", en: "Preprocessing from the Kaggle DR winner: subtract a blurred copy (4 × (image − blur) + 0.5) to sharpen lesion edges and mask the area outside the fundus to grey. Built into the model, so the upload format is unchanged." },
       why: { zh: "中度只答對 77/136（基準 97/136）。處理後的圖顏色和 ImageNet 照片差很多，預訓練學到的特徵用不上；出血和滲出物的顏色資訊也被減掉了。它在從零訓練、資料多的時代有效，用在預訓練模型上反而吃虧。", en: "Moderate recall fell to 77/136 (baseline 97/136). The processed images look nothing like ImageNet photos, so pre-trained features transfer poorly, and the colour cues of haemorrhages and exudates are removed. It helped when models were trained from scratch on large data, not with pre-trained models." } },
     { k: { zh: "眼底增強 σ 5（第十輪）", en: "Ben Graham σ 5 (round 10)" }, d: -6.53, s: "bad", res: "64.41%",
-      what: { zh: "和上一列相同的處理，但模糊半徑 sigma 從 10 改成 5（組員的設定）。sigma 越小，減掉的東西越多。", en: "Same processing as above with the blur radius sigma reduced from 10 to 5 (the teammate's setting). A smaller sigma removes more." },
+      what: { zh: "和上一列相同的處理，但模糊半徑 sigma 從 10 改成 5（隊友的設定）。sigma 越小，減掉的東西越多。", en: "Same processing as above with the blur radius sigma reduced from 10 to 5 (my teammate's setting). A smaller sigma removes more." },
       why: { zh: "比 σ 10 更差，中度只答對 78/136。減掉的越多，和 ImageNet 照片差越遠，預訓練特徵越用不上。", en: "Worse than σ 10; moderate only 78/136. The more is removed, the further images drift from ImageNet photos and the less pre-training helps." } },
     { k: { zh: "自我對抗訓練（SAT）", en: "Self-adversarial training" }, d: -22.51, s: "bad", res: "48.43%",
       what: { zh: "每步先沿「最容易答錯」的方向給圖加微小雜訊，再用這張圖訓練（YOLOv4 的技巧）。", en: "Each step first perturbs the image in its most confusing direction (FGSM), then trains on it (a YOLOv4 trick)." },
@@ -1556,7 +1630,7 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
   function showEffort() {
     const e = EFF[effSel];
     const lab = { good: { zh: "有效", en: "Effective" }, tie: { zh: "平手", en: "Tie" }, bad: { zh: "變差", en: "Worse" } }[e.s];
-    const L = { what: { zh: "做法：", en: "What we did: " }, why: { zh: "結果與原因：", en: "Result and reason: " } };
+    const L = { what: { zh: "做法：", en: "What I did: " }, why: { zh: "結果與原因：", en: "Result and reason: " } };
     const blk = (label, o) => lang === "both"
       ? `<p><b>${label.zh}</b>${o.zh}<small>${label.en}${o.en}</small></p>`
       : `<p><b>${T(label)}</b>${T(o)}</p>`;
@@ -1778,5 +1852,5 @@ details.card summary .sub { font-size: .86rem; color: var(--muted); }
     if (cb) cb.addEventListener("change", () => sec.classList.toggle("nomarks", !cb.checked));
   })();
 </script>
-</body>
-</html>
+
+</body></html>
