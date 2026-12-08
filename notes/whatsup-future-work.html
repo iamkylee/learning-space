@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What's UP! Future Work</title>
+<meta name="claude:search" content="A bilingual Chinese and English planning page for a campus LINE chatbot project. It answers whether the project counts as multi-agent, reviews three future-work ideas (personalisation, group chats, image and voice input) and adds further suggestions, ending with a three-stage roadmap. Laid out like a project roadmap with coloured step chips, chat mock-ups and verdict cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: a planning memo the team presents to classmates and the teacher
+   IDEA a product roadmap board, same family as the architecture guide
+   PICTURE three-column roadmap of chips (now / next / later), plus small LINE chat mock-ups per idea
+   COLOUR LINE green leads, violet marks AI agents, amber marks cautions; white ground, deep green-black at night
+   TYPE Inter + Noto Sans TC
+   LAYOUT sticky bar, title + verdict, full-width roadmap; sections stack text beside a mock-up, single column on phones */
+:root{
+  --bg:#f6f8f7; --surface:#fff; --fg:#13201a; --muted:#5d6b64; --line:#dbe3df;
+  --green:#06a64b; --green-soft:#e3f6ea; --ai:#7038d8; --ai-soft:#efe7fd;
+  --amber:#a15c00; --amber-soft:#fdf0d8; --blue:#1f5fbf; --blue-soft:#e2ecfb;
+  --red:#b42318; --red-soft:#fde6e3; --chat:#c9dfd2; --bub:#fff; --mine:#a8e88f;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece8; --muted:#94a39b; --line:#2a3832;
+  --green:#3ad27a; --green-soft:#16301f; --ai:#b493ff; --ai-soft:#2a2140;
+  --amber:#f0b45a; --amber-soft:#33270f; --blue:#7fb0ff; --blue-soft:#18263d;
+  --red:#ff8a7a; --red-soft:#3a1a16; --chat:#1d2b25; --bub:#26352e; --mine:#2f6b3c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#16201b; --fg:#e4ece8; --muted:#94a39b; --line:#2a3832;
+  --green:#3ad27a; --green-soft:#16301f; --ai:#b493ff; --ai-soft:#2a2140;
+  --amber:#f0b45a; --amber-soft:#33270f; --blue:#7fb0ff; --blue-soft:#18263d;
+  --red:#ff8a7a; --red-soft:#3a1a16; --chat:#1d2b25; --bub:#26352e; --mine:#2f6b3c; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 "Inter","Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+a{color:var(--blue)}
+code{font:.86em ui-monospace,Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+h1,h2,h3{text-wrap:balance;line-height:1.2}
+h1{font-size:clamp(30px,5vw,46px);font-weight:900;margin:.1em 0 .35em;letter-spacing:-.02em}
+h2{font-size:27px;font-weight:800;margin:0 0 14px}
+h3{font-size:18px;margin:20px 0 6px}
+p{margin:.5em 0}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.25em 0}
+/* language modes */
+body.m-zh .en{display:none!important}
+body.m-en .zh{display:none!important}
+body.m-both .en{color:var(--muted)}
+body.m-both p>.en,body.m-both li>.en,body.m-both .blk>.en{display:block;font-size:.93em}
+body.m-both h1 .en,body.m-both h2 .en,body.m-both h3 .en{display:block;font-size:.55em;font-weight:500;margin-top:.15em}
+body.m-both h3 .en{font-size:.8em}
+body.m-both .chip .en,body.m-both .tag .en{display:block;font-size:.82em}
+body.m-both .lang .en,body.m-both nav .en{display:none}
+body.m-both .legend .en,body.m-both .col h3 .en{margin-left:6px}
+/* bar */
+.bar{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 16px}
+.brand{font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--green)}
+nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:3px 8px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--bg);color:var(--fg)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;padding:6px 11px;cursor:pointer;min-height:34px}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:0 16px 80px}
+header.hero{padding-block:40px 20px}
+.lead{font-size:18px;max-width:820px}
+section{padding-block:36px;border-top:1px solid var(--line)}
+/* question list */
+.qa{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px;max-width:900px}
+.qa li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.qn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--green);color:#fff}
+.qa a{font-weight:700;font-size:17px;color:var(--fg);text-decoration:none}
+.qa a:hover{text-decoration:underline}
+body.m-both .qa a .en{display:block;font-size:.88em;font-weight:500;color:var(--muted)}
+.qa p{margin:.35em 0 0}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.col h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.col h3 small{font-weight:400;color:var(--muted);font-size:13px}
+.col.now{border-top:5px solid var(--green)}
+.col.next{border-top:5px solid var(--blue)}
+.col.later{border-top:5px solid var(--ai)}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.4}
+.chip b{display:block}
+.chip.team{border-color:var(--green)}
+.chip.add{border-style:dashed;border-color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin-top:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--green);vertical-align:-2px;margin-right:6px}
+.sw.d{border-style:dashed;border-color:var(--muted)}
+/* verdict */
+.verdict{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px;border-radius:999px;padding:4px 12px;margin-bottom:8px}
+.v-ok{background:var(--green-soft);color:var(--green)}
+.v-warn{background:var(--amber-soft);color:var(--amber)}
+.v-mid{background:var(--ai-soft);color:var(--ai)}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin-top:0}
+.card.warn{border-left:4px solid var(--amber)}
+.card.ai{border-color:var(--ai)}
+.card.strong{border:2px solid var(--ai);background:var(--ai-soft)}
+.meta{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12.5px;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0;background:var(--bg);border:1px solid var(--line)}
+.tag.hi{border-color:var(--ai);color:var(--ai)}
+.quote{border-left:4px solid var(--green);background:var(--surface);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+/* chat mock */
+.phone{background:var(--chat);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.phone .ttl{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:2px}
+.b{max-width:85%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.45;background:var(--bub)}
+.b.me{align-self:flex-end;background:var(--mine);color:var(--fg)}
+.b.sys{align-self:center;background:transparent;color:var(--muted);font-size:12.5px;padding:0}
+.pic{width:150px;height:96px;border-radius:10px;background:linear-gradient(135deg,#f3efe2 0 55%,#e8dcc0 55%);border:1px solid #cbbf9f;position:relative;overflow:hidden}
+.pic::before{content:"";position:absolute;left:12px;right:12px;top:14px;height:8px;background:#b42318;border-radius:3px;box-shadow:0 18px 0 -1px #6b6150,0 32px 0 -1px #6b6150,0 46px 0 -1px #6b6150}
+.qr{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.qr span{font-size:12.5px;border:1px solid var(--green);color:var(--green);background:var(--bub);border-radius:999px;padding:3px 10px}
+.mood{display:flex;gap:6px;justify-content:flex-end}
+.mood span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bub);border:1px solid var(--line);font-size:13px;font-weight:700}
+.mood span.on{background:var(--green);color:#fff;border-color:var(--green)}
+.at{color:var(--blue);font-weight:600}
+.files{font-size:14px}
+.files li code{font-size:12.5px}
+@media (max-width:860px){.road{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<meta name="description" content="What's UP! 未來工作討論：專案算不算多代理、個人化與心情簽到、LINE 群組、圖片語音，以及建議的做事順序（中／英／雙語）。學生課程專案的規劃討論，非官方承諾。 Future-work discussion for the What's UP! campus LINE bot: is it multi-agent, personalisation, groups, media, and a suggested order. A student project's planning notes, not an official commitment.">
+<meta name="author" content="iamkylee@gmail.com">
+<style id="ls-style">
+.ls-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font:500 13px/1.4 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);background:var(--surface2,var(--bg,#f4f5f8));border-bottom:1px solid var(--line,#d6dae3);color:var(--muted,#586174)}
+.ls-top a{color:var(--accent,#2640c4);text-decoration:none;font-weight:700}
+.ls-top a:hover,.ls-top a:focus-visible{text-decoration:underline}
+.ls-foot{max-width:960px;margin:40px auto 0;padding:20px 16px 36px;border-top:1px solid var(--line,#d6dae3);font:13px/1.8 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);color:var(--muted,#586174)}
+.ls-foot p{margin:.3em 0}
+.ls-foot a{color:var(--accent,#2640c4)}
+.ls-links{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.ls-links li{border:1px solid var(--line,#d6dae3);border-radius:10px;padding:12px 14px;background:var(--surface,transparent)}
+.ls-links a{font-weight:700}
+.ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
+</style>
+<style>.ls-top a,.ls-foot a{color:var(--blue,#1d4ed8)}.ls-foot{max-width:1000px}</style>
+</head>
+<body class="m-both">
+<div class="ls-top"><a href="../index.html"><span class="zh">← 學習空間</span><span class="en">← Learning Space</span></a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
+<div class="bar"><div class="bar-in">
+  <div class="brand"><span class="dot"></span>What's UP!</div>
+  <nav>
+    <a href="#agent"><span class="zh">多代理？</span><span class="en">Multi-agent?</span></a>
+    <a href="#personal"><span class="zh">個人化</span><span class="en">Personal</span></a>
+    <a href="#group"><span class="zh">群組</span><span class="en">Groups</span></a>
+    <a href="#media"><span class="zh">圖片語音</span><span class="en">Media</span></a>
+    <a href="#more"><span class="zh">其他建議</span><span class="en">More ideas</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-m="zh">中文</button><button data-m="both">雙語</button><button data-m="en">EN</button>
+  </div>
+  <div class="lang" role="group" aria-label="Theme">
+    <button data-th="auto">Auto</button><button data-th="light">☀︎</button><button data-th="dark">☾</button>
+  </div>
+</div></div>
+
+<main>
+<header class="hero">
+  <h1><span class="zh">未來工作：先讓「問問題」更容易，再做個人化</span><span class="en">Future work: make asking easier first, then personalise</span></h1>
+  <p class="lead"><span class="zh">我們討論了 4 個問題，簡短回答如下，點問題可以看詳細說明：</span><span class="en">We discussed 4 questions. Short answers below; tap a question for details.</span></p>
+  <ol class="qa">
+    <li><span class="qn">Q</span><div><a href="#agent"><span class="zh">這個專案算是 Multi-Agent（多代理）嗎？</span><span class="en">Is this project multi-agent?</span></a>
+      <p class="blk"><span class="zh"><b>算是。</b>系統裡有 7 個 AI 角色各做各的事（改寫問題、回答、上網找資料、打分數⋯），但誰先誰後是程式排好的，AI 之間不會自己討論。</span><span class="en"><b>Yes, mostly.</b> 7 AI roles each do one job (rewrite, answer, research, score…), but the order is fixed in code; the AIs don't talk to each other.</span></p></div></li>
+    <li><span class="qn">1</span><div><a href="#personal"><span class="zh">能不能個人化？像朋友一樣聊天、看今天心情指數、給鼓勵和建議</span><span class="en">Can it be personal: chat like a friend, track mood, encourage and advise?</span></a>
+      <p class="blk"><span class="zh"><b>可以，分三步做。</b>先記住學制、系所（例如直接列碩士班獎學金），再加每週心情簽到，最後才開放聊天。心情屬於敏感資料，要先問過使用者，也要請諮商中心確認說法。</span><span class="en"><b>Yes, in three steps.</b> First remember degree and department (e.g. list master's scholarships directly), then add weekly mood check-ins, and only then open up chatting. Mood is sensitive: ask users first and have the counselling centre check the wording.</span></p></div></li>
+    <li><span class="qn">2</span><div><a href="#group"><span class="zh">能不能把 Bot 加進 LINE 群組？</span><span class="en">Can the bot join a LINE group?</span></a>
+      <p class="blk"><span class="zh"><b>可以。</b>但要設定成「有人 @ 它才回答」，不然同學聊天每一句它都會回。</span><span class="en"><b>Yes.</b> But it should answer only when someone @-mentions it, or it would reply to every message.</span></p></div></li>
+    <li><span class="qn">3</span><div><a href="#media"><span class="zh">能不能傳圖片、影片？LINE 一則訊息只能有一種格式，是不是要改成對話式？</span><span class="en">Can people send photos or video? LINE allows one type per message; should it become a conversation?</span></a>
+      <p class="blk"><span class="zh"><b>對，改成對話式。</b>使用者先傳圖片，Bot 回「收到！想問什麼？」，等對方打字後，圖片和問題一起回答。建議先做圖片，再做語音，影片最後。</span><span class="en"><b>Yes, conversational.</b> The user sends a photo, the bot replies "Got it! What would you like to know?", then answers photo and question together. Photos first, then voice, video last.</span></p></div></li>
+  </ol>
+  <p class="blk"><span class="zh">另外還有 8 項補充建議（見<a href="#more">其他建議</a>），最推薦先做「聊天室下方的選單按鈕」。下面是建議的做事順序：</span><span class="en">There are also 8 added suggestions (see <a href="#more">More suggestions</a>); the menu buttons below the chat are the best first step. Suggested order:</span></p>
+
+  <div class="road">
+    <div class="col now">
+      <h3><span class="zh">近期</span><span class="en">Now</span><small>1–2 <span class="zh">週</span><span class="en">weeks</span></small></h3>
+      <div class="chip add"><b><span class="zh">圖文選單＋快速回覆按鈕</span><span class="en">Rich menu + quick replies</span></b></div>
+      <div class="chip team"><b><span class="zh">傳圖片再提問（對話式）</span><span class="en">Send a photo, then ask</span></b></div>
+      <div class="chip add"><b><span class="zh">用真實問題跑評估數據</span><span class="en">Evaluate with real questions</span></b></div>
+    </div>
+    <div class="col next">
+      <h3><span class="zh">中期</span><span class="en">Next</span><small>1 <span class="zh">個月</span><span class="en">month</span></small></h3>
+      <div class="chip team"><b><span class="zh">加入 LINE 群組（被 @ 才回）</span><span class="en">Join LINE groups (reply when @-mentioned)</span></b></div>
+      <div class="chip team"><b><span class="zh">個人資料＋截止日提醒</span><span class="en">Profile + deadline reminders</span></b></div>
+      <div class="chip add"><b><span class="zh">本機重新排序模型</span><span class="en">Local reranker</span></b></div>
+      <div class="chip add"><b><span class="zh">搬到學校主機正式上線</span><span class="en">Move to a school server</span></b></div>
+    </div>
+    <div class="col later">
+      <h3><span class="zh">長期</span><span class="en">Later</span><small><span class="zh">需要合作單位</span><span class="en">needs partners</span></small></h3>
+      <div class="chip team"><b><span class="zh">心情簽到與陪伴聊天</span><span class="en">Mood check-ins and companion chat</span></b></div>
+      <div class="chip team"><b><span class="zh">語音訊息、影片</span><span class="en">Voice messages, video</span></b></div>
+      <div class="chip add"><b><span class="zh">業務單位真人接手</span><span class="en">Office staff take over tickets</span></b></div>
+    </div>
+  </div>
+  <div class="legend"><span><i class="sw"></i><span class="zh">團隊提出</span><span class="en">Team idea</span></span><span><i class="sw d"></i><span class="zh">補充建議</span><span class="en">Added suggestion</span></span></div>
+</header>
+
+<section id="agent">
+  <h2><span class="zh">Q：這個專案算是 Multi-Agent 嗎？</span><span class="en">Q: Is this project multi-agent?</span></h2>
+  <span class="verdict v-mid"><span class="zh">算是「多代理工作流程」，但不是代理之間自己協商的那種</span><span class="en">A multi-agent workflow, but the agents don't negotiate with each other</span></span>
+  <p><span class="zh">系統裡有 7 個分工不同的 LLM 角色，用了兩種不同的模型，其中研究代理會自己決定要點哪些連結、要不要再往下找。但誰先誰後是程式固定好的流程，代理之間不會互相傳訊、討論或分派工作。</span><span class="en">The system has 7 LLM roles with different jobs, on two different models. The research agent decides by itself which links to open and whether to dig further. But the order is fixed in code: the agents don't message, debate or delegate to each other.</span></p>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3><span class="zh">改寫／分流</span><span class="en">Rewrite / router</span></h3><p class="meta">gpt-oss-120b · <code>rag.py</code></p><p><span class="zh">判斷語言、意圖（問題、閒聊、心理求助），改寫成中英文查詢</span><span class="en">Detects language and intent (question, off-topic, wellbeing), rewrites into zh/en queries</span></p></div>
+    <div class="card"><h3><span class="zh">回答</span><span class="en">Answerer</span></h3><p class="meta">gpt-oss-120b · <code>rag.py</code></p><p><span class="zh">依檢索到的段落用使用者的語言回答、附來源，並判斷有沒有根據</span><span class="en">Answers in the user's language from retrieved passages, cites sources, flags whether it is grounded</span></p></div>
+    <div class="card strong"><h3><span class="zh">研究代理</span><span class="en">Research agent</span></h3><p class="meta">gpt-oss-120b · <code>tickets.py</code></p><p><span class="zh">從種子頁挑連結、抓網頁，最多往下兩層，寫出草稿。<b>最像真正的代理</b></span><span class="en">Picks links from seed pages, fetches up to two hops, drafts an answer. <b>The most agent-like part</b></span></p></div>
+    <div class="card strong"><h3><span class="zh">評審 Judge</span><span class="en">Judge</span></h3><p class="meta">gemma-4-26b · <code>tickets.py</code></p><p><span class="zh">用不同模型替研究代理的草稿打分，不到 0.8 交給人工</span><span class="en">A different model scores the research draft; below 0.8 goes to a human</span></p></div>
+    <div class="card"><h3><span class="zh">標註</span><span class="en">Annotator</span></h3><p class="meta">gpt-oss-120b · <code>ingest.py</code></p><p><span class="zh">爬蟲抓到新公告時寫摘要、分類、截止日、到期日</span><span class="en">Writes summary, category, deadline and expiry for each crawled notice</span></p></div>
+    <div class="card"><h3><span class="zh">圖片辨識</span><span class="en">OCR</span></h3><p class="meta">gemma-4-26b vision · <code>ocr.py</code></p><p><span class="zh">把官網上只用圖片呈現的表格、時刻表轉成文字</span><span class="en">Turns tables and timetables that exist only as images into text</span></p></div>
+    <div class="card"><h3><span class="zh">詞彙建議</span><span class="en">Glossary suggester</span></h3><p class="meta">gpt-oss-120b · <code>glossary_ai.py</code></p><p><span class="zh">每週分析學生問法，提出「口語 → 官方名稱」給管理員審核</span><span class="en">Weekly, finds "student wording → official name" pairs for admin review</span></p></div>
+  </div>
+
+  <h3><span class="zh">簡報可以這樣說</span><span class="en">How to say it in the presentation</span></h3>
+  <div class="quote"><span class="zh">「What's UP! 是由 7 個分工的 LLM 角色組成的多代理工作流程（multi-agent workflow）。其中研究代理和評審構成『產生者—審查者』模式：一個模型寫答案，另一個不同的模型檢查，分數不夠就交給人。」</span><span class="en">"What's UP! is a multi-agent workflow of 7 specialised LLM roles. The research agent and the judge form a generator–critic pair: one model writes the answer, a different model checks it, and low scores go to a human."</span></div>
+  <p><span class="zh">如果老師追問，誠實補一句「流程由程式編排，代理之間不會自己協商」會比較穩。</span><span class="en">If asked further, adding "the flow is orchestrated in code; the agents don't negotiate" is the safe, honest answer.</span></p>
+
+  <h3><span class="zh">想更像多代理，可以加這兩件事</span><span class="en">Two changes that would make it more multi-agent</span></h3>
+  <div class="grid g2">
+    <div class="card ai"><b><span class="zh">評審退件後讓研究代理重找</span><span class="en">Judge sends work back to the researcher</span></b><p><span class="zh">現在分數低就交給人。改成把評審的意見（例如「缺官方來源」）傳回研究代理再找一輪，最多兩輪，才交給人。改動集中在 <code>tickets.py</code>。</span><span class="en">Today a low score goes straight to a human. Instead, pass the judge's critique ("no official source") back for another round, up to two, before a human sees it. Changes stay in <code>tickets.py</code>.</span></p></div>
+    <div class="card ai"><b><span class="zh">分流到專科代理</span><span class="en">Route to specialist agents</span></b><p><span class="zh">改寫模型判斷類別後，交給「獎學金」「住宿」「選課」等各自有專屬來源和規則的代理。資料量變大、各類別規則差很多時才值得做。</span><span class="en">After the router picks a category, hand off to scholarship, housing or course agents with their own sources and rules. Worth it only once categories need very different rules.</span></p></div>
+  </div>
+</section>
+
+<section id="personal">
+  <h2><span class="zh">1. 個人化：當朋友聊天、心情指數、鼓勵與建議</span><span class="en">1. Personalisation: chatting like a friend, mood, encouragement</span></h2>
+  <span class="verdict v-warn"><span class="zh">做得到，建議分三層、由淺到深</span><span class="en">Doable, best in three layers from light to deep</span></span>
+  <div class="split">
+    <div>
+      <h3><span class="zh">第一層：個人資料（先做）</span><span class="en">Layer 1: profile (do first)</span></h3>
+      <p><span class="zh">第一次使用時用按鈕選學制、系所、語言，使用者自己決定要不要填。之後問「有哪些獎學金」就直接列碩士班的；爬蟲本來就有抽出截止日，可以在截止前 3 天提醒。</span><span class="en">On first use, buttons ask for degree level, department and language, all optional. "Which scholarships?" then lists master's ones directly, and since the crawler already extracts deadlines, the bot can remind 3 days before.</span></p>
+      <h3><span class="zh">第二層：心情簽到</span><span class="en">Layer 2: mood check-in</span></h3>
+      <p><span class="zh">每週一次、可關閉，用 1–5 按鈕自己回報，不從聊天內容偷偷推測。低分時給鼓勵和校內資源（諮商中心、國際學生輔導），連續低分則主動提供預約方式。這部分可以和團隊的心理健康專題結合。</span><span class="en">Weekly and optional: users tap 1–5 themselves; mood is never guessed from chats. Low scores get encouragement and campus resources; repeated low scores get booking info for counselling. This ties in with the team's mental-health project.</span></p>
+      <h3><span class="zh">第三層：陪伴聊天</span><span class="en">Layer 3: companion chat</span></h3>
+      <p><span class="zh">放寬「超出範圍」的限制，允許閒聊。但系統定位是「轉介、不諮商」：危機字眼一律給緊急電話和諮商中心，不讓模型自己扮演治療者。</span><span class="en">Relax the off-topic rule to allow small talk, but keep the "refer, don't counsel" stance: crisis words always get emergency numbers and the counselling centre, never model-made therapy.</span></p>
+    </div>
+    <div class="phone" aria-label="Mood check-in mock-up">
+      <div class="ttl"><span class="zh">示意畫面</span><span class="en">Mock-up</span></div>
+      <div class="b"><span class="zh">嗨！這週過得怎麼樣？</span><span class="en">Hi! How was your week?</span></div>
+      <div class="mood"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></div>
+      <div class="b"><span class="zh">辛苦了 🌱 期中週壓力大很正常。想找人聊聊的話，諮商中心可以預約，也有英文諮商。要我給你預約方式嗎？</span><span class="en">That sounds tough 🌱 Midterms are stressful. The counselling centre takes bookings, in English too. Want the details?</span></div>
+      <div class="qr"><span><span class="zh">好</span><span class="en">Yes</span></span><span><span class="zh">先不用</span><span class="en">Not now</span></span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card warn"><h3><span class="zh">要注意</span><span class="en">Watch out</span></h3><ul>
+      <li><span class="zh">心情紀錄屬於敏感資料：要先徵得同意、能用 <code>/delete</code> 刪除、設定保留期限</span><span class="en">Mood data is sensitive: ask consent, make it erasable with <code>/delete</code>, set a retention period</span></li>
+      <li><span class="zh">主動訊息用推播，會消耗 LINE 官方帳號的免費額度；回覆使用者訊息則不算</span><span class="en">Proactive messages are pushes and use the LINE account's free quota; replies don't</span></li>
+      <li><span class="zh">陪伴功能上線前，請諮商中心看過話術與轉介流程</span><span class="en">Have the counselling centre review wording and referral flow before launch</span></li>
+    </ul></div>
+    <div class="card"><h3><span class="zh">要改的地方</span><span class="en">What changes</span></h3><ul class="files">
+      <li><code>store.py</code> <span class="zh">新增個人資料、心情紀錄資料表</span><span class="en">new profile and mood tables</span></li>
+      <li><code>rag.py</code> <span class="zh">把個人資料放進改寫與回答提示</span><span class="en">feed the profile into rewrite and answer prompts</span></li>
+      <li><code>scheduler.py</code> <span class="zh">截止日提醒、每週簽到排程</span><span class="en">deadline reminders, weekly check-in job</span></li>
+      <li><code>line_api.py</code> <span class="zh">快速回覆按鈕</span><span class="en">quick-reply buttons</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="group">
+  <h2><span class="zh">2. 變成可以加入的 LINE 群組</span><span class="en">2. Joining LINE group chats</span></h2>
+  <span class="verdict v-ok"><span class="zh">做得到，關鍵是「被 @ 才回答」</span><span class="en">Doable; the key is replying only when @-mentioned</span></span>
+  <div class="split">
+    <div>
+      <p><span class="zh">在 LINE Developers 後台打開「允許加入群組」，Bot 就能被邀進系上群組、宿舍群組或國際學生會群組。不過目前程式只處理一對一聊天，群組需要調整：</span><span class="en">Turn on "Allow bot to join group chats" in LINE Developers and the bot can join class, dorm or international-student-association groups. The code currently handles only 1-on-1 chats, so groups need these changes:</span></p>
+      <ul>
+        <li><span class="zh"><b>只在被 @ 或訊息以「/問」開頭時回答</b>，否則同學聊天每句都會被回</span><span class="en"><b>Answer only when @-mentioned or the message starts with "/ask"</b>, or it would reply to every line</span></li>
+        <li><span class="zh">對話記憶改用「群組＋發問者」分開存，避免 A 的問題接到 B 的上下文</span><span class="en">Keep memory per group and asker, so A's follow-up doesn't pick up B's context</span></li>
+        <li><span class="zh">心理求助類訊息在群組只簡短回應，並邀請對方私訊 Bot</span><span class="en">Wellbeing messages in a group get a short reply and an invitation to chat privately</span></li>
+        <li><span class="zh">Ticket 有答案時，改成私訊發問者，不洗版群組</span><span class="en">Ticket answers go to the asker privately, not the whole group</span></li>
+        <li><span class="zh">「正在輸入」動畫只支援一對一聊天，群組裡看不到</span><span class="en">The loading animation works only in 1-on-1 chats, not groups</span></li>
+      </ul>
+    </div>
+    <div class="phone" aria-label="Group chat mock-up">
+      <div class="ttl"><span class="zh">資工碩一群組（示意）</span><span class="en">CS master's group (mock-up)</span></div>
+      <div class="b"><span class="zh">明天有人要去圖書館嗎</span><span class="en">Anyone going to the library tomorrow?</span></div>
+      <div class="b me"><span class="at">@What's UP!</span> <span class="zh">圖書館週六開到幾點？</span><span class="en">What time does the library close on Saturday?</span></div>
+      <div class="b"><span class="zh">圖書館週六的開放時間是⋯，B1 閱覽中心另有時段（附來源）</span><span class="en">On Saturdays the library opens…; the B1 reading centre has its own hours (with source)</span></div>
+      <div class="b sys"><span class="zh">沒有 @ 的訊息，Bot 不會回</span><span class="en">Messages without @ are ignored</span></div>
+    </div>
+  </div>
+  <div class="card warn" style="margin-top:16px"><span class="zh"><b>推播額度：</b>在群組推播會依收到的人數計算則數，人數多時額度用得很快，所以群組裡盡量都用回覆。</span><span class="en"><b>Push quota:</b> a push to a group counts once per member who receives it, so it adds up fast; use replies in groups whenever possible.</span></div>
+</section>
+
+<section id="media">
+  <h2><span class="zh">3. 圖片、影片、多種輸入：要改成「對話式」嗎？</span><span class="en">3. Images, video, mixed input: should it become conversational?</span></h2>
+  <span class="verdict v-ok"><span class="zh">是，而且現有的對話記憶已經打好一半基礎</span><span class="en">Yes, and the existing conversation memory is half the groundwork</span></span>
+  <div class="split">
+    <div>
+      <p><span class="zh">你說得對：LINE 的一則訊息只能是一種格式，使用者會先傳圖片、再打字問。目前收到圖片只會回「目前只支援文字訊息」。做法是：</span><span class="en">Right: a LINE message has one type, so people send a photo and then type a question. Today a photo only gets "Text messages only for now". The plan:</span></p>
+      <ol>
+        <li><span class="zh">收到圖片時先下載存起來（暫存 10 分鐘），回「收到！想問什麼？」並附快速按鈕</span><span class="en">On a photo, download and hold it for 10 minutes, reply "Got it! What would you like to know?" with quick buttons</span></li>
+        <li><span class="zh">下一則文字進來時，把圖片和問題一起交給視覺模型（爬蟲 OCR 已經在用 gemma）</span><span class="en">When the next text arrives, send photo + question to the vision model (gemma, already used for crawler OCR)</span></li>
+        <li><span class="zh">辨識出的文字再走原本的檢索與回答流程，答案就有官方來源</span><span class="en">The recognised text then goes through normal retrieval, so the answer still cites official sources</span></li>
+        <li><span class="zh">用完就刪除圖片，不留存</span><span class="en">Delete the photo after use</span></li>
+      </ol>
+      <p><span class="zh">最實用的情境：拍公布欄海報、中文表單、學校寄來的中文信件截圖，請 Bot 翻譯並說明要做什麼。</span><span class="en">Most useful cases: photos of notice-board posters, Chinese forms, or screenshots of school emails, which the bot translates and explains.</span></p>
+    </div>
+    <div class="phone" aria-label="Image question mock-up">
+      <div class="ttl"><span class="zh">示意畫面</span><span class="en">Mock-up</span></div>
+      <div class="pic b me" style="padding:0" role="img" aria-label="photo of a notice"></div>
+      <div class="b"><span class="zh">收到圖片！想問什麼？</span><span class="en">Got your photo! What would you like to know?</span></div>
+      <div class="qr"><span><span class="zh">這是什麼</span><span class="en">What is this</span></span><span><span class="zh">翻譯</span><span class="en">Translate</span></span><span><span class="zh">我要做什麼</span><span class="en">What do I do</span></span></div>
+      <div class="b me"><span class="zh">這張公告跟我有關嗎？</span><span class="en">Does this notice concern me?</span></div>
+      <div class="b"><span class="zh">這是加退選公告：要在期限前到選課系統確認課表⋯（附來源）</span><span class="en">It's the add/drop notice: confirm your courses in the system before the deadline… (with source)</span></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3><span class="zh">圖片</span><span class="en">Photos</span></h3><span class="tag hi"><span class="zh">優先</span><span class="en">first</span></span><span class="tag"><span class="zh">工作量 小</span><span class="en">effort S</span></span><p><span class="zh">現有視覺模型就能做</span><span class="en">The current vision model can do it</span></p></div>
+    <div class="card"><h3><span class="zh">語音訊息</span><span class="en">Voice messages</span></h3><span class="tag"><span class="zh">工作量 中</span><span class="en">effort M</span></span><p><span class="zh">很多國際生習慣講語音。需要語音轉文字模型：學校 API 沒有的話，可在本機跑 Whisper</span><span class="en">Many students prefer voice. Needs speech-to-text: if the school API lacks it, run Whisper locally</span></p></div>
+    <div class="card"><h3><span class="zh">影片</span><span class="en">Video</span></h3><span class="tag"><span class="zh">工作量 大</span><span class="en">effort L</span></span><p><span class="zh">檔案大、要抽畫面加轉語音，需求也少，建議最後做或不做</span><span class="en">Large files, needs frame extraction plus transcription, and little demand: do last or skip</span></p></div>
+  </div>
+</section>
+
+<section id="more">
+  <h2><span class="zh">其他建議</span><span class="en">More suggestions</span></h2>
+  <p><span class="zh">除了團隊的三個想法，以下幾項對使用者和期末成果也很有幫助：</span><span class="en">Beyond the team's three ideas, these would help users and the final report:</span></p>
+  <div class="grid g2">
+    <div class="card"><h3><span class="zh">圖文選單＋快速回覆</span><span class="en">Rich menu + quick replies</span></h3><span class="tag hi"><span class="zh">最划算</span><span class="en">best value</span></span><p><span class="zh">聊天室下方放「獎學金、住宿、交通、選課、找人問」按鈕；每次回答後附 2–3 個建議追問。不會打中文的同學點一下就能問，在 LINE 後台設定即可，幾乎不用改程式。</span><span class="en">Buttons below the chat for scholarships, housing, transport, courses and "ask a person"; 2–3 suggested follow-ups after each answer. Students who can't type Chinese just tap. Mostly set up in the LINE console.</span></p></div>
+    <div class="card"><h3><span class="zh">用數據證明效果</span><span class="en">Prove it with numbers</span></h3><p><span class="zh">把同學的 14 題和測試案例整理成題庫，用 <code>scripts/evaluate.py</code> 算命中率（Hit@5、MRR）；後台再統計 👍 比例、開 Ticket 比例、平均回答秒數。期末報告有數字會很有說服力。</span><span class="en">Turn classmates' 14 questions and the test cases into a test set, run <code>scripts/evaluate.py</code> for Hit@5 and MRR, and track 👍 rate, ticket rate and answer time in the admin. Numbers make the final report convincing.</span></p></div>
+    <div class="card"><h3><span class="zh">本機重新排序模型</span><span class="en">Local reranker</span></h3><p><span class="zh">之前沒做 rerank，是因為學校 API 沒有這個功能。現在本機已經能跑 bge-m3，同一套環境也能跑 bge-reranker，把 RRF 選出的 20 段重新排序再取前 8 段，答案會更準。</span><span class="en">Reranking was skipped because the school API lacks it. Now that bge-m3 runs locally, bge-reranker can run in the same setup, re-sorting RRF's 20 candidates before keeping 8.</span></p></div>
+    <div class="card"><h3><span class="zh">「哪些問題答不出來」報表</span><span class="en">"What we couldn't answer" report</span></h3><p><span class="zh">把 Ticket 和 👎 依主題統計，每月給國際處、學務處一份「學生常問但官網沒寫」清單。這能讓專案對學校本身也有價值。</span><span class="en">Group tickets and 👎 by topic and send the international and student affairs offices a monthly "asked often, missing online" list. That makes the project valuable to the school too.</span></p></div>
+    <div class="card"><h3><span class="zh">業務單位真人接手</span><span class="en">Office staff take over</span></h3><p><span class="zh">給國際處承辦人自己的後台帳號，只看得到自己業務的 Ticket，直接回答。答案經審核後進知識庫，下次 Bot 就會。</span><span class="en">Give office staff their own admin accounts that show only their tickets. Their answers enter the knowledge base after review, so the bot learns.</span></p></div>
+    <div class="card"><h3><span class="zh">正式部署</span><span class="en">Proper deployment</span></h3><p><span class="zh">現在跑在筆電加 ngrok，電腦一關 Bot 就斷線，免費版 ngrok 重開還會換網址。搬到學校主機或雲端、固定網址、每天備份 <code>data/</code>、用 <code>/healthz</code> 監控。</span><span class="en">It runs on a laptop with ngrok: the bot stops when the laptop sleeps, and free ngrok URLs change on restart. Move to a school or cloud server with a fixed URL, daily <code>data/</code> backups and <code>/healthz</code> monitoring.</span></p></div>
+    <div class="card"><h3><span class="zh">安全與用量</span><span class="en">Safety and usage limits</span></h3><p><span class="zh">對每個使用者限制每分鐘發問數，避免被刷爆 API；檢查爬到的網頁或使用者訊息裡有沒有「忽略以上指示」這類提示注入。</span><span class="en">Limit questions per user per minute so nobody can flood the API, and check crawled pages and messages for prompt injection like "ignore the instructions above".</span></p></div>
+    <div class="card"><h3><span class="zh">需要 JavaScript 的網頁</span><span class="en">JavaScript-only pages</span></h3><p><span class="zh">有些校內頁面要執行 JavaScript 才有內容，目前抓不到。可用 Playwright 開瀏覽器抓，只用在這類來源上。</span><span class="en">Some campus pages only render with JavaScript and come back empty today. Playwright can render them, used only for those sources.</span></p></div>
+  </div>
+</section>
+</main>
+
+<footer class="ls-foot" aria-label="Author and license">
+  <p class="zh"><b>作者：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。</p>
+  <p class="en"><b>Author: <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> | Created with Claude's help; reviewed and shared by the author.</p>
+  <p class="zh">本頁是學生課程專案的規劃討論，<b>不是長庚大學的官方服務、公告或承諾</b>；所列功能多半尚未開發，順序與時程僅為建議。涉及心情與個人資料的構想屬敏感資料，實作前需取得使用者同意並請專業單位確認。</p>
+  <p class="en">This page is planning discussion for a student course project. <b>It is not an official Chang Gung University service, announcement or commitment</b>; most features listed are not built, and the order and timing are only suggestions. Ideas involving mood and personal data are sensitive and need user consent and professional review before any implementation.</p>
+  <p class="zh">內容採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。文中提到的產品名稱（LINE 等）屬各自所有者，不在授權範圍內。</p>
+  <p class="en">Content is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: you may use, share and adapt it with credit to iamkylee@gmail.com and a link to <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>, and by noting any changes. Product names (LINE, etc.) belong to their owners and are not covered.</p>
+  <p class="zh">需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。發現錯誤歡迎到 <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a> 回報。</p>
+  <p class="en">For citation or licensing questions, contact <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>. Corrections welcome via <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+  <p><a href="../index.html"><span class="zh">← 回到「學習空間」目錄</span><span class="en">← Back to Learning Space</span></a></p>
+</footer>
+<script>
+{
+  const modes=["zh","en","both"];
+  const set=m=>{
+    if(!modes.includes(m)) m="both";
+    document.body.classList.remove("m-zh","m-en","m-both");
+    document.body.classList.add("m-"+m);
+    document.documentElement.lang=m==="en"?"en":"zh-Hant";
+    document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+    try{localStorage.setItem("whatsup-lang",m)}catch(e){}
+  };
+  let saved=null;try{saved=localStorage.getItem("whatsup-lang")}catch(e){}
+  set(saved||"both");
+  document.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>set(b.dataset.m)));
+  const theme=t=>{
+    if(t==="light"||t==="dark") document.documentElement.setAttribute("data-theme",t);
+    else{t="auto";document.documentElement.removeAttribute("data-theme")}
+    document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===t)));
+    try{localStorage.setItem("whatsup-theme",t)}catch(e){}
+  };
+  let th=null;try{th=localStorage.getItem("whatsup-theme")}catch(e){}
+  theme(th);
+  document.querySelectorAll("[data-th]").forEach(b=>b.addEventListener("click",()=>theme(b.dataset.th)));
+}
+</script>
+</body>
+</html>
