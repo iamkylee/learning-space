@@ -1,5 +1,8 @@
 # HISTORY
 
+## v0.18.0 — 2026-12-10
+- 新增「2018 之後的 CNN」（`notes/cnn-after-2018.html`，原頁有中／英／雙語切換）：SENet、ResNeSt、RegNet、RepVGG、RepLKNet、ConvNeXt、ConvNeXt V2、MetaFormer 八個設計，附架構圖、互動示範、比較表與測驗；返回列與雙語頁尾；首頁「AI 學習分享」新增卡片（接在 CNN 卷積筆記之後）。
+
 ## v0.17.0 — 2026-12-09
 - 新增「What's UP! 未來工作討論」（`notes/whatsup-future-work.html`，原頁有中／英／雙語與深淺色切換）：多代理判斷、個人化、群組、圖片語音與建議順序；雙語返回列與頁尾（註明規劃討論、非官方承諾、心情資料屬敏感）；首頁新增雙語卡片。
 

@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2018 之後的 CNN</title>
+<meta name="claude:search" content="一個中英雙語的互動教學網頁，介紹 2018 年之後的八個 CNN 架構：SENet、ResNeSt、RegNet、RepVGG、RepLKNet、ConvNeXt、ConvNeXt V2、MetaFormer。每個技術都有架構圖、和之前做法的差別，以及可以操作的示範；另有每個技術的白話比喻、技術根源，以及圖解範例（SE 逐步權重、ResNeSt 分支比重、RegNet 寬度直線、RepVGG 卷積核合併、大核與小核感受野、ConvNeXt 與 ResNet 區塊對照、FCMAE 遮罩與 GRN、MetaFormer 換 token mixer）。可切換中文、英文、中英對照，以及淺色、深色模式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm lab notebook explaining eight modern CNN designs to a learner; precise, unhurried.
+   IDEA: an engineer's block-diagram sheet — every design drawn as boxes and arrows, "before" next to "after".
+   PICTURE: a lineage map of the eight designs growing out of ResNet, clickable, with the before/after diagrams below.
+   COLOUR and TYPE: ice ground, deep ink, one hot pink accent; Space Grotesk for titles, Inter + Noto Sans TC for text.
+   LAYOUT: sticky top bar with language and theme switches; full-width bands, one per design, diagram beside text, demos below. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--paper:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e4f3f8);--muted:light-dark(#3f5f6c,#9fc0cc);--rule:light-dark(#b7d6e0,#1f4e5f);--pink:light-dark(#d81b63,#ff5c98);--soft:light-dark(#f2f9fb,#0f3a4a);--blue:light-dark(#1b6f8f,#6cc4e4);--green:light-dark(#2f7a46,#7fd09a);--amber:light-dark(#9a5b00,#f2b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+a{color:var(--blue)}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+html[data-lang=zh] .en,html[data-lang=en] .zh{display:none}
+html[data-lang=both] .en{color:var(--muted)}html[data-lang=both] .zh+.en::before{content:" · "}
+html[data-lang=both] .bi .en{display:block;font-size:.93em;margin-top:.15em}html[data-lang=both] .bi .en::before{content:none}
+html[data-lang=both] .bi .il .en{display:inline;font-size:1em}html[data-lang=both] .bi .il .zh+.en::before{content:" · "}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="2018 之後的 CNN：SENet、ResNeSt、RegNet、RepVGG、RepLKNet、ConvNeXt、ConvNeXt V2、MetaFormer 八個關鍵設計，附架構圖與互動示範（中／英／雙語）。 CNNs after 2018: eight key designs with block diagrams and interactive demos (bilingual).">
+<meta name="author" content="iamkylee@gmail.com">
+<style id="ls-style">
+.ls-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;font:500 13px/1.4 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);background:var(--surface2,var(--bg,#f4f5f8));border-bottom:1px solid var(--line,#d6dae3);color:var(--muted,#586174)}
+.ls-top a{color:var(--accent,#2640c4);text-decoration:none;font-weight:700}
+.ls-top a:hover,.ls-top a:focus-visible{text-decoration:underline}
+.ls-foot{max-width:960px;margin:40px auto 0;padding:20px 16px 36px;border-top:1px solid var(--line,#d6dae3);font:13px/1.8 var(--font-body,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif);color:var(--muted,#586174)}
+.ls-foot p{margin:.3em 0}
+.ls-foot a{color:var(--accent,#2640c4)}
+.ls-links{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.ls-links li{border:1px solid var(--line,#d6dae3);border-radius:10px;padding:12px 14px;background:var(--surface,transparent)}
+.ls-links a{font-weight:700}
+.ls-links small{display:block;margin-top:2px;color:var(--muted,#586174);line-height:1.6}
+</style>
+<style>.ls-top,.ls-foot{--line:var(--rule);--surface2:var(--paper);--accent:var(--blue)}.ls-foot{max-width:1000px}</style>
+</head>
+<body>
+<div class="ls-top"><a href="../index.html">← 學習空間 Learning Space</a><span><a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></span></div>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px max(5vw,16px)}
+.brand{font-family:"Space Grotesk",sans-serif;font-weight:700}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--paper)}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(5vw,16px) 8px;max-width:1180px;margin:0 auto;scrollbar-width:thin}
+.nav a{flex:none;font-size:13.5px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:3px 10px;background:var(--paper)}
+@media(max-width:900px){.top{position:static}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand il"><span class="zh">2018 之後的 CNN</span><span class="en">CNNs after 2018</span></div>
+    <div class="sw">
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="zh" aria-pressed="false">中</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="both" aria-pressed="true">中英</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-theme="auto" aria-pressed="true" title="Auto">◐</button><button data-theme="light" aria-pressed="false" title="Light">☀</button><button data-theme="dark" aria-pressed="false" title="Dark">☾</button>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#base" class="il"><span class="zh">基礎</span><span class="en">Basics</span></a>
+    <a href="#senet">SENet</a><a href="#resnest">ResNeSt</a><a href="#regnet">RegNet</a><a href="#repvgg">RepVGG</a><a href="#replknet">RepLKNet</a><a href="#convnext">ConvNeXt</a><a href="#convnextv2">ConvNeXt V2</a><a href="#metaformer">MetaFormer</a>
+    <a href="#compare" class="il"><span class="zh">比較</span><span class="en">Compare</span></a>
+    <a href="#quiz" class="il"><span class="zh">測驗</span><span class="en">Quiz</span></a>
+  </nav>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.hero p{max-width:60ch}
+.map{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:10px}
+.map svg{width:100%;height:auto;display:block}
+.map .nd rect{fill:var(--soft);stroke:var(--rule);stroke-width:1.5}
+.map .nd text{fill:var(--ink);font:600 13px "Space Grotesk",sans-serif}
+.map .nd .yr{fill:var(--muted);font:12px Inter,sans-serif}
+.map .nd{cursor:pointer}.map .nd:hover rect,.map .nd:focus rect{stroke:var(--pink);stroke-width:2.5}
+.map .key rect{fill:var(--pink);stroke:none}.map .key text{fill:#fff}.map .key .yr{fill:#ffe3ee}
+.map .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.map .tag{fill:var(--muted);font:12px Inter,"Noto Sans TC",sans-serif}
+.cap{font-size:13.5px;color:var(--muted);margin-top:6px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1 class="bi"><span class="zh">2018 之後的 CNN：八個關鍵設計</span><span class="en">CNNs after 2018: eight key designs</span></h1>
+    <p class="bi"><span class="zh">ResNet（2015）之後，卷積網路沒有停下來。這八個設計分別回答了不同的問題：怎麼讓網路注意重要的通道？怎麼有系統地設計網路？怎麼讓訓練和推論用不同的結構？在 Vision Transformer 出現後，卷積網路還能不能贏？每一節都有架構圖、和之前做法的差別，以及可以操作的示範。</span><span class="en">ConvNets kept evolving after ResNet (2015). These eight designs each answer a different question: how to focus on important channels, how to design networks systematically, how to train and deploy with different structures, and whether ConvNets can still win after Vision Transformers. Every section has a block diagram, what changed from before, and an interactive demo.</span></p>
+    <p class="bi" style="font-size:14px;color:var(--muted)"><span class="zh">右圖：點任一個方塊跳到該節。粉紅色是本頁介紹的八個設計，淺色是它們借用的前人工作。</span><span class="en">Right: click a box to jump to its section. Pink boxes are the eight designs covered here; light boxes are earlier work they build on.</span></p>
+  </div>
+  <div class="map"><svg id="lineage" viewBox="0 0 640 400" role="img" aria-label="Lineage map of CNN designs"></svg></div>
+</div></section>
+
+<style>
+.tbl{overflow-x:auto;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-size:14px;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.card h4{margin:0 0 4px;font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-size:16px}
+.card p{margin:0;font-size:15px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7.6em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.2em;color:var(--muted);font-size:12.5px}}
+</style>
+<section class="band" id="base" style="background:var(--paper);border-block:1px solid var(--rule)"><div class="wrap">
+  <h2 class="bi"><span class="zh">先備知識：2017 年以前的 CNN 積木</span><span class="en">Background: the ConvNet building blocks before 2017</span></h2>
+  <p class="bi" style="max-width:70ch"><span class="zh">後面每一節都會用到這些積木。如果已經熟悉，可以直接跳到 SENet。</span><span class="en">Every section below uses these blocks. Skip to SENet if you already know them.</span></p>
+  <div class="grid2">
+    <div class="card bi"><h4>ResNet bottleneck（2015）</h4><span class="zh">1×1 卷積降通道 → 3×3 卷積 → 1×1 卷積升通道，再把輸入<b>加回來</b>（殘差連接）。殘差讓上百層的網路也訓練得動，是本頁所有設計的起點。</span><span class="en">1×1 conv to reduce channels → 3×3 conv → 1×1 conv to expand, then <b>add the input back</b> (residual connection). Residuals make 100+ layer networks trainable; every design here starts from it.</span></div>
+    <div class="card bi"><h4><span class="il"><span class="zh">分組卷積</span><span class="en">Group conv</span></span>（ResNeXt, 2017）</h4><span class="zh">把通道分成 g 組，每組各自卷積。組數叫 <b>cardinality</b>。參數和計算量降為 1/g，可以把網路做得更寬。</span><span class="en">Split channels into g groups and convolve each group separately. The number of groups is the <b>cardinality</b>. Parameters and compute drop to 1/g, so the network can be wider.</span></div>
+    <div class="card bi"><h4><span class="il"><span class="zh">深度可分離卷積</span><span class="en">Depthwise conv</span></span></h4><span class="zh">分組數等於通道數的極端情況：每個通道只用自己的 k×k 卷積核，不和其他通道混合；通道之間的混合交給後面的 1×1 卷積。k×k 卷積的成本從 k²·C² 降到 k²·C。</span><span class="en">The extreme case where groups = channels: each channel has its own k×k kernel and never mixes with others; a following 1×1 conv mixes channels. Cost of the k×k part drops from k²·C² to k²·C.</span></div>
+    <div class="card bi"><h4>BN / LN</h4><span class="zh"><b>Batch Norm</b> 用同一批影像的統計量做標準化；<b>Layer Norm</b> 用單一樣本自己所有通道的統計量。Transformer 用 LN，不受 batch 大小影響。</span><span class="en"><b>Batch Norm</b> normalizes with statistics over the batch; <b>Layer Norm</b> uses one sample's own statistics across channels. Transformers use LN, which does not depend on batch size.</span></div>
+    <div class="card bi"><h4>ViT / Swin（2020–2021）</h4><span class="zh">Vision Transformer 把影像切成 patch 當成 token，用自注意力（self-attention）讓每個 token 看所有 token。Swin 改成在 7×7 的視窗裡做注意力，並建立多尺度結構。它們在 2021 年前後超越了 ResNet，逼得 CNN 重新思考自己的設計。</span><span class="en">Vision Transformers split an image into patches as tokens; self-attention lets every token see every token. Swin restricts attention to 7×7 windows and builds a multi-scale hierarchy. Around 2021 they surpassed ResNets, pushing ConvNets to rethink their design.</span></div>
+    <div class="card bi"><h4><span class="il"><span class="zh">感受野</span><span class="en">Receptive field</span></span></h4><span class="zh">輸出的一個位置「看得到」輸入的範圍。疊 n 層 3×3 卷積，理論感受野是 (2n+1)×(2n+1)，但實際上中央的影響最大，<b>有效</b>感受野比理論值小很多。</span><span class="en">The input region one output position can "see". Stacking n 3×3 convs gives a theoretical field of (2n+1)×(2n+1), but the centre dominates, so the <b>effective</b> field is much smaller.</span></div>
+  </div>
+</div></section>
+
+<style>
+.sec{border-bottom:1px solid var(--rule)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.yr{font:700 15px "Space Grotesk",sans-serif;color:var(--pink)}
+.paper{font-size:14px;color:var(--muted)}
+.lead{font-size:18px;max-width:68ch;margin:.2em 0 1em}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.prose p,.prose li{max-width:66ch}.prose ul{padding-left:1.2em}
+.dg{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px}
+.dg svg{width:100%;height:auto;display:block}
+.b rect{fill:var(--soft);stroke:var(--rule);stroke-width:1.4}
+.b.hi rect{fill:color-mix(in srgb,var(--pink) 16%,var(--paper));stroke:var(--pink)}
+.b.op rect{fill:var(--paper);stroke:var(--muted);stroke-dasharray:3 3}
+.b text,.lbl{fill:var(--ink);font:13px Inter,sans-serif}
+.ttl{fill:var(--ink);font:700 14px "Space Grotesk",sans-serif}
+.b text.sub,.sub{fill:var(--muted);font:11.5px Inter,sans-serif}
+.ar{stroke:var(--muted);stroke-width:1.5;fill:none}
+.ar.hi{stroke:var(--pink)}
+.sub{fill:var(--muted);font:12px Inter,sans-serif}
+.fx{background:var(--soft);border-radius:10px;padding:10px 14px;font-family:ui-monospace,Menlo,monospace;font-size:14.5px;overflow-x:auto;white-space:pre;border:1px solid var(--rule)}
+.vs td:first-child{font-weight:600;white-space:nowrap}
+.note{border-left:3px solid var(--pink);background:var(--paper);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0;max-width:72ch}
+.demo{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px;margin-top:18px}
+.demo h4{margin:0 0 8px;font:700 16px "Space Grotesk","Noto Sans TC",sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=range]{accent-color:var(--pink);width:min(220px,60vw);height:30px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{font-size:14.5px;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(70px,9em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:13.5px}
+.bar .t{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.bar.hi .t i{background:var(--pink)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:13.5px;color:var(--muted)}
+</style>
+
+
+<style>
+.easy{background:color-mix(in srgb,var(--pink) 7%,var(--paper));border:1px solid color-mix(in srgb,var(--pink) 35%,var(--rule));border-radius:14px;padding:14px 16px;margin:0 0 20px;max-width:900px}
+.easy-h{font:700 15px "Space Grotesk","Noto Sans TC",sans-serif;color:var(--pink);margin-bottom:4px}
+.easy p{margin:.35em 0;max-width:72ch}.easy .root{font-size:15px}
+.mini{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px;margin-top:10px}
+.mini-h{font-weight:600;font-size:15px;margin-bottom:6px}
+.faders{display:flex;gap:14px;align-items:flex-end;height:150px;padding:6px 4px 0}
+.faders div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:13px}
+.faders b{display:block;width:60%;max-width:46px;background:var(--blue);border-radius:6px 6px 2px 2px;transition:height .45s}
+.faders .top b{background:var(--pink)}
+.nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.net{border:1px solid var(--rule);border-radius:8px;padding:6px;background:var(--soft);font-size:12.5px;text-align:center}
+.net .bs{display:flex;gap:3px;align-items:flex-end;height:44px;margin-bottom:4px}
+.net .bs i{flex:1;background:var(--muted);border-radius:2px}
+.net.good{border-color:var(--green)}.net.good .bs i{background:var(--green)}.net.bad .bs i{background:var(--pink)}
+.spark{display:flex;gap:1px;align-items:flex-end;height:90px;margin-top:6px}
+.spark i{flex:1;background:var(--blue);border-radius:2px 2px 0 0;min-height:1px}
+.spark i.e{background:var(--pink)}
+.pix{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;width:150px;margin-top:6px}
+.pix i{aspect-ratio:1;display:block;border-radius:1px}
+@media (max-width:640px){.pix{width:96px}.fx{white-space:pre-wrap;word-break:break-word;font-size:13px}.easy{padding:12px}}
+</style>
+
+<style>
+.wk-sc{overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}
+svg.wk{width:100%;height:auto;display:block}
+.wk text{fill:var(--ink);font:13px Inter,"Noto Sans TC",sans-serif}
+.wk text.h{font-weight:700;font-size:13.5px}.wk text.m,.wk text.e{fill:var(--muted);font-size:11px}.wk text.h.e{font-weight:500}
+.wk text.v{font-weight:600;font-variant-numeric:tabular-nums}.wk text.big{font-size:22px;font-weight:700}
+.wk text.tg{fill:var(--muted);font-size:11.5px;font-weight:600}.wk text.tg.e{font-size:10.5px;font-weight:400}
+.wk text.sk,.wk text.pk2{fill:var(--green);font-weight:600;font-size:12.5px}.wk text.pk2{fill:var(--pink)}
+.wk text.pk{fill:var(--pink);font-weight:800}.wk tspan.pa{fill:var(--pink);font-weight:800}.wk tspan.pb{fill:var(--blue);font-weight:800}
+.wk rect.b{fill:color-mix(in srgb,var(--blue) 13%,var(--paper));stroke:var(--blue);stroke-width:1.5}
+.wk rect.g{fill:var(--soft);stroke:var(--rule);stroke-width:1.5}
+.wk rect.p{fill:color-mix(in srgb,var(--pink) 13%,var(--paper));stroke:var(--pink);stroke-width:1.5}
+.wk .pt{cursor:pointer}.wk .pt.sel rect{stroke-width:3.5}.wk .pt:hover rect{filter:brightness(1.04)}
+.wk .ln{stroke:var(--muted);stroke-width:1.6;fill:none}.wk .ln.dash{stroke-dasharray:5 4;stroke:var(--green);stroke-width:1.8}
+.wk .mkf{fill:var(--muted)}.wk .ax{stroke:var(--muted);fill:none}.wk .lvl{stroke:var(--muted);stroke-dasharray:3 4;opacity:.7}
+.wk circle.cc{fill:var(--paper);stroke:var(--blue);stroke-width:2}.wk circle.dot{fill:var(--blue)}
+.wk rect.trk{fill:var(--soft)}.wk rect.barp{fill:var(--pink)}.wk rect.barb{fill:var(--blue)}
+.wk rect.band0{fill:color-mix(in srgb,var(--blue) 10%,transparent)}.wk rect.band1{fill:color-mix(in srgb,var(--pink) 9%,transparent)}
+.wk rect.gc{fill:var(--paper);stroke:var(--rule)}.wk rect.gc.hc{stroke:var(--pink);stroke-width:2}
+.wk rect.hb{fill:var(--pink)}
+.wk rect.gs0{fill:var(--soft)}.wk rect.gs1{fill:var(--pink)}.wk rect.gs2{fill:var(--blue)}.wk rect.gsm{fill:var(--muted)}.wk rect.gse{fill:none;stroke:var(--rule);stroke-dasharray:2 2}
+.wk rect.gsd{opacity:.7}.wk rect.gsl{stroke:var(--ink);stroke-width:1.6}
+.wk-det{border-left:4px solid var(--pink);padding:4px 0 4px 14px;margin-top:8px;max-width:76ch}.wk-det p{margin:.3em 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.grid3 .card{background:var(--soft);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}.grid3 .card.hi{border-color:var(--pink)}
+.grid3 .num{font:700 24px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;margin:2px 0}
+.wk-chips .btn{font-size:13px}
+.wk-hint{display:none;font-size:12px;color:var(--muted);text-align:center}@media(max-width:560px){.wk-hint{display:block}}
+</style>
+<section class="band sec" id="senet"><div class="wrap">
+  <div class="head"><h2>SENet</h2><span class="yr">2017</span><span class="paper">Hu, Shen, Sun · Squeeze-and-Excitation Networks · CVPR 2018 · ILSVRC 2017 winner</span></div>
+  <p class="lead bi"><span class="zh">讓網路自己決定「哪些通道比較重要」，重要的放大、不重要的壓低。</span><span class="en">Let the network decide which channels matter, amplifying them and suppressing the rest.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">想像一個<b>混音台</b>：每個通道就像一個樂器軌（鼓、貝斯、人聲、鋼琴）。一般卷積是「每一軌音量都固定」；SE 則是先聽一下整首歌（Squeeze），再自動把這首歌最重要的那幾軌推大聲、不重要的拉小聲（Excitation）。同一台混音台，放不同的歌，推桿位置就不一樣。</span><span class="en">Picture a <b>mixing desk</b>: each channel is a track (drums, bass, vocals, piano). A plain conv keeps every fader fixed; SE first listens to the whole song (squeeze), then pushes up the tracks that matter for this song and pulls down the rest (excitation). Same desk, different song, different fader positions.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>「注意力」與「門控」（gating）的想法，類似 LSTM 用 sigmoid 決定讓多少資訊通過。SE 把它用在通道上。</span><span class="en"><b>Where it comes from:</b> The idea of attention and gating, like an LSTM using a sigmoid to decide how much information passes. SE applies it to channels.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：一張圖走過 SE 的三個步驟</span><span class="en">Worked example: one image through the three SE steps</span></div><div id="wk-se"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">卷積把每個通道的輸出直接交給下一層，所有通道的權重都一樣。但一張貓的照片裡，「毛的紋理」通道顯然比「天空的藍色」通道重要。卷積本身只看局部的 3×3 區域，也沒辦法利用整張圖的全域資訊來判斷這件事。</span><span class="en">A conv layer passes every channel on with equal weight. In a cat photo the "fur texture" channel clearly matters more than "sky blue", yet a 3×3 conv only sees a local patch and cannot use global context to judge that.</span></p>
+      <h3 class="bi"><span class="zh">做法：Squeeze → Excitation → Scale</span><span class="en">How: squeeze → excitation → scale</span></h3>
+      <ol class="bi">
+        <li><span class="zh"><b>Squeeze（壓縮）</b>：對每個通道做全域平均池化，H×W×C 變成一個長度 C 的向量 z，每個數字代表該通道在整張圖的平均強度。</span><span class="en"><b>Squeeze</b>: global average pooling per channel turns H×W×C into a vector z of length C, one summary number per channel.</span></li>
+        <li><span class="zh"><b>Excitation（激發）</b>：兩層全連接，C → C/r → C（r 預設 16），中間 ReLU、最後 sigmoid，得到每個通道 0 到 1 的權重 s。</span><span class="en"><b>Excitation</b>: two FC layers C → C/r → C (r = 16 by default), ReLU in between and a sigmoid at the end, giving a weight s in 0–1 per channel.</span></li>
+        <li><span class="zh"><b>Scale（重新加權）</b>：每個通道乘上自己的權重，再接回殘差。</span><span class="en"><b>Scale</b>: multiply each channel by its weight, then add the residual.</span></li>
+      </ol>
+      <div class="fx">z = GAP(X)            # C
+s = σ(W₂ · ReLU(W₁ · z))   # W₁: C/r×C, W₂: C×C/r
+Y = X ⊗ s             # channel-wise scaling</div>
+      <p class="bi small"><span class="zh">σ 是 sigmoid，⊗ 是逐通道相乘。額外參數是 2C²/r，用在 ResNet-50 上約增加 10% 參數，計算量增加不到 1%。</span><span class="en">σ is sigmoid, ⊗ is channel-wise multiplication. Extra parameters are 2C²/r: about +10% parameters and under +1% compute on ResNet-50.</span></p>
+    </div>
+    <div class="dg"><svg id="d-se" viewBox="0 0 440 340" role="img" aria-label="ResNet block versus SE block"></svg></div>
+  </div>
+  <div class="tbl" style="margin-top:16px"><table class="vs stack"><thead><tr><th></th><th class="il"><span class="zh">之前（ResNet）</span><span class="en">Before (ResNet)</span></th><th class="il"><span class="zh">SENet</span><span class="en">SENet</span></th></tr></thead><tbody>
+    <tr><td class="il"><span class="zh">通道權重</span><span class="en">Channel weights</span></td><td class="bi"><span class="zh">全部一樣</span><span class="en">All equal</span></td><td class="bi"><span class="zh">依輸入動態調整</span><span class="en">Adjusted per input</span></td></tr>
+    <tr><td class="il"><span class="zh">全域資訊</span><span class="en">Global context</span></td><td class="bi"><span class="zh">只靠一層層卷積慢慢累積</span><span class="en">Only built up slowly over layers</span></td><td class="bi"><span class="zh">每個區塊都用全域平均池化看整張圖</span><span class="en">Every block sees the whole image via GAP</span></td></tr>
+    <tr><td class="il"><span class="zh">成本</span><span class="en">Cost</span></td><td>—</td><td class="bi"><span class="zh">參數 +約 10%，計算 +不到 1%</span><span class="en">≈ +10% params, &lt; +1% compute</span></td></tr>
+  </tbody></table></div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：同一組通道，不同的圖會得到不同的權重</span><span class="en">Demo: the same channels get different weights for different images</span></h4>
+    <div class="ctl" id="se-img"></div>
+    <div class="cols" style="gap:16px"><div><div class="small bi"><span class="zh">Squeeze：每個通道的平均強度 z</span><span class="en">Squeeze: mean activation z per channel</span></div><div class="bars" id="se-z"></div></div><div><div class="small bi"><span class="zh">Excitation：權重 s = σ(…)，粉紅＝被放大最多</span><span class="en">Excitation: weights s = σ(…); pink = boosted most</span></div><div class="bars" id="se-s"></div></div></div>
+    <div class="ctl"><label><span class="il"><span class="zh">通道數 C</span><span class="en">Channels C</span></span><input type="range" id="se-c" min="64" max="2048" step="64" value="256"></label><label>r <input type="range" id="se-r" min="2" max="32" step="2" value="16"></label></div>
+    <div class="out" id="se-out"></div>
+    <p class="small bi"><span class="zh">通道強度與全連接權重是為了說明而設定的示意數字。</span><span class="en">Channel activations and FC weights are illustrative numbers.</span></p>
+  </div>
+  <p class="note bi"><span class="zh"><b>後續影響：</b>SE 模組幾乎變成標準配件，出現在 MobileNetV3、EfficientNet、RegNetY 等網路中。它是「通道注意力」的代表，後來的 CBAM 再加上空間注意力。</span><span class="en"><b>Impact:</b> the SE module became a standard part, used in MobileNetV3, EfficientNet, RegNetY and more. It is the classic "channel attention"; CBAM later added spatial attention.</span></p>
+</div></section>
+
+<section class="band sec" id="resnest" style="background:var(--paper)"><div class="wrap">
+  <div class="head"><h2>ResNeSt</h2><span class="yr">2020</span><span class="paper">Zhang et al. · ResNeSt: Split-Attention Networks · arXiv 2020, CVPR 2022 Workshops</span></div>
+  <p class="lead bi"><span class="zh">把 ResNeXt 的分組、SKNet 的「多分支選擇」和 SE 的注意力合成一個模組：Split-Attention。</span><span class="en">Combine ResNeXt's groups, SKNet's branch selection and SE-style attention into one module: Split-Attention.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">像是<b>請三位專家一起看圖</b>：一位擅長看細節（小卷積核），一位看中等範圍，一位看整體。每位都給出意見，但不是平均就好，而是先看看這張圖是什麼類型，再決定這次比較相信誰（softmax 權重），最後加權得出結論。</span><span class="en">Like <b>asking three experts</b>: one good at details (small kernel), one at medium range, one at the big picture. Each gives an opinion, but instead of a plain average, the network first looks at what kind of image it is, decides whom to trust this time (softmax weights), then combines.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>ResNeXt（2017）的「分組」、SKNet（2019）的「在不同分支之間選擇」，加上 SENet 的通道注意力。</span><span class="en"><b>Where it comes from:</b> ResNeXt's grouping (2017), SKNet's choosing between branches (2019), plus SENet's channel attention.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：兩個分支，每個通道各自分配比重</span><span class="en">Worked example: two branches, each channel splits its weight</span></div><div id="wk-rs"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">SENet 給每個通道一個權重，但不能在「不同的特徵表示」之間做選擇。SKNet（2019）讓網路在不同大小的卷積核分支之間做選擇，ResNeXt 則用分組讓網路變寬。這些想法各自有效，但是分散在不同網路裡。</span><span class="en">SENet weights channels but cannot choose between different feature representations. SKNet (2019) lets the network choose between branches with different kernel sizes; ResNeXt widens the network with groups. Each idea worked, but separately.</span></p>
+      <h3 class="bi"><span class="zh">做法：K 個組 × R 個分支</span><span class="en">How: K cardinal groups × R splits</span></h3>
+      <ol class="bi">
+        <li><span class="zh">把特徵分成 <b>K</b> 個 cardinal group（和 ResNeXt 一樣）。</span><span class="en">Split the features into <b>K</b> cardinal groups (as in ResNeXt).</span></li>
+        <li><span class="zh">每個組再分成 <b>R</b> 個 split（radix），各自經過卷積，得到 R 種表示。</span><span class="en">Each group is split again into <b>R</b> splits (the radix), each convolved, giving R representations.</span></li>
+        <li><span class="zh">把 R 個 split 相加，做全域平均池化，經過兩層全連接，最後在 R 個 split 之間做 <b>softmax</b>（r-softmax），得到每個 split 的注意力權重。</span><span class="en">Sum the R splits, apply global average pooling and two FC layers, then a <b>softmax across the R splits</b> (r-softmax) to get one attention weight per split.</span></li>
+        <li><span class="zh">用權重把 R 個 split 加權相加，K 個組的結果串接，接 1×1 卷積後加回殘差。</span><span class="en">Weighted-sum the splits, concatenate the K groups, apply a 1×1 conv and add the residual.</span></li>
+      </ol>
+      <p class="bi"><span class="zh">它把前人當成特例：R = 1、K = 1 接近 SE；R = 2 接近 SKNet；R = 1、K &gt; 1 就是 ResNeXt 的分組。ResNeSt-50 在 ImageNet 達到約 81.1% top-1，並且當作偵測、分割的骨幹時表現特別好。</span><span class="en">Earlier designs become special cases: R = 1, K = 1 is close to SE; R = 2 is close to SKNet; R = 1, K &gt; 1 is ResNeXt grouping. ResNeSt-50 reaches about 81.1% ImageNet top-1 and works especially well as a detection and segmentation backbone.</span></p>
+    </div>
+    <div>
+      <div class="dg"><svg id="d-rs" viewBox="0 0 460 420" role="img" aria-label="Split-attention block"></svg></div>
+      <div class="demo" style="margin-top:12px">
+        <h4 class="bi"><span class="zh">示範：調整 K 和 R，看它變成哪個前人的設計</span><span class="en">Demo: change K and R to see which earlier design it becomes</span></h4>
+        <div class="ctl"><label>K <input type="range" id="rs-k" min="1" max="4" value="2"></label><label>R <input type="range" id="rs-r" min="1" max="4" value="2"></label></div>
+        <div class="out" id="rs-out"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band sec" id="regnet"><div class="wrap">
+  <div class="head"><h2>RegNet</h2><span class="yr">2020</span><span class="paper">Radosavovic, Kosaraju, Girshick, He, Dollár · Designing Network Design Spaces · CVPR 2020</span></div>
+  <p class="lead bi"><span class="zh">不設計「一個」好網路，而是找出好網路共同遵守的規則：每一層的寬度應該大致沿一條直線增加。</span><span class="en">Instead of designing one good network, find the rule good networks share: block widths should grow roughly along a line.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">以前設計網路像<b>做一雙訂製鞋</b>：花很多力氣做出一雙最好的。RegNet 則像<b>研究鞋碼規則</b>：做很多雙、量一量，發現「好穿的鞋都遵守某個比例」，之後要做任何尺寸，照規則做就好。這個規則就是：好網路的寬度大致一層比一層寬，而且接近一條直線。</span><span class="en">Designing networks used to be like <b>making one bespoke shoe</b>: lots of effort for one best pair. RegNet is like <b>studying shoe-size rules</b>: make many, measure them, find that comfortable shoes follow a ratio, then make any size by the rule. The rule: good networks get wider layer by layer, roughly along a straight line.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>神經架構搜尋（NAS，2017–2019）與 EfficientNet 都在找「一個」好模型；同一群作者 2019 年先提出用誤差分佈比較「整群模型」的方法。</span><span class="en"><b>Where it comes from:</b> NAS (2017–2019) and EfficientNet searched for one good model; the same authors had proposed in 2019 comparing whole populations of models by their error distributions.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：用三步驟從一條直線得到整個網路</span><span class="en">Worked example: from one straight line to a whole network in three steps</span></div><div id="wk-rg"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">網路設計長期靠人工經驗（VGG、ResNet），或用神經架構搜尋（NAS）在巨大的空間裡找出<b>一個</b>最好的模型，例如 EfficientNet。NAS 很貴，結果也很難解釋：為什麼這個設定比較好？換一個計算量還適用嗎？</span><span class="en">Network design relied on manual intuition (VGG, ResNet) or neural architecture search (NAS) that finds <b>one</b> best model in a huge space, like EfficientNet. NAS is expensive and hard to interpret: why is this setting better, and does it transfer to other compute budgets?</span></p>
+      <h3 class="bi"><span class="zh">做法：設計「設計空間」</span><span class="en">How: design the design space</span></h3>
+      <ol class="bi">
+        <li><span class="zh">從很自由的空間 <b>AnyNet</b> 出發：4 個階段，每個階段的深度、寬度、瓶頸比例、分組寬度都可以任意選。</span><span class="en">Start from a loose space, <b>AnyNet</b>: 4 stages, each with free depth, width, bottleneck ratio and group width.</span></li>
+        <li><span class="zh">隨機抽樣幾百個模型、各自短暫訓練，畫出誤差的分佈（經驗累積分佈函數，EDF）。</span><span class="en">Sample hundreds of models, train each briefly, and plot the error distribution (empirical distribution function, EDF).</span></li>
+        <li><span class="zh">一次加一條限制（例如所有階段共用瓶頸比例、寬度逐階段增加），只要分佈沒有變差就保留。空間越縮越小，但好模型的比例越來越高。</span><span class="en">Add one constraint at a time (shared bottleneck ratio, widths that increase) and keep it if the distribution does not get worse. The space shrinks while the share of good models rises.</span></li>
+        <li><span class="zh">最後得到 <b>RegNet</b>：每個區塊的寬度由一條量化後的直線決定，只剩少數幾個參數。</span><span class="en">The result is <b>RegNet</b>: block widths follow a quantized linear function with only a few parameters.</span></li>
+      </ol>
+      <div class="fx">u_j = w₀ + w_a · j            (j = 0 … d−1)
+s_j = round( log(u_j / w₀) / log(w_m) )
+w_j = w₀ · w_m^{s_j}          → round to ×8</div>
+      <p class="bi small"><span class="zh">d：區塊數；w₀：起始寬度；w_a：斜率；w_m：量化的倍率。寬度相同的連續區塊合成一個階段。論文的發現包括：好的模型深度約 20 個區塊、寬度倍率約 2.5。RegNetY 再加上 SE 模組。論文報告在相同訓練設定下，RegNet 準確率超過 EfficientNet，GPU 上快最多 5 倍。</span><span class="en">d: blocks; w₀: initial width; w_a: slope; w_m: quantization multiplier. Consecutive blocks of equal width form a stage. Findings include: good models have about 20 blocks and w_m near 2.5. RegNetY adds SE. Under matched training, RegNet beats EfficientNet while running up to 5× faster on GPUs.</span></p>
+    </div>
+    <div class="dg"><svg id="d-rg" viewBox="0 0 440 330" role="img" aria-label="Design space funnel"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：用四個數字產生一整個網路的寬度</span><span class="en">Demo: four numbers generate the widths of a whole network</span></h4>
+    <div class="ctl">
+      <label>d <input type="range" id="rg-d" min="8" max="30" value="22"></label>
+      <label>w₀ <input type="range" id="rg-w0" min="24" max="128" step="8" value="48"></label>
+      <label>w_a <input type="range" id="rg-wa" min="8" max="60" step="1" value="28"></label>
+      <label>w_m <input type="range" id="rg-wm" min="1.5" max="3" step="0.05" value="2.4"></label>
+    </div>
+    <div class="cols" style="gap:16px"><div class="bars" id="rg-bars"></div><div class="out" id="rg-out"></div></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="repvgg" style="background:var(--paper)"><div class="wrap">
+  <div class="head"><h2>RepVGG</h2><span class="yr">2021</span><span class="paper">Ding et al. · RepVGG: Making VGG-style ConvNets Great Again · CVPR 2021</span></div>
+  <p class="lead bi"><span class="zh">訓練時用多分支（好訓練），推論時把分支「合併」成單一 3×3 卷積（跑得快）。這叫<b>結構重參數化</b>。</span><span class="en">Train with multiple branches (easy to optimize), then merge them into a single 3×3 conv for inference (fast). This is <b>structural re-parameterization</b>.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">像<b>組裝家具</b>：組裝時多用兩根臨時支架（多分支），比較好對準、不容易垮（好訓練）；組好之後把支架和主體焊成一整根（合併成一個 3×3），搬運和使用都更輕便（推論快）。焊起來前後，家具的形狀完全一樣。</span><span class="en">Like <b>assembling furniture</b>: while building you add two temporary braces (extra branches) so it lines up and does not collapse (easy training); once built, weld the braces into one solid beam (one 3×3 conv), lighter to move and use (fast inference). The shape is exactly the same before and after.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>VGG（2014）的「一路 3×3 卷積到底」直筒設計；作者丁霄漢在 2019 年的 ACNet 就已經用過「訓練時多分支、推論時合併」的技巧。</span><span class="en"><b>Where it comes from:</b> VGG’s (2014) plain stack of 3×3 convs; the first author had already used train-multi-branch, merge-at-inference in ACNet (2019).</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：三條路怎麼合成一個 3×3</span><span class="en">Worked example: how three paths become one 3×3</span></div><div id="wk-rv"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">ResNet、Inception 這類多分支網路好訓練、準確率高，但推論時多分支要等每條路都算完再合併，佔記憶體、平行度差，在 GPU 上實際速度不如 FLOPs 看起來那麼快。VGG 那種「一路 3×3 卷積到底」的直筒網路跑得快，但太深就難訓練，準確率也追不上。</span><span class="en">Multi-branch nets like ResNet and Inception train well and score high, but at inference each branch must finish before merging, costing memory and parallelism, so real GPU speed lags behind their FLOPs. Plain VGG-style stacks of 3×3 convs run fast, but are hard to train deep and fall behind in accuracy.</span></p>
+      <h3 class="bi"><span class="zh">做法：三條路合成一條</span><span class="en">How: three paths become one</span></h3>
+      <ol class="bi">
+        <li><span class="zh">訓練時每個區塊有三條平行分支：3×3 卷積 + BN、1×1 卷積 + BN、恆等映射（identity）+ BN，三者相加後接 ReLU。</span><span class="en">During training each block has three parallel branches: 3×3 conv + BN, 1×1 conv + BN, and identity + BN, summed then ReLU.</span></li>
+        <li><span class="zh">BN 在推論時是固定的線性運算，可以併進卷積：W′ = (γ/σ)·W，b′ = β − γμ/σ。</span><span class="en">At inference BN is a fixed linear op and folds into the conv: W′ = (γ/σ)·W, b′ = β − γμ/σ.</span></li>
+        <li><span class="zh">1×1 卷積等於「只有中心有值」的 3×3 卷積；恆等映射等於「中心是 1」的 3×3 卷積。</span><span class="en">A 1×1 conv equals a 3×3 conv with only the centre non-zero; identity equals a 3×3 conv whose centre is 1.</span></li>
+        <li><span class="zh">卷積是線性的，三個 3×3 卷積核直接<b>相加</b>，就得到一個等價的 3×3 卷積。推論時的網路就是純粹的 3×3 卷積 + ReLU 堆疊。</span><span class="en">Convolution is linear, so the three 3×3 kernels simply <b>add</b> into one equivalent 3×3 conv. The deployed network is a pure stack of 3×3 conv + ReLU.</span></li>
+      </ol>
+      <p class="bi"><span class="zh">論文報告這是第一次讓直筒式模型在 ImageNet 達到 80% 以上 top-1，而且比 ResNet-50 快 83%。YOLOv6、YOLOv7 都採用了重參數化的想法。</span><span class="en">The paper reports the first plain model above 80% ImageNet top-1, running 83% faster than ResNet-50. YOLOv6 and YOLOv7 adopted re-parameterization.</span></p>
+    </div>
+    <div class="dg"><svg id="d-rv" viewBox="0 0 460 380" role="img" aria-label="RepVGG training versus inference block"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：親手驗證三條分支真的等於一個 3×3 卷積（單一通道、略去 BN）</span><span class="en">Demo: verify that three branches equal one 3×3 conv (one channel, BN omitted)</span></h4>
+    <div class="ctl"><button class="btn" id="rv-new"><span class="il"><span class="zh">換一組數字</span><span class="en">New numbers</span></span></button></div>
+    <div class="grid2" id="rv-grid"></div>
+    <div class="out" id="rv-out" style="margin-top:10px"></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="replknet"><div class="wrap">
+  <div class="head"><h2>RepLKNet</h2><span class="yr">2022</span><span class="paper">Ding et al. · Scaling Up Your Kernels to 31×31 · CVPR 2022</span></div>
+  <p class="lead bi"><span class="zh">與其疊很多層小卷積核，不如直接用很大的卷積核（31×31）。關鍵是用 depthwise 卷積和重參數化讓它又快又好訓練。</span><span class="en">Rather than stacking many small kernels, use very large ones (31×31), made fast and trainable with depthwise convs and re-parameterization.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">疊很多層小卷積核，就像<b>傳話遊戲</b>：最邊邊的人說的話，要經過一個又一個人才傳到中間，每傳一次就被「平均」一次，到最後幾乎聽不到。用一個大卷積核，就像<b>中間的人直接轉頭去看</b>每一個人，邊邊的資訊一樣清楚。</span><span class="en">Stacking small kernels is like the <b>telephone game</b>: what the person at the edge says is passed person by person to the middle and averaged each time, until it is barely heard. One large kernel is like <b>the person in the middle turning to look</b> at everyone directly, so the edge is just as clear.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>VGG 以來「小卷積核比較划算」的共識；2016 年的研究發現有效感受野比理論值小很多；Transformer 一開始就能看到大範圍。</span><span class="en"><b>Where it comes from:</b> The post-VGG consensus that small kernels are cheaper; a 2016 study showing effective receptive fields are much smaller than theory; Transformers seeing wide areas from the start.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：小核疊很多層 vs. 一個大核</span><span class="en">Worked example: many small kernels vs. one large kernel</span></div><div id="wk-lk"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">VGG 以來的共識是「疊小卷積核（3×3）比用大卷積核划算」。但研究顯示疊很多層之後，<b>有效感受野</b>只隨層數的平方根成長，網路其實只看得到很小一塊。Transformer 的自注意力一開始就能看到很大的範圍，這可能是它強的原因之一。</span><span class="en">Since VGG the consensus was that stacked small 3×3 kernels beat large ones. But the <b>effective receptive field</b> of a deep stack grows only with the square root of depth, so the network really sees a small area. Self-attention sees a large area from the start, which may be part of why Transformers are strong.</span></p>
+      <h3 class="bi"><span class="zh">做法與五條準則</span><span class="en">How, and five guidelines</span></h3>
+      <ol class="bi">
+        <li><span class="zh"><b>大卷積核用 depthwise</b>：31×31 的 depthwise 卷積每個通道只有 961 個權重，搭配專門優化的 GPU 實作，速度可以接受。</span><span class="en"><b>Use depthwise for large kernels</b>: a 31×31 depthwise conv has 961 weights per channel; with an optimized GPU kernel the speed is acceptable.</span></li>
+        <li><span class="zh"><b>殘差連接很重要</b>，沒有它大卷積核很難訓練。</span><span class="en"><b>The identity shortcut is vital</b>; large kernels barely train without it.</span></li>
+        <li><span class="zh"><b>用小卷積核做重參數化</b>：訓練時旁邊平行放一個 5×5 卷積，推論時併進 31×31（和 RepVGG 同一個想法）。</span><span class="en"><b>Re-parameterize with small kernels</b>: a parallel 5×5 conv during training, merged into the 31×31 for inference (same idea as RepVGG).</span></li>
+        <li><span class="zh">大卷積核對<b>下游任務</b>（偵測、分割）的幫助比對 ImageNet 分類更大。</span><span class="en">Large kernels help <b>downstream tasks</b> (detection, segmentation) more than ImageNet classification.</span></li>
+        <li><span class="zh">即使特徵圖很小（例如 7×7），大卷積核仍然有用。</span><span class="en">Large kernels help even on small feature maps (e.g. 7×7).</span></li>
+      </ol>
+      <p class="bi"><span class="zh">RepLKNet 的有效感受野明顯更大，判斷時也更依賴物體的<b>形狀</b>而不是紋理，更接近人類。最大的 RepLKNet-XL 在 ImageNet 達到 87.8% top-1、ADE20K 分割 56.0 mIoU。</span><span class="en">RepLKNet has a much larger effective receptive field and relies more on <b>shape</b> than texture, closer to humans. The largest, RepLKNet-XL, reaches 87.8% ImageNet top-1 and 56.0 mIoU on ADE20K.</span></p>
+    </div>
+    <div class="dg"><svg id="d-lk" viewBox="0 0 440 360" role="img" aria-label="RepLKNet block"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：一層大卷積核 vs 疊很多層 3×3</span><span class="en">Demo: one large kernel vs a stack of 3×3 layers</span></h4>
+    <div class="ctl"><label><span class="il"><span class="zh">卷積核大小 k</span><span class="en">Kernel size k</span></span><input type="range" id="lk-k" min="3" max="31" step="2" value="31"></label></div>
+    <div class="cols" style="gap:16px">
+      <div><div class="small bi"><span class="zh">疊 (k−1)/2 層 3×3：有效感受野集中在中央（示意）</span><span class="en">Stack of (k−1)/2 3×3 layers: effective field concentrated at the centre (illustrative)</span></div><div id="lk-a" class="erf"></div></div>
+      <div><div class="small bi"><span class="zh">一層 k×k：整個窗口都有影響（示意）</span><span class="en">One k×k layer: the whole window contributes (illustrative)</span></div><div id="lk-b" class="erf"></div></div>
+    </div>
+    <div class="out" id="lk-out" style="margin-top:8px"></div>
+  </div>
+</div></section>
+<style>.erf{display:grid;gap:1px;margin-top:6px;max-width:330px}.erf i{aspect-ratio:1;display:block;border-radius:1px}</style>
+
+<section class="band sec" id="convnext" style="background:var(--paper)"><div class="wrap">
+  <div class="head"><h2>ConvNeXt</h2><span class="yr">2022</span><span class="paper">Liu, Mao, Wu, Feichtenhofer, Darrell, Xie · A ConvNet for the 2020s · CVPR 2022</span></div>
+  <p class="lead bi"><span class="zh">把 ResNet-50 一步一步「現代化」，借用 Swin Transformer 的設計，最後純卷積網路追上甚至超過 Swin。</span><span class="en">Modernize a ResNet-50 step by step with ideas borrowed from Swin Transformer, until a pure ConvNet matches or beats Swin.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">像<b>把一台經典老車改裝</b>：車架還是原本的 ResNet，但一個一個換上新零件，而這些零件多半是從對手 Swin Transformer 身上「抄」來的。換完之後，老車跑得比新車還快。重點是：很多「Transformer 比較強」的差距，其實來自訓練方法和零件，而不是注意力本身。</span><span class="en">Like <b>restoring a classic car</b>: the frame is still ResNet, but parts are swapped one by one, mostly copied from the rival Swin Transformer. Afterwards the old car beats the new one. The point: much of the "Transformers are better" gap came from training and parts, not attention itself.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>ResNet（2015）加上 Swin Transformer（2021）的設計細節，以及 ResNeXt 的 depthwise／分組卷積。</span><span class="en"><b>Where it comes from:</b> ResNet (2015) plus Swin Transformer’s (2021) design details, and ResNeXt’s grouped/depthwise convs.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：ResNet 區塊怎麼一步步變成 ConvNeXt 區塊</span><span class="en">Worked example: how a ResNet block turned into a ConvNeXt block</span></div><div id="wk-cn"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">2021 年 Swin Transformer 在分類、偵測、分割都超過 ResNet，很多人認為「注意力比卷積好」。但 Transformer 的成功也包含了更好的訓練方法和大量設計細節。ConvNeXt 想問：如果把這些細節都搬到卷積網路上，差距還剩多少？</span><span class="en">In 2021 Swin beat ResNets on classification, detection and segmentation, and many concluded attention beats convolution. But Transformers also came with better training recipes and many design details. ConvNeXt asks: if a ConvNet adopts those details, how much gap remains?</span></p>
+      <h3 class="bi"><span class="zh">做法：五組改動</span><span class="en">How: five groups of changes</span></h3>
+      <ul class="bi">
+        <li><span class="zh"><b>訓練方法</b>：300 epoch、AdamW、Mixup、CutMix、RandAugment、Stochastic Depth 等，光這樣 ResNet-50 就從 76.1% 升到 78.8%。</span><span class="en"><b>Training recipe</b>: 300 epochs, AdamW, Mixup, CutMix, RandAugment, stochastic depth; this alone lifts ResNet-50 from 76.1% to 78.8%.</span></li>
+        <li><span class="zh"><b>宏觀設計</b>：各階段區塊數比例改成 3:3:9:3（仿 Swin 的 1:1:3:1）；開頭改成 4×4、stride 4 的「patchify」卷積。</span><span class="en"><b>Macro design</b>: stage ratio 3:3:9:3 (like Swin's 1:1:3:1); a 4×4, stride-4 "patchify" stem.</span></li>
+        <li><span class="zh"><b>ResNeXt 化</b>：3×3 改成 depthwise 卷積，並把寬度加到 96（和 Swin-T 一樣）。</span><span class="en"><b>ResNeXt-ify</b>: depthwise conv instead of 3×3, width raised to 96 (as in Swin-T).</span></li>
+        <li><span class="zh"><b>倒置瓶頸 + 大卷積核</b>：中間層比兩端寬 4 倍（像 Transformer 的 MLP）；depthwise 卷積移到最前面，卷積核加大到 7×7（對應 Swin 的 7×7 視窗）。</span><span class="en"><b>Inverted bottleneck + large kernel</b>: the middle is 4× wider (like a Transformer MLP); depthwise conv moved to the top and enlarged to 7×7 (matching Swin's 7×7 windows).</span></li>
+        <li><span class="zh"><b>微觀設計</b>：ReLU 換 GELU、每個區塊只留一個激活函數和一個正規化、BN 換 LN、用獨立的下採樣層。</span><span class="en"><b>Micro design</b>: GELU instead of ReLU, one activation and one norm per block, LN instead of BN, separate downsampling layers.</span></li>
+      </ul>
+    </div>
+    <div class="dg"><svg id="d-cn" viewBox="0 0 460 380" role="img" aria-label="ResNet bottleneck versus ConvNeXt block"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：從 ResNet-50 走到 ConvNeXt-T 的每一步</span><span class="en">Demo: every step from ResNet-50 to ConvNeXt-T</span></h4>
+    <div class="ctl"><button class="btn" id="cn-prev">◀</button><button class="btn" id="cn-next">▶</button><span class="out" id="cn-step"></span></div>
+    <div class="bars" id="cn-bars"></div>
+    <p class="small bi"><span class="zh">數字為論文 Figure 2 的 ImageNet-1K top-1（%），約 4.5 GFLOPs 規模。虛線是 Swin-T 的 81.3%。有些步驟會讓準確率暫時下降（例如改成 depthwise 卷積、把它移到最前面），但為之後的步驟鋪路。</span><span class="en">Numbers are ImageNet-1K top-1 (%) from the paper's Figure 2, at about 4.5 GFLOPs. The dashed line is Swin-T at 81.3%. Some steps temporarily lower accuracy (depthwise conv, moving it up) but enable later steps.</span></p>
+  </div>
+</div></section>
+
+<section class="band sec" id="convnextv2"><div class="wrap">
+  <div class="head"><h2>ConvNeXt V2</h2><span class="yr">2023</span><span class="paper">Woo et al. · Co-designing and Scaling ConvNets with Masked Autoencoders · CVPR 2023</span></div>
+  <p class="lead bi"><span class="zh">讓卷積網路也能用「遮住一部分再重建」的自監督預訓練（MAE），並加上一個新的正規化層 GRN，解決通道特徵崩塌的問題。</span><span class="en">Let ConvNets use mask-and-reconstruct self-supervised pre-training (MAE), and add a new normalization layer, GRN, to fix channel feature collapse.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">預訓練就像<b>克漏字</b>：把一張圖遮掉一大半，讓模型猜被遮住的地方。要猜得出來，就得真的看懂圖的結構。卷積網路的問題是「偷看」：卷積會從遮住區域的邊緣漏進資訊，所以 V2 改用只在看得見的地方計算的稀疏卷積。GRN 則像<b>相對評分</b>：每個通道的分數都除以全班平均，大家才拉得開差距，不會全部長得一樣。</span><span class="en">Pre-training is like a <b>cloze test</b>: hide most of an image and make the model guess the hidden parts; to guess, it must understand structure. ConvNets tend to "peek" across mask borders, so V2 uses sparse convolution that computes only where pixels are visible. GRN is like <b>grading on a curve</b>: each channel’s score is divided by the class average so channels spread out instead of all looking the same.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>NLP 的 BERT（遮字預測）與影像的 MAE（2021，遮 patch 重建）；稀疏卷積原本用在 3D 點雲；ConvNeXt V1。</span><span class="en"><b>Where it comes from:</b> BERT’s masked-word prediction in NLP and MAE (2021, masked patch reconstruction) in vision; sparse convolution from 3D point clouds; ConvNeXt V1.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：遮圖預訓練與 GRN</span><span class="en">Worked example: masked pre-training and GRN</span></div><div id="wk-v2"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">Masked Autoencoder（MAE，2021）遮住影像 75% 的 patch，讓 ViT 重建，這種自監督預訓練非常有效。但直接用在 ConvNeXt 上效果不好：卷積會「看到」被遮住區域的邊界，遮罩資訊混進來；而且作者發現 ConvNeXt 用 MAE 訓練時很多通道會變得幾乎一樣或完全不活躍（<b>特徵崩塌</b>）。</span><span class="en">MAE (2021) masks 75% of patches and has a ViT reconstruct them; this self-supervised pre-training is very effective. Applied naively to ConvNeXt it works poorly: convolutions leak information across mask borders, and the authors found many channels become redundant or dead under MAE training (<b>feature collapse</b>).</span></p>
+      <h3 class="bi"><span class="zh">做法</span><span class="en">How</span></h3>
+      <ul class="bi">
+        <li><span class="zh"><b>FCMAE</b>（全卷積 MAE）：遮住 60% 的區域，編碼器用<b>稀疏卷積</b>只在看得到的位置上計算，避免資訊從遮住的地方漏進來；解碼器只用一個輕量的 ConvNeXt 區塊。</span><span class="en"><b>FCMAE</b> (fully convolutional MAE): mask 60% of the image; the encoder uses <b>sparse convolution</b> that computes only on visible positions, so nothing leaks from masked areas; the decoder is a single light ConvNeXt block.</span></li>
+        <li><span class="zh"><b>GRN（Global Response Normalization）</b>：計算每個通道在整張特徵圖上的強度，除以所有通道的平均強度，讓通道之間互相比較、互相競爭，增加通道的多樣性。</span><span class="en"><b>GRN (Global Response Normalization)</b>: compute each channel's global strength, divide by the mean over channels, so channels compete and stay diverse.</span></li>
+      </ul>
+      <div class="fx">G_i = ‖X_i‖₂                # L2 norm over H×W, per channel i
+N_i = G_i / mean_j(G_j)
+Y_i = γ · (X_i · N_i) + β + X_i</div>
+      <p class="bi small"><span class="zh">γ、β 是可學的參數，初始為 0，所以一開始 GRN 等於什麼都不做。GRN 取代了 ConvNeXt V1 的 LayerScale。模型從 3.7M 參數的 Atto 到 650M 的 Huge，Huge 只用公開資料就達到 88.9% ImageNet top-1。</span><span class="en">γ and β are learnable and start at 0, so GRN begins as an identity. GRN replaces LayerScale from V1. Models range from Atto (3.7M params) to Huge (650M); Huge reaches 88.9% ImageNet top-1 with public data only.</span></p>
+    </div>
+    <div class="dg"><svg id="d-v2" viewBox="0 0 460 400" role="img" aria-label="FCMAE pipeline and ConvNeXt V2 block"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：GRN 怎麼讓通道互相競爭</span><span class="en">Demo: how GRN makes channels compete</span></h4>
+    <div class="ctl"><button class="btn" id="v2-new"><span class="il"><span class="zh">換一組通道</span><span class="en">New channels</span></span></button><button class="btn" id="v2-col"><span class="il"><span class="zh">模擬特徵崩塌</span><span class="en">Simulate collapse</span></span></button><label>γ <input type="range" id="v2-g" min="0" max="1" step="0.05" value="0.6"></label></div>
+    <div class="cols" style="gap:16px"><div><div class="small bi"><span class="zh">G：每個通道的全域強度（L2 範數）</span><span class="en">G: global strength per channel (L2 norm)</span></div><div class="bars" id="v2-gb"></div></div><div><div class="small bi"><span class="zh">輸出倍率 1 + γ·N（β = 0 時）</span><span class="en">Output scale 1 + γ·N (with β = 0)</span></div><div class="bars" id="v2-nb"></div></div></div>
+    <div class="out" id="v2-out"></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="metaformer" style="background:var(--paper)"><div class="wrap">
+  <div class="head"><h2>MetaFormer</h2><span class="yr">2022–2024</span><span class="paper">Yu et al. · MetaFormer Is Actually What You Need for Vision (CVPR 2022) · MetaFormer Baselines for Vision (TPAMI 2024)</span></div>
+  <p class="lead bi"><span class="zh">Transformer 強的關鍵也許不是注意力，而是整體的「框架」：token mixer + MLP + 殘差 + 正規化。把注意力換成最簡單的池化，效果依然很好。</span><span class="en">Maybe a Transformer's strength is not attention but its overall frame: token mixer + MLP + residuals + norms. Swap attention for plain pooling and it still works well.</span></p>
+  <div class="easy">
+    <div class="easy-h il"><span class="zh">白話版</span><span class="en">In plain words</span></div>
+    <p class="bi"><span class="zh">把一個區塊想成<b>開會</b>：第一步「大家互相交換意見」（token mixer），第二步「每個人回去整理自己的筆記」（channel MLP）。MetaFormer 發現，重要的是這個開會流程；至於第一步用什麼方式交換意見（全員自由發言＝注意力、只和隔壁討論＝池化、甚至不交流＝恆等），差別沒有想像中大。</span><span class="en">Think of a block as <b>a meeting</b>: step one, everyone exchanges views (token mixer); step two, each person tidies their own notes (channel MLP). MetaFormer finds the meeting format is what matters; how views are exchanged (open floor = attention, talk to neighbours = pooling, even no talking = identity) matters less than expected.</span></p>
+    <p class="bi root"><span class="zh"><b>它從哪裡來：</b>ViT（2020）的 Transformer 區塊；MLP-Mixer（2021）證明不用注意力也行；ConvNeXt 證明卷積也行。</span><span class="en"><b>Where it comes from:</b> ViT’s (2020) Transformer block; MLP-Mixer (2021) showed attention is not required; ConvNeXt showed convolution also works.</span></p>
+    <div class="mini"><div class="mini-h bi"><span class="zh">圖解範例：同一個框架，換不同的「交換意見」方式</span><span class="en">Worked example: one frame, different ways to exchange views</span></div><div id="wk-mf"></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="prose">
+      <h3 class="bi"><span class="zh">之前的問題</span><span class="en">The problem before</span></h3>
+      <p class="bi"><span class="zh">ViT 成功後，大家把功勞歸給自注意力，接著出現各種替代品：MLP-Mixer 用全連接混合 token，ConvNeXt 用卷積。它們都有效，那真正重要的是什麼？</span><span class="en">After ViT, credit went to self-attention; then alternatives appeared: MLP-Mixer mixes tokens with MLPs, ConvNeXt with convolutions. They all work, so what really matters?</span></p>
+      <h3 class="bi"><span class="zh">做法：把 token mixer 抽象化</span><span class="en">How: abstract the token mixer</span></h3>
+      <p class="bi"><span class="zh">MetaFormer 是一個通用區塊：先正規化，再用 <b>token mixer</b> 讓不同位置交換資訊，加回殘差；再正規化，用 <b>channel MLP</b> 在每個位置內混合通道，加回殘差。token mixer 可以是任何東西。</span><span class="en">MetaFormer is a general block: norm, then a <b>token mixer</b> exchanges information across positions, plus residual; norm again, a <b>channel MLP</b> mixes channels at each position, plus residual. The token mixer can be anything.</span></p>
+      <div class="fx">X = X + TokenMixer(Norm(X))
+X = X + MLP(Norm(X))</div>
+      <ul class="bi">
+        <li><span class="zh"><b>PoolFormer</b>（2022）：token mixer 只是 3×3 平均池化減去輸入，沒有任何可學參數，仍達到 82.1% ImageNet top-1，超過參數更多的 DeiT-B 和 ResMLP-B24。</span><span class="en"><b>PoolFormer</b> (2022): the mixer is just 3×3 average pooling minus the input, with no learnable parameters, yet reaches 82.1% top-1, beating the larger DeiT-B and ResMLP-B24.</span></li>
+        <li><span class="zh"><b>MetaFormer Baselines</b>（2024）：IdentityFormer（不混合，恆等映射）超過 80%；RandFormer（隨機固定的混合）超過 81%；ConvFormer（可分離卷積）勝過 ConvNeXt；CAFormer（前段卷積、後段注意力）在 224×224、不用額外資料下達到 85.5%。</span><span class="en"><b>MetaFormer Baselines</b> (2024): IdentityFormer (no mixing) exceeds 80%; RandFormer (fixed random mixing) exceeds 81%; ConvFormer (separable conv) beats ConvNeXt; CAFormer (conv early, attention late) reaches 85.5% at 224×224 without extra data.</span></li>
+      </ul>
+    </div>
+    <div class="dg"><svg id="d-mf" viewBox="0 0 440 400" role="img" aria-label="MetaFormer general block"></svg></div>
+  </div>
+  <div class="demo">
+    <h4 class="bi"><span class="zh">示範：換不同的 token mixer，看中間的 token 從哪些位置拿資訊</span><span class="en">Demo: swap the token mixer and see where the centre token gathers information</span></h4>
+    <div class="ctl" id="mf-pick"></div>
+    <div class="cols" style="gap:16px"><div id="mf-grid" class="erf" style="max-width:300px"></div><div class="out" id="mf-out"></div></div>
+    <p class="small bi"><span class="zh">點格子可以換中心 token。顏色越深代表權重越大；注意力和隨機混合的權重是示意值。</span><span class="en">Click a cell to move the centre token. Darker means larger weight; attention and random weights are illustrative.</span></p>
+  </div>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+  <h2 class="bi"><span class="zh">八個設計一次比較</span><span class="en">All eight side by side</span></h2>
+  <div class="tbl"><table class="stack"><thead><tr><th class="il"><span class="zh">設計</span><span class="en">Design</span></th><th class="il"><span class="zh">年份</span><span class="en">Year</span></th><th class="il"><span class="zh">解決的問題</span><span class="en">Problem</span></th><th class="il"><span class="zh">核心改變</span><span class="en">Key change</span></th><th class="il"><span class="zh">類型</span><span class="en">Type</span></th></tr></thead><tbody id="cmp"></tbody></table></div>
+  <h3 class="bi"><span class="zh">常見誤解</span><span class="en">Common misconceptions</span></h3>
+  <div class="tbl"><table class="stack"><thead><tr><th class="il"><span class="zh">容易誤解的說法</span><span class="en">Misconception</span></th><th class="il"><span class="zh">正確理解</span><span class="en">What is true</span></th></tr></thead><tbody id="mis"></tbody></table></div>
+</div></section>
+
+<style>
+.q{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q .opts{display:grid;gap:6px;margin-top:8px}
+.q .opt{text-align:left;font:inherit;font-size:15px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.q .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--paper))}
+.q .opt.no{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 14%,var(--paper))}
+.q .ex{margin-top:8px;font-size:14.5px;color:var(--muted)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1px solid var(--rule)}
+footer li{margin:3px 0}
+</style>
+<section class="band" id="quiz" style="background:var(--paper);border-top:1px solid var(--rule)"><div class="wrap">
+  <h2 class="bi"><span class="zh">自我測驗</span><span class="en">Quick quiz</span></h2>
+  <div id="qz"></div>
+  <p class="out" id="qs"></p>
+</div></section>
+
+<footer><div class="wrap">
+  <p class="bi"><span class="zh">論文（點標題開啟 arXiv）：</span><span class="en">Papers (titles open arXiv):</span></p>
+  <ul>
+    <li><a href="https://arxiv.org/abs/1709.01507">Squeeze-and-Excitation Networks</a> (SENet, 2017)</li>
+    <li><a href="https://arxiv.org/abs/2004.08955">ResNeSt: Split-Attention Networks</a> (2020)</li>
+    <li><a href="https://arxiv.org/abs/2003.13678">Designing Network Design Spaces</a> (RegNet, 2020)</li>
+    <li><a href="https://arxiv.org/abs/2101.03697">RepVGG: Making VGG-style ConvNets Great Again</a> (2021)</li>
+    <li><a href="https://arxiv.org/abs/2203.06717">Scaling Up Your Kernels to 31x31: Revisiting Large Kernel Design in CNNs</a> (RepLKNet, 2022)</li>
+    <li><a href="https://arxiv.org/abs/2201.03545">A ConvNet for the 2020s</a> (ConvNeXt, 2022)</li>
+    <li><a href="https://arxiv.org/abs/2301.00808">ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders</a> (2023)</li>
+    <li><a href="https://arxiv.org/abs/2111.11418">MetaFormer Is Actually What You Need for Vision</a> (2022) · <a href="https://arxiv.org/abs/2210.13452">MetaFormer Baselines for Vision</a> (2024)</li>
+  </ul>
+  <p class="bi"><span class="zh">準確率數字取自各論文；互動示範中標明「示意」的數字是為了說明而設定的。</span><span class="en">Accuracy figures come from the papers; numbers marked illustrative in the demos are made up for explanation.</span></p>
+</div></footer>
+
+<footer class="ls-foot" aria-label="Author and license">
+  <p class="bi"><span class="zh"><b>作者：<a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> ｜ 由 Claude 協助產生分享，作者審閱分享。</span><span class="en"><b>Author: <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a></b> | Created with Claude's help; reviewed and shared by the author.</span></p>
+  <p class="bi"><span class="zh">內容採 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權：歡迎使用、轉載與改作，請標示作者 iamkylee@gmail.com 並附上出處連結 <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>，若有修改請註明。頁面中的程式碼採 MIT 授權。</span><span class="en">Content is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: use, share and adapt with credit to iamkylee@gmail.com and a link to <a href="https://iamkylee.github.io/learning-space/">https://iamkylee.github.io/learning-space/</a>, noting any changes. Code on this page is MIT-licensed.</span></p>
+  <p class="bi"><span class="zh">文中介紹的論文、架構與圖示概念，版權屬原作者，不在上述授權範圍內；各節附原論文連結。架構圖與示範為作者以 Claude 協助重新繪製的說明用示意，數字與細節請以原論文為準。</span><span class="en">The papers, architectures and ideas described belong to their original authors and are not covered by the license above; each section links the original paper. Diagrams and demos are explanatory sketches redrawn with Claude's help; please rely on the original papers for exact figures and details.</span></p>
+  <p class="bi"><span class="zh">需要引用或授權相關問題，請聯絡 <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>。發現錯誤歡迎到 <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a> 回報。</span><span class="en">For citation or licensing questions, contact <a href="mailto:iamkylee@gmail.com">iamkylee@gmail.com</a>. Corrections welcome via <a href="https://github.com/iamkylee/learning-space/issues" target="_blank" rel="noopener">GitHub Issues</a>.</span></p>
+  <p><a href="../index.html">← 回到「學習空間」目錄 Back to Learning Space</a></p>
+</footer>
+<script>
+{
+const $ = s => document.querySelector(s);
+const T = (zh, en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
+const root = document.documentElement;
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+
+/* ---------- 語言與主題 ---------- */
+function setLang(l){ root.dataset.lang = l; document.querySelectorAll('[data-lang]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b.dataset.lang === l); }); store('cnn18-lang', l); }
+function setTheme(t){ if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t; document.querySelectorAll('button[data-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === t)); store('cnn18-theme', t); }
+document.querySelectorAll('button[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.querySelectorAll('button[data-theme]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+setLang(store('cnn18-lang') || 'both'); setTheme(store('cnn18-theme') || 'auto');
+
+/* ---------- SVG 小工具 ---------- */
+const esc = s => String(s);
+function bx(x, y, w, h, t, cls = '', sub = ''){ return `<g class="b ${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><text x="${x + w/2}" y="${y + h/2 + (sub ? -1 : 4.5)}" text-anchor="middle">${esc(t)}</text>${sub ? `<text x="${x + w/2}" y="${y + h/2 + 13}" text-anchor="middle" class="sub">${esc(sub)}</text>` : ''}</g>`; }
+function ar(x1, y1, x2, y2, cls = ''){ const a = Math.atan2(y2 - y1, x2 - x1), h = 7; return `<path class="ar ${cls}" d="M${x1},${y1} L${x2},${y2}"/><path class="ar ${cls}" style="fill:var(--${cls ? 'pink' : 'muted'});stroke:none" d="M${x2},${y2} L${x2 - h*Math.cos(a - .45)},${y2 - h*Math.sin(a - .45)} L${x2 - h*Math.cos(a + .45)},${y2 - h*Math.sin(a + .45)}Z"/>`; }
+function pl(pts, cls = ''){ return `<path class="ar ${cls}" d="M${pts.map(p => p.join(',')).join(' L')}"/>`; }
+function ttl(x, y, t){ return `<text x="${x}" y="${y}" class="ttl" text-anchor="middle">${t}</text>`; }
+function col(x, w, y0, items, gap = 14){ // 垂直堆疊，回傳 svg 與每個方塊的位置
+  let y = y0, s = '', pos = [];
+  items.forEach((it, i) => { const h = it.h || 34; s += bx(x, y, w, h, it.t, it.c || '', it.s || ''); pos.push([y, h]); if (i < items.length - 1) s += ar(x + w/2, y + h, x + w/2, y + h + gap - 1); y += h + gap; });
+  return {s, pos, end:y - gap};
+}
+function skip(x, xr, y1, y2){ return pl([[x, y1], [xr, y1], [xr, y2], [x, y2]]) + ar(xr, y2, x + 1, y2); }
+
+/* 譜系圖 */
+(function(){
+  const N = [
+    {id:'resnet', t:'ResNet', y:'2015', x:20, yy:180},
+    {id:'resnext', t:'ResNeXt', y:'2017', x:150, yy:60},
+    {id:'senet', t:'SENet', y:'2017', x:150, yy:180, k:1},
+    {id:'sknet', t:'SKNet', y:'2019', x:280, yy:60},
+    {id:'resnest', t:'ResNeSt', y:'2020', x:410, yy:60, k:1},
+    {id:'regnet', t:'RegNet', y:'2020', x:280, yy:180, k:1},
+    {id:'repvgg', t:'RepVGG', y:'2021', x:150, yy:300, k:1},
+    {id:'replknet', t:'RepLKNet', y:'2022', x:280, yy:300, k:1},
+    {id:'vit', t:'ViT / Swin', y:'2020–21', x:410, yy:180},
+    {id:'convnext', t:'ConvNeXt', y:'2022', x:410, yy:300, k:1},
+    {id:'convnextv2', t:'ConvNeXt V2', y:'2023', x:530, yy:300, k:1, w:100},
+    {id:'metaformer', t:'MetaFormer', y:'2022–24', x:530, yy:180, k:1, w:100}
+  ];
+  const E = [['resnet','resnext'],['resnet','senet'],['resnext','sknet'],['sknet','resnest'],['senet','resnest'],['senet','regnet'],['resnet','repvgg'],['repvgg','replknet'],['resnet','regnet'],['vit','convnext'],['replknet','convnext'],['convnext','convnextv2'],['vit','metaformer']];
+  const W = 110, H = 46, g = id => N.find(n => n.id === id);
+  let s = '';
+  E.forEach(([a, b]) => { const A = g(a), B = g(b), aw = A.w || W; const x1 = A.x + aw, y1 = A.yy + H/2, x2 = B.x, y2 = B.yy + H/2; s += `<path class="ln" d="M${x1},${y1} C${(x1 + x2)/2},${y1} ${(x1 + x2)/2},${y2} ${x2},${y2}"/>`; });
+  N.forEach(n => { const w = n.w || W; s += `<g class="nd ${n.k ? 'key' : ''}" ${n.k ? `tabindex="0" data-go="${n.id}"` : ''}><rect x="${n.x}" y="${n.yy}" width="${w}" height="${H}" rx="9"/><text x="${n.x + w/2}" y="${n.yy + 20}" text-anchor="middle">${n.t}</text><text class="yr" x="${n.x + w/2}" y="${n.yy + 36}" text-anchor="middle">${n.y}</text></g>`; });
+  s += `<text class="tag" x="150" y="36">attention · groups</text><text class="tag" x="150" y="380">re-parameterization · large kernels</text><text class="tag" x="410" y="160">Transformer era</text>`;
+  const svg = $('#lineage'); svg.innerHTML = s;
+  svg.querySelectorAll('[data-go]').forEach(n => { const go = () => document.getElementById(n.dataset.go).scrollIntoView({behavior:'smooth'}); n.addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
+})();
+
+/* SENet 圖 */
+(function(){
+  let s = ttl(105, 18, 'ResNet block') + ttl(325, 18, 'SE block');
+  const a = col(40, 130, 34, [{t:'X  (H×W×C)'}, {t:'Conv 1×1'}, {t:'Conv 3×3'}, {t:'Conv 1×1'}, {t:'⊕ add', c:'op'}], 18);
+  s += a.s + skip(170, 190, a.pos[0][0] + 17, a.pos[4][0] + 17);
+  const b = col(250, 150, 34, [{t:'Residual branch', s:'1×1 · 3×3 · 1×1'}, {t:'Global avg pool', s:'H×W×C → 1×1×C', c:'hi'}, {t:'FC  C → C/r', c:'hi', s:'+ ReLU'}, {t:'FC  C/r → C', c:'hi', s:'+ sigmoid'}, {t:'⊗ scale channels', c:'hi'}, {t:'⊕ add', c:'op'}], 14);
+  s += b.s + pl([[400, b.pos[0][0] + 22], [425, b.pos[0][0] + 22], [425, b.pos[4][0] + 17]], '') + ar(425, b.pos[4][0] + 17, 401, b.pos[4][0] + 17);
+  s += `<text class="sub" x="430" y="${b.pos[2][0] + 20}" text-anchor="end">X</text>`;
+  $('#d-se').innerHTML = s;
+})();
+(function(){
+  const CH = ['edge', 'fur texture', 'eye shape', 'sky blue', 'grass', 'water'];
+  const IMG = {cat:{n:T('貓', 'Cat'), z:[.7, .95, .85, .15, .25, .1]}, sky:{n:T('海邊天空', 'Beach sky'), z:[.35, .1, .05, .95, .2, .85]}, field:{n:T('草地', 'Meadow'), z:[.5, .3, .1, .45, .95, .15]}};
+  const W1 = CH.map((_, i) => CH.map((_, j) => (i === j ? 2.6 : -.35))); // 示意：每個通道主要看自己，略抑制其他
+  let cur = 'cat';
+  $('#se-img').innerHTML = Object.keys(IMG).map(k => `<button class="btn" data-k="${k}" aria-pressed="${k === cur}">${IMG[k].n}</button>`).join('');
+  $('#se-img').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; $('#se-img').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  ['#se-c', '#se-r'].forEach(id => $(id).addEventListener('input', draw));
+  function draw(){
+    const z = IMG[cur].z, h = W1.map(r => Math.max(0, r.reduce((s, w, j) => s + w*z[j], 0) - .6)), s = h.map(v => 1/(1 + Math.exp(-(v*2.2 - 1.4))));
+    const mx = s.indexOf(Math.max(...s));
+    $('#se-z').innerHTML = z.map((v, i) => `<div class="bar"><span>${CH[i]}</span><span class="t"><i style="width:${v*100}%"></i></span><span class="v">${v.toFixed(2)}</span></div>`).join('');
+    $('#se-s').innerHTML = s.map((v, i) => `<div class="bar ${i === mx ? 'hi' : ''}"><span>${CH[i]}</span><span class="t"><i style="width:${v*100}%"></i></span><span class="v">${v.toFixed(2)}</span></div>`).join('');
+    const C = +$('#se-c').value, r = +$('#se-r').value, p = 2*C*C/r;
+    $('#se-out').innerHTML = `C = ${C}, r = ${r}：${T('SE 額外參數', 'extra SE params')} 2C²/r = <b>${p.toLocaleString()}</b>　·　${T('同一層 3×3 卷積的參數', 'params of a 3×3 conv at this width')} 9C² = ${(9*C*C).toLocaleString()}（${T('約', 'about')} ${(p/(9*C*C)*100).toFixed(1)}%）`;
+  }
+  draw();
+})();
+
+/* ResNeSt 圖 */
+function drawRS(K, R){
+  const W = 460, top = 30; let s = ttl(230, 18, `Split-Attention block (K = ${K}, R = ${R})`);
+  s += bx(170, top, 120, 30, 'Input  X');
+  const gw = Math.min(96, (W - 40)/K - 12), gx = i => 20 + i*((W - 40)/K) + ((W - 40)/K - gw)/2;
+  for (let k = 0; k < K; k++){
+    const x = gx(k); s += ar(230, top + 30, x + gw/2, top + 58);
+    s += `<rect x="${x - 4}" y="${top + 60}" width="${gw + 8}" height="232" rx="9" style="fill:none;stroke:var(--rule);stroke-dasharray:4 3"/><text class="sub" x="${x + gw/2}" y="${top + 74}" text-anchor="middle">group ${k + 1}</text>`;
+    const sw = Math.max(14, (gw - (R - 1)*4)/R);
+    for (let r = 0; r < R; r++){ const xx = x + r*(sw + 4); s += `<g class="b"><rect x="${xx}" y="${top + 82}" width="${sw}" height="40" rx="5"/></g>`; s += ar(xx + sw/2, top + 122, x + gw/2, top + 140); }
+    s += `<text class="sub" x="${x + gw/2}" y="${top + 105}" text-anchor="middle" style="font-size:11px">${R > 1 ? R + ' splits' : 'conv'}</text>`;
+    s += bx(x, top + 142, gw, 28, R > 1 ? 'Σ · GAP · FC' : 'GAP · FC', R > 1 || K === 1 ? 'hi' : '');
+    s += ar(x + gw/2, top + 170, x + gw/2, top + 184);
+    s += bx(x, top + 186, gw, 28, R > 1 ? 'r-softmax' : 'sigmoid', R > 1 || K === 1 ? 'hi' : '');
+    s += ar(x + gw/2, top + 214, x + gw/2, top + 228);
+    s += bx(x, top + 230, gw, 28, R > 1 ? 'weighted Σ' : '⊗ scale', 'op');
+    s += ar(x + gw/2, top + 292, 230, top + 312);
+  }
+  s += bx(150, top + 314, 160, 30, 'Concat → Conv 1×1');
+  s += ar(230, top + 344, 230, top + 356) + bx(185, top + 358, 90, 26, '⊕ add', 'op');
+  $('#d-rs').innerHTML = s;
+}
+(function(){
+  function up(){
+    const K = +$('#rs-k').value, R = +$('#rs-r').value; drawRS(K, R);
+    let who;
+    if (K === 1 && R === 1) who = T('接近 <b>SENet</b>：沒有分組、沒有分支選擇，只剩通道注意力。', 'Close to <b>SENet</b>: no groups, no branch choice, just channel attention.');
+    else if (R === 1) who = T('接近 <b>ResNeXt + SE</b>：有分組，但每組只有一條路，沒有東西可選。', 'Close to <b>ResNeXt + SE</b>: grouped, but one path per group, nothing to choose between.');
+    else if (K === 1 && R === 2) who = T('接近 <b>SKNet</b>：在兩條分支之間用 softmax 做選擇。', 'Close to <b>SKNet</b>: a softmax chooses between two branches.');
+    else who = T(`完整的 <b>ResNeSt</b>：${K} 組 × ${R} 個分支 = ${K*R} 條特徵路徑，每組各自在 ${R} 個分支間做注意力。ResNeSt-50 的預設是 K = 1、R = 2。`, `Full <b>ResNeSt</b>: ${K} groups × ${R} splits = ${K*R} feature paths; each group attends over its ${R} splits. ResNeSt-50 defaults to K = 1, R = 2.`);
+    $('#rs-out').innerHTML = who;
+  }
+  ['#rs-k', '#rs-r'].forEach(id => $(id).addEventListener('input', up)); up();
+})();
+
+/* RegNet 圖 */
+(function(){
+  let s = ttl(220, 20, 'Design space → RegNet');
+  const L = [['AnyNetX', 'free depth / width / b / g per stage', 400], ['shared b, shared g', 'fewer degrees of freedom', 330], ['w_i+1 ≥ w_i, d_i+1 ≥ d_i', 'widths & depths increase', 260], ['RegNet', 'linear width rule: d, w₀, w_a, w_m', 190]];
+  L.forEach(([t, sub, w], i) => { const x = 220 - w/2, y = 34 + i*72; s += bx(x, y, w, 52, t, i === 3 ? 'hi' : '', sub); if (i < 3) s += ar(220, y + 52, 220, y + 71); });
+  s += `<text class="sub" x="12" y="320">each step: sample models → compare error EDF → keep if not worse</text>`;
+  $('#d-rg').innerHTML = s;
+})();
+(function(){
+  const ids = ['#rg-d', '#rg-w0', '#rg-wa', '#rg-wm'];
+  function up(){
+    const d = +$('#rg-d').value, w0 = +$('#rg-w0').value, wa = +$('#rg-wa').value, wm = +$('#rg-wm').value;
+    const ws = [];
+    for (let j = 0; j < d; j++){ const u = w0 + wa*j, sj = Math.round(Math.log(u/w0)/Math.log(wm)); ws.push(Math.max(8, Math.round(w0*Math.pow(wm, sj)/8)*8)); }
+    const stages = []; ws.forEach(w => { const l = stages[stages.length - 1]; if (l && l.w === w) l.n++; else stages.push({w, n:1}); });
+    const mx = Math.max(...ws, w0 + wa*(d - 1));
+    $('#rg-bars').innerHTML = ws.map((w, j) => { const u = w0 + wa*j; return `<div class="bar"><span>block ${j + 1}</span><span class="t" style="position:relative"><i style="width:${w/mx*100}%"></i><b style="position:absolute;left:${u/mx*100}%;top:0;bottom:0;width:2px;background:var(--pink)"></b></span><span class="v">${w}</span></div>`; }).join('');
+    $('#rg-out').innerHTML = `${T('藍色長條：量化後的寬度 w_j；粉紅線：量化前的直線 u_j = w₀ + w_a·j。', 'Blue bars: quantized widths w_j; pink line: the raw line u_j = w₀ + w_a·j.')}<br><br>${T('寬度相同的連續區塊合成一個階段：', 'Consecutive equal widths form stages:')}<br>${stages.map((st, i) => `${T('階段', 'stage')} ${i + 1}：${st.n} × ${st.w}`).join('<br>')}<br><br>${T(`共 ${stages.length} 個階段。RegNet 只用 d、w₀、w_a、w_m（再加上分組寬度 g、瓶頸比例 b）就描述一整個網路，不用逐層手動設定。`, `${stages.length} stages. RegNet describes a whole network with d, w₀, w_a, w_m (plus group width g and bottleneck ratio b) instead of hand-setting every layer.`)}`;
+  }
+  ids.forEach(id => $(id).addEventListener('input', up)); up();
+})();
+
+/* RepVGG 圖 */
+(function(){
+  let s = ttl(130, 18, 'Training') + ttl(370, 18, 'Inference');
+  s += bx(70, 32, 120, 30, 'Input');
+  [[10, 'Conv 3×3', 'BN'], [95, 'Conv 1×1', 'BN'], [180, 'Identity', 'BN']].forEach(([x, t, sub]) => { s += ar(130, 62, x + 35, 96) + bx(x, 98, 70, 44, t, 'hi', sub) + ar(x + 35, 142, 130, 196); });
+  s += bx(85, 198, 90, 30, '⊕ add', 'op') + ar(130, 228, 130, 246) + bx(85, 248, 90, 30, 'ReLU');
+  s += `<text class="sub" x="130" y="310" text-anchor="middle">3 branches (multi-branch, easy to train)</text>`;
+  s += ar(262, 150, 300, 150, 'hi') + `<text class="sub" x="281" y="140" text-anchor="middle">merge</text>`;
+  const c = col(320, 100, 32, [{t:'Input'}, {t:'Conv 3×3', c:'hi', s:'one fused kernel', h:44}, {t:'ReLU'}], 26);
+  s += c.s + `<text class="sub" x="370" y="310" text-anchor="middle">plain VGG-style (fast)</text>`;
+  s += `<text class="sub" x="230" y="350" text-anchor="middle">W = W₃ₓ₃ + pad(W₁ₓ₁) + I₃ₓ₃  (after folding each BN)</text>`;
+  $('#d-rv').innerHTML = s;
+})();
+(function(){
+  let seed = 3;
+  const rnd = () => { seed = (seed*9301 + 49297) % 233280; return seed/233280; };
+  const ri = (a, b) => Math.floor(a + rnd()*(b - a + 1));
+  function conv(X, K){ const n = X.length, o = []; for (let i = 0; i < n; i++){ o.push([]); for (let j = 0; j < n; j++){ let s = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++){ const y = i + a, x = j + b; if (y >= 0 && y < n && x >= 0 && x < n) s += X[y][x]*K[a + 1][b + 1]; } o[i].push(s); } } return o; }
+  const mat = (M, hl) => `<table style="width:auto;font-size:13px">${M.map((r, i) => `<tr>${r.map((v, j) => `<td class="n" style="padding:3px 7px;${hl && i === 1 && j === 1 ? 'background:color-mix(in srgb,var(--pink) 18%,transparent)' : ''}">${v}</td>`).join('')}</tr>`).join('')}</table>`;
+  function up(){
+    const X = Array.from({length:4}, () => Array.from({length:4}, () => ri(-3, 4)));
+    const K3 = Array.from({length:3}, () => Array.from({length:3}, () => ri(-2, 2))), k1 = ri(-2, 3);
+    const K1 = [[0, 0, 0], [0, k1, 0], [0, 0, 0]], I = [[0, 0, 0], [0, 1, 0], [0, 0, 0]];
+    const KF = K3.map((r, i) => r.map((v, j) => v + K1[i][j] + I[i][j]));
+    const a = conv(X, K3), b = X.map(r => r.map(v => v*k1)), yT = a.map((r, i) => r.map((v, j) => v + b[i][j] + X[i][j])), yI = conv(X, KF);
+    const diff = Math.max(...yT.flat().map((v, i) => Math.abs(v - yI.flat()[i])));
+    $('#rv-grid').innerHTML = `<div class="card"><h4>${T('輸入 X（4×4）', 'Input X (4×4)')}</h4>${mat(X)}</div><div class="card"><h4>${T('分支 1：3×3 卷積核', 'Branch 1: 3×3 kernel')}</h4>${mat(K3)}</div><div class="card"><h4>${T(`分支 2：1×1 = ${k1}，補成 3×3`, `Branch 2: 1×1 = ${k1}, padded to 3×3`)}</h4>${mat(K1, 1)}</div><div class="card"><h4>${T('分支 3：恆等 = 中心為 1', 'Branch 3: identity = centre 1')}</h4>${mat(I, 1)}</div><div class="card"><h4>${T('合併後的卷積核', 'Fused kernel')}</h4>${mat(KF, 1)}</div><div class="card"><h4>${T('兩種算法的輸出', 'Outputs of both')}</h4>${mat(yT)}<div class="small">${T('三分支相加 = 合併後一次卷積', 'three branches = one fused conv')}</div></div>`;
+    $('#rv-out').innerHTML = diff === 0 ? T('✓ 兩種算法的輸出完全相同（最大差異 0）。推論時只需要一次 3×3 卷積。', '✓ Both outputs are identical (max difference 0). Inference needs only one 3×3 conv.') : T(`差異 ${diff}`, `difference ${diff}`);
+  }
+  $('#rv-new').addEventListener('click', () => { seed += 17; up(); }); up();
+})();
+
+/* RepLKNet 圖 */
+(function(){
+  let s = ttl(220, 18, 'RepLKNet block');
+  const c = col(120, 200, 32, [{t:'Input'}, {t:'BN · Conv 1×1'}, {t:'DW Conv 31×31', c:'hi', s:'+ parallel DW 5×5 (merged at inference)', h:46}, {t:'Conv 1×1'}, {t:'⊕ add', c:'op'}, {t:'ConvFFN', s:'BN · 1×1 · GELU · 1×1  + shortcut', h:44}], 14);
+  s += c.s + skip(320, 345, c.pos[0][0] + 17, c.pos[4][0] + 17);
+  s += `<text class="sub" x="12" y="350">large depthwise kernel ≈ a "conv version" of a big attention window</text>`;
+  $('#d-lk').innerHTML = s;
+})();
+(function(){
+  const N = 31;
+  function grid(el, f){ el.style.gridTemplateColumns = `repeat(${N},1fr)`; let h = ''; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){ const v = f(i - 15, j - 15); h += `<i style="background:${v > 0 ? `color-mix(in srgb,var(--pink) ${Math.round(v*100)}%,var(--soft))` : 'var(--soft)'}"></i>`; } el.innerHTML = h; }
+  function up(){
+    const k = +$('#lk-k').value, r = (k - 1)/2, n = r, sig = Math.max(.8, Math.sqrt(n)*1.0);
+    grid($('#lk-a'), (y, x) => Math.abs(y) <= r && Math.abs(x) <= r ? Math.exp(-(x*x + y*y)/(2*sig*sig)) : 0);
+    grid($('#lk-b'), (y, x) => Math.abs(y) <= r && Math.abs(x) <= r ? .35 + .65*Math.exp(-(x*x + y*y)/(2*(r*1.4)**2)) : 0);
+    $('#lk-out').innerHTML = `k = ${k}：${T(`疊 ${n} 層 3×3 才有同樣的理論感受野（${k}×${k}）`, `${n} stacked 3×3 layers give the same theoretical field (${k}×${k})`)}。<br>${T('每個通道的 depthwise 權重：', 'Depthwise weights per channel:')} ${n} × 9 = ${n*9}　vs　${k}² = ${k*k}。<br>${T(`但疊 ${n} 層的有效感受野只隨 √${n} ≈ ${Math.sqrt(n).toFixed(1)} 成長，主要集中在中央；一層大卷積核從一開始就能直接用到整個窗口。`, `But the effective field of ${n} stacked layers grows only like √${n} ≈ ${Math.sqrt(n).toFixed(1)}, concentrated at the centre; one large kernel uses the whole window directly.`)}`;
+  }
+  $('#lk-k').addEventListener('input', up); up();
+})();
+
+/* ConvNeXt 圖 */
+(function(){
+  let s = ttl(115, 18, 'ResNet bottleneck') + ttl(345, 18, 'ConvNeXt block');
+  const a = col(45, 140, 32, [{t:'Conv 1×1, 256→64', s:'BN · ReLU', h:40}, {t:'Conv 3×3, 64', s:'BN · ReLU', h:40}, {t:'Conv 1×1, 64→256', s:'BN', h:40}, {t:'⊕ add → ReLU', c:'op'}], 22);
+  s += a.s + skip(185, 205, a.pos[0][0] + 8, a.pos[3][0] + 17);
+  const b = col(270, 150, 32, [{t:'DW Conv 7×7, 96', c:'hi', h:40, s:'large kernel, first'}, {t:'LayerNorm', c:'hi'}, {t:'Conv 1×1, 96→384', s:'inverted bottleneck ×4', h:40, c:'hi'}, {t:'GELU', c:'hi'}, {t:'Conv 1×1, 384→96', h:34}, {t:'⊕ add', c:'op'}], 14);
+  s += b.s + skip(420, 440, b.pos[0][0] + 8, b.pos[5][0] + 17);
+  s += `<text class="sub" x="230" y="364" text-anchor="middle">one norm and one activation per block</text><text class="sub" x="230" y="378" text-anchor="middle">separate downsampling layers between stages</text>`;
+  $('#d-cn').innerHTML = s;
+})();
+(function(){
+  const S = [
+    ['ResNet-50', 76.1, 'ResNet-50（原始訓練）', 'ResNet-50 (original recipe)'],
+    ['training', 78.8, '現代訓練方法', 'Modern training recipe'],
+    ['stage ratio', 79.4, '階段比例 3:3:9:3', 'Stage ratio 3:3:9:3'],
+    ['patchify', 79.5, 'Patchify stem（4×4, stride 4）', 'Patchify stem (4×4, stride 4)'],
+    ['depthwise', 78.3, '改用 depthwise 卷積', 'Depthwise conv'],
+    ['width 96', 80.5, '寬度加到 96', 'Width up to 96'],
+    ['inverted', 80.6, '倒置瓶頸', 'Inverted bottleneck'],
+    ['move up', 79.9, 'depthwise 移到最前面', 'Move depthwise conv up'],
+    ['kernel 7', 80.6, '卷積核 7×7', 'Kernel 7×7'],
+    ['GELU', 80.6, 'ReLU → GELU', 'ReLU → GELU'],
+    ['fewer act.', 81.3, '更少激活函數', 'Fewer activations'],
+    ['fewer norms', 81.4, '更少正規化層', 'Fewer norms'],
+    ['BN → LN', 81.5, 'BN → LN', 'BN → LN'],
+    ['downsample', 82.0, '獨立下採樣層 → ConvNeXt-T', 'Separate downsampling → ConvNeXt-T']
+  ];
+  let k = S.length - 1;
+  function up(){
+    const lo = 75, hi = 83, X = v => (v - lo)/(hi - lo)*100;
+    $('#cn-bars').innerHTML = S.map((st, i) => `<div class="bar ${i === k ? 'hi' : ''}" style="${i > k ? 'opacity:.3' : ''}"><span>${T(st[2], st[3])}</span><span class="t" style="position:relative"><i style="width:${X(st[1])}%"></i><b style="position:absolute;left:${X(81.3)}%;top:-2px;bottom:-2px;border-left:2px dashed var(--muted)"></b></span><span class="v">${st[1].toFixed(1)}</span></div>`).join('');
+    const d = k ? S[k][1] - S[k - 1][1] : 0;
+    $('#cn-step').innerHTML = `${k + 1} / ${S.length}　${T(S[k][2], S[k][3])}　${k ? `<b style="color:var(--${d >= 0 ? 'green' : 'pink'})">${d >= 0 ? '+' : ''}${d.toFixed(1)}</b>` : ''}`;
+  }
+  $('#cn-prev').addEventListener('click', () => { k = Math.max(0, k - 1); up(); });
+  $('#cn-next').addEventListener('click', () => { k = Math.min(S.length - 1, k + 1); up(); });
+  up();
+})();
+
+/* ConvNeXt V2 圖 */
+(function(){
+  let s = ttl(230, 18, 'FCMAE pre-training');
+  s += bx(10, 34, 88, 44, 'Image') + ar(98, 56, 114, 56) + bx(116, 34, 88, 44, 'Mask 60%', 'hi') + ar(204, 56, 220, 56) + bx(222, 34, 112, 44, 'Sparse conv', 'hi', 'ConvNeXt encoder') + ar(334, 56, 350, 56) + bx(352, 34, 98, 44, 'Decoder', '', '1 ConvNeXt block');
+  s += `<text class="sub" x="230" y="96" text-anchor="middle">reconstruct masked pixels · loss only on masked area</text>`;
+  s += ttl(230, 128, 'ConvNeXt V2 block');
+  const c = col(150, 160, 140, [{t:'DW Conv 7×7'}, {t:'LayerNorm'}, {t:'Conv 1×1, ×4'}, {t:'GELU'}, {t:'GRN', c:'hi', s:'global response norm'}, {t:'Conv 1×1'}], 10);
+  s += c.s;
+  $('#d-v2').innerHTML = s;
+})();
+(function(){
+  let seed = 7, collapse = false;
+  const rnd = () => { seed = (seed*9301 + 49297) % 233280; return seed/233280; };
+  let G = [];
+  function gen(){ G = Array.from({length:8}, () => collapse ? 1 + rnd()*.08 : .3 + rnd()*1.7); }
+  function up(){
+    const g = +$('#v2-g').value, m = G.reduce((a, b) => a + b, 0)/G.length, N = G.map(v => v/m), sc = N.map(n => 1 + g*n), mx = Math.max(...G), ms = Math.max(...sc);
+    $('#v2-gb').innerHTML = G.map((v, i) => `<div class="bar"><span>ch ${i + 1}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${v.toFixed(2)}</span></div>`).join('');
+    $('#v2-nb').innerHTML = sc.map((v, i) => `<div class="bar ${N[i] > 1.2 ? 'hi' : ''}"><span>N = ${N[i].toFixed(2)}</span><span class="t"><i style="width:${v/ms*100}%"></i></span><span class="v">×${v.toFixed(2)}</span></div>`).join('');
+    const spread = Math.max(...sc)/Math.min(...sc);
+    $('#v2-out').innerHTML = collapse ? T(`崩塌時各通道強度幾乎一樣，N 都接近 1，最大與最小倍率只差 ${spread.toFixed(2)} 倍。GRN 本身無法憑空製造差異，但訓練時它的正規化會讓梯度鼓勵通道分化，論文觀察到加了 GRN 後崩塌明顯減少。`, `When collapsed, every channel has nearly equal strength, N ≈ 1, and the scales differ only ${spread.toFixed(2)}×. GRN cannot invent differences by itself, but during training its normalization pushes channels apart; the paper observes far less collapse with GRN.`) : T(`強度高於平均的通道（N &gt; 1，粉紅）被放大得比較多，弱的通道相對被壓低：最大與最小倍率差 ${spread.toFixed(2)} 倍。通道之間形成競爭，特徵比較多樣。`, `Channels stronger than average (N &gt; 1, pink) are amplified more and weaker ones relatively suppressed: the largest and smallest scales differ ${spread.toFixed(2)}×. Channels compete, keeping features diverse.`);
+  }
+  $('#v2-new').addEventListener('click', () => { seed += 11; collapse = false; $('#v2-col').setAttribute('aria-pressed', false); gen(); up(); });
+  $('#v2-col').addEventListener('click', () => { collapse = !collapse; $('#v2-col').setAttribute('aria-pressed', collapse); gen(); up(); });
+  $('#v2-g').addEventListener('input', up);
+  gen(); up();
+})();
+
+/* MetaFormer 圖與示範 */
+(function(){
+  let s = ttl(220, 18, 'MetaFormer block');
+  const c = col(150, 200, 32, [{t:'Input tokens'}, {t:'Norm'}, {t:'Token Mixer', c:'hi', s:'attention / pool / conv / identity', h:46}, {t:'⊕ add', c:'op'}, {t:'Norm'}, {t:'Channel MLP'}, {t:'⊕ add', c:'op'}], 12);
+  s += c.s + skip(350, 375, c.pos[0][0] + 17, c.pos[3][0] + 17) + skip(350, 395, c.pos[3][0] + 17, c.pos[6][0] + 17);
+  s += `<text class="sub" x="12" y="${c.pos[2][0] + 20}">mix across positions</text><text class="sub" x="12" y="${c.pos[5][0] + 20}">mix across channels</text>`;
+  $('#d-mf').innerHTML = s;
+})();
+(function(){
+  const N = 9; let mode = 'pool', ci = 4, cj = 4;
+  const M = {
+    identity:{n:T('恆等（IdentityFormer）', 'Identity (IdentityFormer)'), d:T('不混合：每個 token 只保留自己。只靠 channel MLP 和整體框架，ImageNet 仍超過 80%。', 'No mixing: each token keeps only itself. With just the channel MLP and the frame, ImageNet still exceeds 80%.')},
+    pool:{n:T('池化（PoolFormer）', 'Pooling (PoolFormer)'), d:T('3×3 平均池化減去自己：只和相鄰 8 格平均，沒有可學參數。PoolFormer 達到 82.1%。', '3×3 average pooling minus itself: averages the 8 neighbours, no learnable parameters. PoolFormer reaches 82.1%.')},
+    conv:{n:T('卷積（ConvFormer）', 'Conv (ConvFormer)'), d:T('7×7 depthwise 可分離卷積：在局部窗口內用學到的權重混合，類似 ConvNeXt。', '7×7 depthwise separable conv: mixes a local window with learned weights, similar to ConvNeXt.')},
+    rand:{n:T('隨機（RandFormer）', 'Random (RandFormer)'), d:T('固定的隨機矩陣混合所有 token，不訓練，仍超過 81%。', 'A fixed random matrix mixes all tokens, untrained, still above 81%.')},
+    attn:{n:T('注意力（Transformer）', 'Attention (Transformer)'), d:T('依內容計算權重，可以從任何位置拿資訊，代價是計算量隨 token 數平方成長。CAFormer 在後段使用注意力。', 'Content-dependent weights from any position, at a cost that grows with the square of the token count. CAFormer uses attention in later stages.')}
+  };
+  $('#mf-pick').innerHTML = Object.keys(M).map(k => `<button class="btn" data-k="${k}" aria-pressed="${k === mode}">${M[k].n}</button>`).join('');
+  $('#mf-pick').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; mode = b.dataset.k; $('#mf-pick').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); up(); });
+  const el = $('#mf-grid'); el.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  el.addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (!c) return; ci = +c.dataset.i; cj = +c.dataset.j; up(); });
+  const hash = (a, b) => { const x = Math.sin(a*12.9898 + b*78.233)*43758.5453; return x - Math.floor(x); };
+  function w(i, j){
+    const di = i - ci, dj = j - cj, self = di === 0 && dj === 0;
+    if (mode === 'identity') return self ? 1 : 0;
+    if (mode === 'pool') return Math.abs(di) <= 1 && Math.abs(dj) <= 1 ? (self ? .25 : .7) : 0;
+    if (mode === 'conv') return Math.abs(di) <= 3 && Math.abs(dj) <= 3 ? .25 + .7*hash(di + 7, dj + 3) : 0;
+    if (mode === 'rand') return .1 + .9*hash(i*N + j, ci*N + cj)**2;
+    const d = Math.hypot(di, dj), sim = hash(i + 1, j + 2); return Math.min(1, (sim > .6 ? .6 + sim*.4 : .08) + (self ? .5 : 0) + Math.exp(-d)*.3);
+  }
+  function up(){
+    let h = ''; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){ const v = w(i, j), c = i === ci && j === cj; h += `<i data-i="${i}" data-j="${j}" style="cursor:pointer;background:${v > 0 ? `color-mix(in srgb,var(--pink) ${Math.round(v*90)}%,var(--soft))` : 'var(--soft)'};${c ? 'outline:2px solid var(--ink);outline-offset:-2px' : ''}"></i>`; }
+    el.innerHTML = h;
+    const used = Array.from({length:N*N}, (_, k) => w(Math.floor(k/N), k % N)).filter(v => v > 0).length;
+    $('#mf-out').innerHTML = `<b>${M[mode].n}</b><br>${M[mode].d}<br><br>${T(`中心 token 從 ${used} 個位置拿資訊（共 ${N*N} 個）。`, `The centre token gathers from ${used} of ${N*N} positions.`)}`;
+  }
+  up();
+})();
+
+
+/* ---------- 圖解範例 ---------- */
+(function(){
+const LG = () => root.dataset.lang || 'both';
+const R = [];                       // 需要隨語言重畫的函式
+const reg = f => { R.push(f); f(); };
+new MutationObserver(() => R.forEach(f => f())).observe(root, {attributes:true, attributeFilter:['data-lang']});
+const one = (zh, en) => LG() === 'zh' ? zh : LG() === 'en' ? en : (zh === en ? zh : `${zh} ${en}`);
+function tt(x, y, zh, en, c = '', a = 'middle'){
+  const t = (yy, s, cc) => `<text x="${x}" y="${yy}" text-anchor="${a}" class="${cc}">${s}</text>`;
+  if (en === undefined || zh === en) return t(y, zh, c);
+  if (LG() === 'zh') return t(y, zh, c);
+  if (LG() === 'en') return t(y, en, c);
+  return t(y - 6, zh, c) + t(y + 9, en, c + ' e');
+}
+const mk = id => `<defs><marker id="mk-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkf"/></marker></defs>`;
+const ar = (id, x1, y1, x2, y2) => `<path class="ln" d="M${x1},${y1}L${x2},${y2}" marker-end="url(#mk-${id})"/>`;
+const rc = (x, y, w, h, c, st = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${c}" ${st}/>`;
+function hd(x, zh, en, szh, sen){            // 欄標題
+  let s = '';
+  if (LG() === 'both' && zh !== en){ s += `<text x="${x}" y="18" text-anchor="middle" class="h">${zh}</text><text x="${x}" y="32" text-anchor="middle" class="m">${en}</text>`; if (szh) s += `<text x="${x}" y="47" text-anchor="middle" class="m">${szh}</text>`; }
+  else { s += `<text x="${x}" y="22" text-anchor="middle" class="h">${LG() === 'en' ? en : zh}</text>`; if (szh) s += `<text x="${x}" y="40" text-anchor="middle" class="m">${LG() === 'en' ? sen : szh}</text>`; }
+  return s;
+}
+const svgw = (id, W, H, minw, inner) => `<div class="wk-hint">${T('← 圖可以左右滑動 →', '← swipe to see the whole diagram →')}</div><div class="wk-sc"><svg class="wk" viewBox="0 0 ${W} ${H}" style="min-width:${minw}px" role="img">${mk(id)}${inner}</svg></div>`;
+function pick(host, opts, cur, on){
+  host.innerHTML = opts.map(([k, label]) => `<button class="btn" data-k="${k}" aria-pressed="${k === cur}">${label}</button>`).join('');
+  host.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); on(b.dataset.k); });
+}
+
+/* 通用：可點的區塊流程圖（像 MobileNet 圖那樣） */
+function explorer(host, cfg){
+  const P = cfg.parts; let sel = cfg.sel ?? 1;
+  host.insertAdjacentHTML('beforeend', `<div class="wk-ex"></div><div class="ctl wk-chips"></div><div class="wk-det"></div>`);
+  const box = host.querySelector('.wk-ex'), chipEl = host.querySelector('.wk-chips'), detEl = host.querySelector('.wk-det');
+  function draw(){
+    const gap = cfg.gap || 22, both = LG() === 'both';
+    const hh = p => Math.max(p.h || 52, both && p.sub && p.zh !== p.en ? 62 : 0);
+    const maxH = Math.max(...P.map(hh)), hasTag = P.some(p => p.tag);
+    const mid = ((cfg.skips || []).length ? 40 : 8) + (cfg.skipLabel ? (both ? 34 : 22) : 0) + maxH / 2;
+    const H = mid + maxH / 2 + (hasTag ? (both ? 46 : 32) : 10);
+    let x = 22; const pos = P.map(p => { const w = p.w || 84, h = hh(p), o = {x, w, h, y: mid - h / 2}; x += w + gap; return o; });
+    const W = x - gap + 22;
+    let s = '';
+    const top = Math.min(...pos.map(o => o.y));
+    (cfg.skips || []).forEach(([a, b]) => {
+      const sx = a === 0 ? pos[0].x + pos[0].w / 2 : pos[a].x - gap / 2, sy = a === 0 ? pos[0].y : mid;
+      const ex = b === P.length - 1 ? pos[b].x + pos[b].w / 2 : pos[b].x - gap / 2, ey = b === P.length - 1 ? pos[b].y : mid;
+      const cy = top - 40;
+      s += `<path class="ln dash" d="M${sx},${sy} C${sx},${cy} ${ex},${cy} ${ex},${ey}" marker-end="url(#mk-${cfg.id})"/>`;
+    });
+    if (cfg.skipLabel) s += tt(W / 2, top - 40 - (both ? 12 : 8), cfg.skipLabel[0], cfg.skipLabel[1], 'sk');
+    pos.forEach((o, i) => { if (i) s += `<path class="ln" d="M${pos[i - 1].x + pos[i - 1].w},${mid}L${o.x},${mid}"/>`; });
+    P.forEach((p, i) => {
+      const o = pos[i], cx = o.x + o.w / 2;
+      s += `<g class="pt ${i === sel ? 'sel' : ''}" data-i="${i}">${rc(o.x, o.y, o.w, o.h, p.cls || 'g')}`;
+      if (p.art){ s += tt(cx, o.y + 18, p.zh, p.en, 'h') + p.art(o.x, o.y, o.w, o.h); }
+      else { const ty = p.sub ? mid - 3 : mid + 5; s += tt(cx, ty, p.zh, p.en, 'h'); if (p.sub) s += `<text x="${cx}" y="${mid + (LG() === 'both' && p.zh !== p.en ? 24 : 15)}" text-anchor="middle" class="m">${Array.isArray(p.sub) ? one(...p.sub) : p.sub}</text>`; }
+      s += `</g>`;
+      if (p.tag) s += tt(cx, o.y + o.h + (both ? 26 : 22), p.tag[0], p.tag[1], 'tg');
+    });
+    box.innerHTML = svgw(cfg.id, W, H, Math.min(W, cfg.minw || 540, 500), s);
+    box.querySelectorAll('.pt').forEach(g => g.addEventListener('click', () => { sel = +g.dataset.i; draw(); chipsDraw(); }));
+    const p = P[sel];
+    detEl.innerHTML = `<div class="bi"><b>${T(p.tz || p.zh, p.te || p.en)}</b></div><p class="bi">${T(p.dz, p.de)}</p>`;
+  }
+  function chipsDraw(){ chipEl.innerHTML = P.map((p, i) => `<button class="btn" data-i="${i}" aria-pressed="${i === sel}">${p.zh === p.en ? p.zh : T(p.zh, p.en)}</button>`).join(''); }
+  chipEl.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; sel = +b.dataset.i; draw(); chipsDraw(); });
+  chipsDraw(); reg(draw);
+  return {redraw: draw, set: (i) => { sel = i; draw(); chipsDraw(); }};
+}
+
+/* ===== 1. SENet ===== */
+(function(){
+  const host = $('#wk-se'); if (!host) return;
+  const CH = [['貓耳輪廓', 'ear outline'], ['毛的紋理', 'fur texture'], ['藍天', 'blue sky'], ['綠草', 'green grass']];
+  const SC = {cat: [T('貓的特寫', 'Cat close-up'), [.71, .83, .12, .30], [.88, .93, .10, .35]], sea: [T('海邊風景', 'Beach'), [.20, .08, .91, .15], [.30, .12, .95, .20]], park: [T('公園草地', 'Park lawn'), [.35, .25, .48, .86], [.45, .30, .55, .94]]};
+  let cur = 'cat';
+  host.innerHTML = `<div class="ctl wk-pick"></div><div class="wk-d"></div><div class="out wk-o"></div>`;
+  pick(host.querySelector('.wk-pick'), Object.keys(SC).map(k => [k, SC[k][0]]), cur, k => { cur = k; draw(); });
+  function draw(){
+    const [, z, w] = SC[cur]; const id = 'se';
+    let s = hd(60, '特徵圖', 'Feature maps', '每列是一個通道', 'one row = one channel') + hd(160, '① Squeeze', '① Squeeze', '整張圖取平均', 'average') + hd(256, '② Excitation', '② Excitation', '學出權重', 'learn weights') + hd(385, '通道權重', 'Weights', '0～1', '0–1') + hd(511, '③ 乘上權重', '③ Scale', '淡＝被壓小', 'faded = suppressed');
+    s += rc(208, 70, 96, 218, 'g');
+    [['FC', 100], ['C → C/16', 116], ['↓', 136], ['ReLU', 156], ['↓', 176], ['FC', 198], ['C/16 → C', 214], ['↓', 234], ['Sigmoid', 258]].forEach(([t, y]) => s += `<text x="256" y="${y}" text-anchor="middle" class="${t === '↓' ? 'm' : t.includes('→') ? 'm' : 'v'}">${t}</text>`);
+    const mx = Math.max(...w);
+    CH.forEach((c, i) => {
+      const cy = 92 + i * 58;
+      s += rc(10, cy - 21, 100, 42, 'b') + tt(60, cy + 4, c[0], c[1]);
+      s += ar(id, 112, cy, 136, cy) + `<circle cx="160" cy="${cy}" r="20" class="cc"/><text x="160" y="${cy + 4}" text-anchor="middle" class="v">${z[i].toFixed(2)}</text>`;
+      s += ar(id, 182, cy, 205, cy) + ar(id, 306, cy, 330, cy);
+      s += `<rect x="334" y="${cy - 7}" width="70" height="14" rx="3" class="trk"/><rect x="334" y="${cy - 7}" width="${70 * w[i]}" height="14" rx="3" class="${w[i] === mx ? 'barp' : 'barb'}"/>`;
+      s += `<text x="408" y="${cy + 5}" class="h">×${w[i].toFixed(2)}</text>` + ar(id, 448, cy, 466, cy);
+      s += `<g style="opacity:${(.2 + .8 * w[i]).toFixed(2)}">${rc(468, cy - 21, 86, 42, 'b')}${tt(511, cy + 4, c[0], c[1])}</g>`;
+    });
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 316, 470, s);
+    const hi = w.indexOf(mx), lo = w.indexOf(Math.min(...w));
+    host.querySelector('.wk-o').innerHTML = T(`這張圖裡「${CH[hi][0]}」的權重最高（×${w[hi].toFixed(2)}），被完整保留；「${CH[lo][0]}」只剩 ×${w[lo].toFixed(2)}，幾乎被關掉。換一張圖，同一個網路會給出完全不同的權重，這就是 SE 的「看圖決定」。多出來的只有兩層小全連接（約 2C²/16 個參數）。`, `Here "${CH[hi][1]}" gets the highest weight (×${w[hi].toFixed(2)}) and is kept; "${CH[lo][1]}" drops to ×${w[lo].toFixed(2)}, almost switched off. Another image gives the same network completely different weights: SE decides per image. The only extra cost is two small FC layers (about 2C²/16 parameters).`);
+  }
+  reg(draw);
+})();
+
+/* ===== 2. ResNeSt ===== */
+(function(){
+  const host = $('#wk-rs'); if (!host) return;
+  const CH = [['邊緣', 'edges'], ['紋理', 'texture'], ['整體形狀', 'shape']];
+  const SC = {close: [T('毛的特寫', 'Fur close-up'), [.80, .90, .30], [.50, .40, .60], [.78, .85, .35]], far: [T('遠處的整隻貓', 'Cat far away'), [.40, .30, .20], [.60, .50, .90], [.35, .25, .15]]};
+  let cur = 'close';
+  host.innerHTML = `<div class="ctl wk-pick"></div><div class="wk-d"></div><div class="out wk-o"></div>`;
+  pick(host.querySelector('.wk-pick'), Object.keys(SC).map(k => [k, SC[k][0]]), cur, k => { cur = k; draw(); });
+  function draw(){
+    const [, A, B, W] = SC[cur], id = 'rs';
+    let s = hd(80, '兩個分支的輸出', 'Branch outputs', 'A＝3×3 · B＝5×5', 'A = 3×3 · B = 5×5') + hd(215, 'Split attention', 'Split attention', '算出比重', 'compute split') + hd(365, '每個通道的比重', 'Split per channel', 'A＋B＝100%', 'A + B = 100%') + hd(505, '輸出', 'Output', 'A·w + B·(1−w)', 'A·w + B·(1−w)');
+    s += rc(165, 74, 100, 172, 'g');
+    [[one('相加', 'sum'), 98], ['↓', 116], [one('全域平均', 'GAP'), 136], ['↓', 154], ['FC·ReLU·FC', 174], ['↓', 192], ['r-softmax', 214]].forEach(([t, y]) => s += `<text x="215" y="${y}" text-anchor="middle" class="${t === '↓' ? 'm' : 'v'}">${t}</text>`);
+    CH.forEach((c, i) => {
+      const cy = 102 + i * 64, w = W[i], out = A[i] * w + B[i] * (1 - w);
+      s += rc(14, cy - 24, 132, 48, 'b') + `<text x="80" y="${cy - 6}" text-anchor="middle" class="h">${one(c[0], c[1])}</text><text x="48" y="${cy + 14}" text-anchor="middle" class="v"><tspan class="pa">A</tspan> ${A[i].toFixed(2)}</text><text x="112" y="${cy + 14}" text-anchor="middle" class="v"><tspan class="pb">B</tspan> ${B[i].toFixed(2)}</text>`;
+      s += ar(id, 148, cy, 162, cy) + ar(id, 268, cy, 288, cy);
+      s += `<text x="290" y="${cy - 8}" class="m">A ${(w * 100).toFixed(0)}%</text><text x="440" y="${cy - 8}" text-anchor="end" class="m">B ${((1 - w) * 100).toFixed(0)}%</text>`;
+      s += `<rect x="290" y="${cy - 2}" width="${150 * w}" height="16" rx="3" class="barp"/><rect x="${290 + 150 * w}" y="${cy - 2}" width="${150 * (1 - w)}" height="16" rx="3" class="barb"/>`;
+      s += ar(id, 446, cy + 6, 478, cy + 6) + `<circle cx="505" cy="${cy + 6}" r="22" class="cc"/><text x="505" y="${cy + 10}" text-anchor="middle" class="v">${out.toFixed(2)}</text>`;
+    });
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 300, 470, s);
+    host.querySelector('.wk-o').innerHTML = T(`跟 SE 的差別：SE 是每個通道一個「音量」；ResNeSt 是每個通道在兩個分支之間「分配比重」。${cur === 'close' ? '特寫時，「邊緣」和「紋理」主要聽 A（3×3 看細節）。' : '遠景時，三個通道都改聽 B（5×5 看大範圍）。'}一個分支、沒有分組時，它就退化成 SE。`, `Difference from SE: SE gives each channel one volume; ResNeSt splits each channel between two branches. ${cur === 'close' ? 'In a close-up, edges and texture mostly listen to A (3×3, details).' : 'In a far view, all three channels switch to B (5×5, wider).'} With one branch and no groups it reduces to SE.`);
+  }
+  reg(draw);
+})();
+
+/* ===== 3. RegNet ===== */
+(function(){
+  const host = $('#wk-rg'); if (!host) return;
+  const w0 = 24, wa = 36, wm = 2.5, D = 13;
+  const U = Array.from({length: D}, (_, j) => w0 + wa * j);
+  const S = U.map(u => Math.round(Math.log(u / w0) / Math.log(wm)));
+  const Wd = S.map(s => Math.round(w0 * Math.pow(wm, s) / 8) * 8);
+  const stages = []; Wd.forEach((w, j) => { if (!stages.length || stages[stages.length - 1].w !== w) stages.push({w, a: j, b: j}); else stages[stages.length - 1].b = j; });
+  let step = 1;
+  const ST = [[T('① 畫一條直線', '① Draw a line'), T('先讓每個區塊 j 的「理想寬度」沿一條直線增加：u = 24 + 36·j。越後面的區塊越寬，這是 RegNet 從大量隨機網路中歸納出的規律。', 'First let the ideal width of block j grow along a straight line: u = 24 + 36·j. Later blocks are wider; this is the pattern RegNet found across many random networks.')],
+    [T('② 吸附到階梯', '② Snap to steps'), T('硬體喜歡少數幾種寬度，所以把每個點吸到最近的「階梯」：24、60、150、375……（每階乘 2.5），再取成 8 的倍數。粉紅方塊就是實際寬度。', 'Hardware prefers a few widths, so each point snaps to the nearest step: 24, 60, 150, 375… (×2.5 per step), then to a multiple of 8. Pink squares are the real widths.')],
+    [T('③ 同寬的合成一段', '③ Group into stages'), T('寬度相同的相鄰區塊合成一個階段（stage）。結果只要 4 個數字（w0、wa、wm、深度）就能描述整個網路，不用一層一層搜尋。', 'Neighbouring blocks with the same width form a stage. The whole network is described by four numbers (w0, wa, wm, depth) instead of a layer-by-layer search.')]];
+  host.innerHTML = `<div class="ctl wk-pick"></div><div class="wk-d"></div><div class="wk-det"></div>`;
+  pick(host.querySelector('.wk-pick'), ST.map((s, i) => [String(i + 1), s[0]]), '1', k => { step = +k; draw(); });
+  function draw(){
+    const id = 'rg', X = j => 56 + j * 39, Y = w => 262 - w * .44;
+    let s = `<path class="ax" d="M48,${Y(0)}L540,${Y(0)}M48,${Y(0)}L48,30"/>`;
+    [0, 100, 200, 300, 400].forEach(v => s += `<text x="42" y="${Y(v) + 4}" text-anchor="end" class="m">${v}</text>`);
+    s += `<text x="52" y="24" class="m">${one('寬度（通道數）', 'width (channels)')}</text><text x="540" y="${Y(0) + 30}" text-anchor="end" class="m">${one('區塊編號 j', 'block j')}</text>`;
+    U.forEach((u, j) => s += `<text x="${X(j)}" y="${Y(0) + 16}" text-anchor="middle" class="m">${j}</text>`);
+    if (step >= 3) stages.forEach((st, k) => { const x1 = X(st.a) - 18, x2 = X(st.b) + 18; s += `<rect x="${x1}" y="30" width="${x2 - x1}" height="${Y(0) - 30}" class="band${k % 2}"/><text x="${(x1 + x2) / 2}" y="${Y(0) + 46}" text-anchor="middle" class="h">S${k + 1}</text><text x="${(x1 + x2) / 2}" y="${Y(0) + 60}" text-anchor="middle" class="m">d=${st.b - st.a + 1} · w=${st.w}</text>`; });
+    if (step >= 2) [0, 1, 2, 3].forEach(k => { const v = w0 * Math.pow(wm, k); s += `<path class="lvl" d="M48,${Y(v)}L540,${Y(v)}"/><text x="536" y="${Y(v) - 4}" text-anchor="end" class="m">${v}</text>`; });
+    s += `<path class="ln" style="stroke:var(--blue)" d="M${X(0)},${Y(U[0])}L${X(D - 1)},${Y(U[D - 1])}"/>`;
+    U.forEach((u, j) => s += `<circle cx="${X(j)}" cy="${Y(u)}" r="4.5" class="dot"/>`);
+    if (step >= 2) Wd.forEach((w, j) => s += `<path class="ln dash" d="M${X(j)},${Y(U[j])}L${X(j)},${Y(w)}"/><rect x="${X(j) - 6}" y="${Y(w) - 6}" width="12" height="12" rx="2" class="barp"/>`);
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 330, 440, s);
+    host.querySelector('.wk-det').innerHTML = `<div class="bi"><b>${ST[step - 1][0]}</b></div><p class="bi">${ST[step - 1][1]}</p>`;
+  }
+  reg(draw);
+})();
+
+/* ===== 4. RepVGG ===== */
+(function(){
+  const host = $('#wk-rv'); if (!host) return;
+  let seed = 11; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  let K, d;
+  const gen = () => { K = Array.from({length: 9}, () => Math.floor(rnd() * 6) - 2); d = Math.floor(rnd() * 5) - 2 || 1; };
+  host.innerHTML = `<div class="ctl"><button class="btn wk-n">${T('換一組數字', 'New numbers')}</button></div><div class="wk-d"></div><div class="out wk-o"></div>`;
+  host.querySelector('.wk-n').addEventListener('click', () => { gen(); draw(); });
+  function grid(x, y, v, hl){ let s = ''; v.forEach((n, k) => { const cx = x + (k % 3) * 26, cy = y + Math.floor(k / 3) * 26; s += `<rect x="${cx}" y="${cy}" width="26" height="26" class="${k === 4 && hl ? 'gc hc' : 'gc'}"/><text x="${cx + 13}" y="${cy + 17}" text-anchor="middle" class="${k === 4 && hl ? 'v pk' : n === 0 ? 'm' : 'v'}">${n}</text>`; }); return s; }
+  function draw(){
+    const id = 'rv';
+    let s = hd(135, '訓練時：三條路', 'Training: three paths') + hd(430, '推論時：一條路', 'Inference: one path');
+    s += `<circle cx="135" cy="66" r="13" class="cc"/><text x="135" y="71" text-anchor="middle" class="h">x</text>`;
+    s += `<path class="ln" d="M135,79L135,92M50,92L224,92"/>` + ar(id, 50, 92, 50, 104) + ar(id, 137, 92, 137, 104) + ar(id, 224, 92, 224, 104);
+    [[10, '3×3 卷積', '3×3 conv'], [97, '1×1 卷積', '1×1 conv'], [184, '恆等', 'identity']].forEach(([x, zh, en], i) => { s += rc(x, 105, 80, 50, i ? 'b' : 'b') + tt(x + 40, 127, zh, en, 'h') + `<text x="${x + 40}" y="${LG() === 'both' ? 149 : 145}" text-anchor="middle" class="m">+ BN</text>`; });
+    s += `<path class="ln" d="M50,155L50,184L122,184M224,155L224,184L148,184"/>` + ar(id, 137, 155, 137, 170);
+    s += `<circle cx="135" cy="184" r="13" class="cc"/><text x="135" y="189" text-anchor="middle" class="h">+</text>` + ar(id, 135, 197, 135, 210) + rc(100, 211, 70, 28, 'g') + `<text x="135" y="230" text-anchor="middle" class="v">ReLU</text>`;
+    s += ar(id, 272, 130, 356, 130) + tt(314, 118, '合併', 'merge', 'pk2');
+    s += `<circle cx="430" cy="66" r="13" class="cc"/><text x="430" y="71" text-anchor="middle" class="h">x</text>` + ar(id, 430, 79, 430, 104) + rc(358, 105, 144, 50, 'p') + tt(430, 127, '一個 3×3 卷積', 'one 3×3 conv', 'h') + `<text x="430" y="${LG() === 'both' ? 149 : 145}" text-anchor="middle" class="m">${one('BN 已併入', 'BN folded in')}</text>` + ar(id, 430, 155, 430, 210) + rc(395, 211, 70, 28, 'g') + `<text x="430" y="230" text-anchor="middle" class="v">ReLU</text>`;
+    const K1 = [0, 0, 0, 0, d, 0, 0, 0, 0], I = [0, 0, 0, 0, 1, 0, 0, 0, 0], F = K.map((v, k) => v + K1[k] + I[k]);
+    s += tt(57, 272, '3×3 核', '3×3 kernel', 'h') + tt(169, 272, '1×1 核補零', '1×1, zero-padded', 'h') + tt(281, 272, '恆等＝中心 1', 'identity = centre 1', 'h') + tt(410, 272, '合併後的 3×3', 'fused 3×3', 'h');
+    s += grid(18, 290, K, true) + `<text x="110" y="335" text-anchor="middle" class="big">+</text>` + grid(130, 290, K1, true) + `<text x="222" y="335" text-anchor="middle" class="big">+</text>` + grid(242, 290, I, true) + `<text x="340" y="335" text-anchor="middle" class="big">=</text>` + grid(371, 290, F, true);
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 376, 460, s);
+    host.querySelector('.wk-o').innerHTML = T(`1×1 卷積和恆等只碰中間那一格，所以合併就是把它們加到中心：${K[4]} + ${d} + 1 = <b>${F[4]}</b>，其他 8 格不變。BN 也能先吸收進卷積（權重乘上 γ/σ，再改偏差）。訓練時多條路比較好學，推論時只剩一次 3×3，又快又省記憶體。`, `The 1×1 conv and identity only touch the centre, so merging just adds them there: ${K[4]} + ${d} + 1 = <b>${F[4]}</b>; the other 8 cells stay. BN can be folded in first (scale weights by γ/σ, adjust the bias). Several paths make training easier; inference runs one 3×3 conv, fast and memory-friendly.`);
+  }
+  gen(); reg(draw);
+})();
+
+/* ===== 5. RepLKNet ===== */
+(function(){
+  const host = $('#wk-lk'); if (!host) return;
+  host.innerHTML = `<div class="ctl"><label>${T('疊幾層 3×3', 'Stacked 3×3 layers')} <input type="range" class="wk-n" min="1" max="5" value="3"> <b class="wk-nv">3</b></label></div><div class="wk-d"></div><div class="out wk-o"></div><div class="mini-h bi" style="margin-top:12px">${T('RepLKNet 區塊：點每個部分看說明', 'RepLKNet block: click each part')}</div><div class="wk-x"></div>`;
+  const nEl = host.querySelector('.wk-n'); nEl.addEventListener('input', draw);
+  const binom = m => { let r = [1]; for (let i = 0; i < m; i++){ const t = [1]; for (let j = 1; j < r.length; j++) t.push(r[j - 1] + r[j]); t.push(1); r = t; } return r; };
+  function draw(){
+    const n = +nEl.value, sz = 2 * n + 1, b = binom(2 * n), mx = b[n] * b[n], cell = Math.min(36, 220 / sz), id = 'lk';
+    host.querySelector('.wk-nv').textContent = n;
+    let s = hd(135, `疊 ${n} 層 3×3`, `${n} stacked 3×3 layers`, '每格對中心的影響', 'influence on centre') + hd(415, `一層 ${sz}×${sz} 大核`, `one ${sz}×${sz} kernel`, '每一格都直接看得到', 'every cell seen directly');
+    const g = (x0, f) => { let o = ''; const off = (220 - cell * sz) / 2; for (let i = 0; i < sz; i++) for (let j = 0; j < sz; j++){ const v = f(i, j); o += `<rect x="${x0 + off + j * cell}" y="${60 + off + i * cell}" width="${cell - 1}" height="${cell - 1}" class="hb" style="fill-opacity:${Math.max(.05, v).toFixed(3)}"/>`; if (sz <= 5) o += `<text x="${x0 + off + j * cell + cell / 2}" y="${60 + off + i * cell + cell / 2 + 4}" text-anchor="middle" class="m">${(v * 100).toFixed(0)}</text>`; } return o; };
+    s += g(25, (i, j) => b[i] * b[j] / mx) + g(305, () => 1);
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 292, 420, s);
+    const corner = b[0] * b[0] / mx;
+    host.querySelector('.wk-o').innerHTML = T(`兩邊看到的範圍一樣大（${sz}×${sz}）。疊 ${n} 層時，角落那一格對中心的影響只有中心自己的 ${corner < .001 ? corner.toExponential(1) : (corner * 100).toPrecision(2) + '%'}，等於「看得到但聽不清楚」；大卷積核則每一格都能直接給權重（這裡畫成一樣深）。RepLKNet 用 31×31 的深度卷積，讓網路真的看到大範圍。`, `Both cover the same ${sz}×${sz} area. With ${n} stacked layers the corner's influence on the centre is only ${corner < .001 ? corner.toExponential(1) : (corner * 100).toPrecision(2) + '%'} of the centre's own, seen but barely heard. A large kernel can weight every cell directly (drawn equally here). RepLKNet uses 31×31 depthwise kernels so the network really sees a wide area.`);
+  }
+  reg(draw);
+  explorer(host.querySelector('.wk-x'), {id: 'lkx', W: 600, H: 210, minw: 560, sel: 2, skips: [[0, 4]], skipLabel: ['捷徑：輸入直接加到輸出', 'shortcut: input added to output'], parts: [
+    {zh: '輸入', en: 'Input', sub: 'C', cls: 'g', w: 74, dz: '區塊的輸入，C 個通道。', de: 'The block input with C channels.'},
+    {zh: '1×1 卷積', en: '1×1 conv', sub: 'BN · ReLU', cls: 'b', tag: ['混合通道', 'mix channels'], dz: '先用 1×1 卷積在每個位置混合通道，前面接 BN。', de: 'A 1×1 conv mixes channels at each position, preceded by BN.'},
+    {zh: '31×31 深度卷積', en: '31×31 depthwise', sub: ['＋5×5 小核並聯', '+ parallel 5×5'], cls: 'p', w: 136, h: 70, tag: ['大範圍＋重參數化', 'wide view + re-param'], dz: '核心：每個通道各自用 31×31 的卷積核看大範圍。只用大核很難訓練，所以訓練時並聯一個 5×5 小核，推論時再像 RepVGG 一樣把小核加進大核的中心，合成一個。深度卷積讓大核的計算量還負擔得起。', de: 'The core: each channel looks at a wide area with a 31×31 kernel. A big kernel alone trains poorly, so a parallel 5×5 kernel is added during training and merged into the big kernel’s centre at inference, as in RepVGG. Depthwise keeps the cost affordable.'},
+    {zh: '1×1 卷積', en: '1×1 conv', sub: 'BN', cls: 'b', tag: ['混合通道', 'mix channels'], dz: '再用 1×1 卷積把通道混回去。', de: 'Another 1×1 conv mixes channels back.'},
+    {zh: '輸出', en: 'Output', sub: 'C', cls: 'g', w: 74, tag: ['ResNet 捷徑', 'ResNet shortcut'], dz: '加上捷徑。完整網路裡，這個區塊後面還接一個 ConvFFN（1×1 擴張 → GELU → 1×1 壓回），就像 Transformer 的 MLP。', de: 'Add the shortcut. In the full network each block is followed by a ConvFFN (1×1 expand → GELU → 1×1 reduce), like a Transformer MLP.'}]});
+})();
+
+/* ===== 6. ConvNeXt ===== */
+(function(){
+  const host = $('#wk-cn'); if (!host) return;
+  const H = c => Math.round(50 + c / 384 * 80);
+  host.innerHTML = `<div class="mini-h bi">${T('之前：ResNet 瓶頸區塊（寬 → 窄 → 寬）', 'Before: ResNet bottleneck (wide → narrow → wide)')}</div><div class="wk-r"></div><div class="mini-h bi" style="margin-top:10px">${T('之後：ConvNeXt 區塊（窄 → 寬 → 窄），點每個部分看它從哪裡學來', 'After: ConvNeXt block (narrow → wide → narrow); click a part to see where it came from')}</div><div class="wk-x"></div><div class="mini-h bi" style="margin-top:14px">${T('為什麼用得起 7×7？算算參數', 'Why can it afford 7×7? Count the parameters')}</div><div class="ctl"><label>${T('通道數 C', 'Channels C')} <input type="range" class="wk-c" min="32" max="768" step="32" value="96"> <b class="wk-cv">96</b></label></div><div class="grid3 wk-p"></div>`;
+  explorer(host.querySelector('.wk-r'), {id: 'cnr', W: 600, H: 190, minw: 560, sel: 2, skips: [[0, 4]], parts: [
+    {zh: '輸入', en: 'Input', sub: '256', cls: 'g', w: 74, h: H(256), dz: 'ResNet-50 第一階段的區塊輸入有 256 個通道。', de: 'The ResNet-50 stage-1 block input has 256 channels.'},
+    {zh: '1×1 壓縮', en: '1×1 reduce', sub: '64 · BN · ReLU', cls: 'b', w: 104, h: H(64), dz: '先壓到 64 個通道，讓中間的 3×3 卷積便宜一點。', de: 'First reduce to 64 channels so the 3×3 conv is cheaper.'},
+    {zh: '3×3 卷積', en: '3×3 conv', sub: '64 · BN · ReLU', cls: 'b', w: 104, h: H(64), dz: '一般 3×3 卷積，同時看空間和混合通道，只看 3×3 的小範圍。', de: 'A regular 3×3 conv: looks at space and mixes channels at once, but only a 3×3 area.'},
+    {zh: '1×1 擴張', en: '1×1 expand', sub: '256 · BN', cls: 'b', w: 104, h: H(256), dz: '再擴回 256 個通道。', de: 'Expand back to 256 channels.'},
+    {zh: '輸出', en: 'Output', sub: '+ ReLU', cls: 'g', w: 74, h: H(256), dz: '加上捷徑後再 ReLU。每個卷積後面都有 BN 和 ReLU。', de: 'Add the shortcut, then ReLU. Every conv is followed by BN and ReLU.'}]});
+  explorer(host.querySelector('.wk-x'), {id: 'cnx', W: 640, H: 236, minw: 580, sel: 1, skips: [[0, 5]], skipLabel: ['捷徑：輸入直接加到輸出', 'shortcut: input added to output'], parts: [
+    {zh: '輸入', en: 'Input', sub: '96', cls: 'g', w: 70, h: H(96), dz: 'ConvNeXt-T 第一階段有 96 個通道（和 Swin-T 一樣）。', de: 'ConvNeXt-T stage 1 has 96 channels (same as Swin-T).'},
+    {zh: '7×7 深度卷積', en: '7×7 depthwise', sub: '96', cls: 'p', w: 112, h: H(96), tag: ['Swin 的 7×7 視窗', 'Swin 7×7 window'], tz: '7×7 深度卷積：每個通道各自看 7×7', te: '7×7 depthwise: each channel looks at its own 7×7', dz: '每個通道配一個 7×7 卷積核，只看自己通道的周圍，通道之間不混合。這對應 Swin 在 7×7 視窗裡做注意力：也是每個位置只看附近、每個通道分開加權。它被移到區塊最前面，就像 Transformer 把注意力放在 MLP 前面。', de: 'Each channel gets its own 7×7 kernel and looks only at its neighbourhood; channels are not mixed. This mirrors Swin’s attention inside 7×7 windows: each position looks nearby and weights each channel separately. It moves to the front of the block, like attention before the MLP in a Transformer.'},
+    {zh: 'LayerNorm', en: 'LayerNorm', sub: '', cls: 'b', w: 92, h: H(96), tag: ['Transformer', 'Transformer'], dz: '用 LayerNorm 取代 BatchNorm，而且整個區塊只有這一個正規化。這是 Transformer 的習慣。', de: 'LayerNorm replaces BatchNorm, and there is only one norm in the block, as in Transformers.'},
+    {zh: '1×1 擴張', en: '1×1 expand', sub: '384 · GELU', cls: 'b', w: 104, h: H(384), tag: ['Transformer MLP ×4', 'Transformer MLP ×4'], dz: '用 1×1 卷積把通道擴張 4 倍到 384，並用 GELU（BERT、GPT 用的激活函數）。整個區塊只有這一個激活函數。', de: 'A 1×1 conv expands channels 4× to 384, with GELU (as in BERT and GPT). This is the only activation in the block.'},
+    {zh: '1×1 壓回', en: '1×1 reduce', sub: '96', cls: 'b', w: 92, h: H(96), tag: ['倒置瓶頸', 'inverted bottleneck'], dz: '壓回 96 個通道。中間寬、兩頭窄，正好和 ResNet 相反，稱為倒置瓶頸（MobileNetV2 也這樣做）。', de: 'Reduce back to 96 channels. Wide in the middle and narrow at the ends, the opposite of ResNet: an inverted bottleneck (as in MobileNetV2).'},
+    {zh: '輸出', en: 'Output', sub: '96', cls: 'g', w: 70, h: H(96), tag: ['ResNet 捷徑', 'ResNet shortcut'], dz: '加上捷徑。ConvNeXt 沒有用任何注意力，全部都是卷積，但在 ImageNet 上達到 82.0%，超過 Swin-T 的 81.3%。', de: 'Add the shortcut. ConvNeXt uses no attention at all, only convolutions, yet reaches 82.0% on ImageNet versus 81.3% for Swin-T.'}]});
+  const cEl = host.querySelector('.wk-c');
+  function calc(){
+    const C = +cEl.value; host.querySelector('.wk-cv').textContent = C;
+    const f = n => n.toLocaleString('en-US');
+    const a = C * C * 9, b = C * C * 49, c = C * 49;
+    host.querySelector('.wk-p').innerHTML = `<div class="card"><div class="small bi">${T('一般 3×3 卷積', 'Regular 3×3 conv')}</div><div class="num">${f(a)}</div><div class="small">C·C·3·3</div></div><div class="card"><div class="small bi">${T('一般 7×7 卷積', 'Regular 7×7 conv')}</div><div class="num">${f(b)}</div><div class="small">C·C·7·7</div></div><div class="card hi"><div class="small bi">${T('7×7 深度卷積', '7×7 depthwise')}</div><div class="num">${f(c)}</div><div class="small">C·7·7 · ${T(`只有一般 3×3 的 ${(c / a * 100).toFixed(1)}%`, `${(c / a * 100).toFixed(1)}% of a regular 3×3`)}</div></div>`;
+  }
+  cEl.addEventListener('input', calc); calc();
+})();
+
+/* ===== 7. ConvNeXt V2 ===== */
+(function(){
+  const host = $('#wk-v2'); if (!host) return;
+  let seed = 4; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const IMG = Array.from({length: 36}, (_, k) => { const i = Math.floor(k / 6), j = k % 6; return i === 5 ? 2 : Math.hypot(i - 2.3, j - 2.5) < 2.1 ? 1 : 0; });
+  let mask;
+  const newMask = () => { const o = IMG.map((_, k) => [rnd(), k]).sort((a, b) => a[0] - b[0]).slice(0, 22).map(p => p[1]); mask = new Set(o); };
+  newMask();
+  const cl = v => ['gs0', 'gs1', 'gs2'][v];
+  const art = mode => (x, y, w, h) => { let o = ''; const c = 11, gx = x + (w - 66) / 2, gy = y + 40; IMG.forEach((v, k) => { const cx = gx + (k % 6) * c, cy = gy + Math.floor(k / 6) * c, m = mask.has(k); let cls = cl(v);
+      if (mode === 'mask' && m) cls = 'gsm'; if (mode === 'enc' && m) cls = 'gse'; if (mode === 'dec') cls = cl(v) + ' gsd'; if (mode === 'loss') cls = m ? cl(v) + ' gsl' : 'gse';
+      o += `<rect x="${cx}" y="${cy}" width="${c - 1}" height="${c - 1}" class="${cls}"/>`; }); return o; };
+  host.innerHTML = `<div class="mini-h bi">${T('① FCMAE 預訓練：遮掉一半以上，再猜回來', '① FCMAE pre-training: hide most of it, then guess it back')}</div><div class="ctl"><button class="btn wk-m">${T('換一種遮法', 'New mask')}</button></div><div class="wk-x"></div><div class="mini-h bi" style="margin-top:14px">${T('② GRN：每個通道除以「全班平均」', '② GRN: divide each channel by the class average')}</div><div class="ctl"><button class="btn wk-g1" aria-pressed="true">${T('正常的通道', 'Healthy channels')}</button><button class="btn wk-g2" aria-pressed="false">${T('模擬特徵崩塌', 'Simulate collapse')}</button></div><div class="wk-d"></div><div class="out wk-o"></div>`;
+  const ex = explorer(host.querySelector('.wk-x'), {id: 'v2x', W: 600, H: 200, minw: 560, sel: 2, gap: 24, mid: 92, parts: [
+    {zh: '原圖', en: 'Image', cls: 'g', w: 94, h: 118, art: art('img'), tag: ['切成小方塊', 'split into patches'], dz: '把圖切成小方塊（patch）。這裡用 6×6 示意：粉紅是一個圓，藍色是地面。', de: 'Split the image into patches. Here a 6×6 sketch: pink is a circle, blue is the ground.'},
+    {zh: '遮掉 60%', en: 'Mask 60%', cls: 'g', w: 94, h: 118, art: art('mask'), tag: ['MAE、BERT', 'MAE, BERT'], dz: '隨機遮掉 60% 的方塊（灰色）。概念來自 BERT 的「遮字猜字」和 MAE 的「遮圖猜圖」。遮得多，題目才夠難。', de: 'Randomly hide 60% of patches (grey). The idea comes from BERT’s masked words and MAE’s masked patches. Hiding a lot keeps the task hard.'},
+    {zh: '編碼器', en: 'Encoder', cls: 'p', w: 94, h: 118, art: art('enc'), tag: ['稀疏卷積', 'sparse conv'], tz: '編碼器：只在看得見的方塊上計算', te: 'Encoder: compute only on visible patches', dz: '關鍵差別：一般卷積會從遮住區域的邊緣「偷看」，而且遮住的地方也會被算。V2 改用稀疏卷積（原本用在 3D 點雲），只在看得見的方塊上計算，遮住的位置完全空白，就像 Transformer 直接丟掉被遮的 token。', de: 'The key difference: a normal conv peeks across mask borders and also computes on hidden areas. V2 uses sparse convolution (from 3D point clouds) and computes only on visible patches; hidden positions stay empty, as when a Transformer drops masked tokens.'},
+    {zh: '解碼器', en: 'Decoder', cls: 'b', w: 94, h: 118, art: art('dec'), tag: ['一個 ConvNeXt 區塊', 'one ConvNeXt block'], dz: '解碼器很輕，只有一個 ConvNeXt 區塊，把每個位置都填回去。預訓練完就丟掉，只留編碼器。', de: 'The decoder is light, a single ConvNeXt block that fills every position back. It is discarded after pre-training; only the encoder is kept.'},
+    {zh: '計算誤差', en: 'Loss', cls: 'g', w: 94, h: 118, art: art('loss'), tag: ['只算被遮的', 'masked only'], dz: '只在被遮住的方塊（粉紅框）上比對猜的和真的。為了猜對，模型必須學會「圓是連續的、下面有地面」這種結構，這就是它學到的東西。', de: 'Compare guess and truth only on hidden patches (pink outline). To guess well the model must learn structure such as "the circle is continuous, there is ground below"; that is what it learns.'}]});
+  host.querySelector('.wk-m').addEventListener('click', () => { seed += 7; newMask(); ex.redraw(); });
+  const CH = [['邊緣', 'edges'], ['紋理', 'texture'], ['顏色', 'colour'], ['形狀', 'shape']];
+  let G = [8, 2, 4, 6], col = false;
+  const b1 = host.querySelector('.wk-g1'), b2 = host.querySelector('.wk-g2');
+  b1.addEventListener('click', () => { col = false; G = [8, 2, 4, 6]; b1.setAttribute('aria-pressed', true); b2.setAttribute('aria-pressed', false); draw(); });
+  b2.addEventListener('click', () => { col = true; G = [5, 5.2, 4.9, 4.9]; b1.setAttribute('aria-pressed', false); b2.setAttribute('aria-pressed', true); draw(); });
+  function draw(){
+    const id = 'v2', m = G.reduce((a, b) => a + b) / G.length, N = G.map(g => g / m), Y = N.map(n => 1 + n), my = Math.max(...Y);
+    let s = hd(60, '通道', 'Channels', '每列一個通道', 'one row each') + hd(165, '① G', '① G', '整張圖的強度', 'global strength') + hd(258, '② ÷ 平均', '② ÷ mean', 'N = G ÷ 平均', 'N = G ÷ mean') + hd(380, '相對分數 N', 'Relative score N', '1＝剛好平均', '1 = average') + hd(511, '③ 輸出', '③ Output', 'X·(1 + γN)，γ=1', 'X·(1 + γN), γ = 1');
+    s += rc(212, 70, 92, 218, 'g') + `<text x="258" y="150" text-anchor="middle" class="m">${one('平均', 'mean')}</text><text x="258" y="178" text-anchor="middle" class="big">${m.toFixed(1)}</text>${tt(258, 212, '不用學參數', 'no learned FC', 'm')}`;
+    CH.forEach((c, i) => {
+      const cy = 92 + i * 58;
+      s += rc(10, cy - 21, 100, 42, 'b') + tt(60, cy + 4, c[0], c[1]);
+      s += ar(id, 112, cy, 141, cy) + `<circle cx="165" cy="${cy}" r="21" class="cc"/><text x="165" y="${cy + 4}" text-anchor="middle" class="v">${G[i].toFixed(1)}</text>` + ar(id, 188, cy, 209, cy) + ar(id, 306, cy, 330, cy);
+      s += `<rect x="334" y="${cy - 7}" width="70" height="14" rx="3" class="trk"/><rect x="334" y="${cy - 7}" width="${Math.min(70, 35 * N[i])}" height="14" rx="3" class="${N[i] > 1.05 ? 'barp' : 'barb'}"/><path class="lvl" d="M369,${cy - 11}L369,${cy + 11}"/><text x="408" y="${cy + 5}" class="h">${N[i].toFixed(2)}</text>` + ar(id, 446, cy, 466, cy);
+      s += `<g style="opacity:${(.25 + .75 * (Y[i] - 1) / (my - 1 || 1) * (col ? .5 : 1) + (col ? .35 : 0)).toFixed(2)}">${rc(468, cy - 21, 86, 42, 'b')}${tt(511, cy + 4, '×' + Y[i].toFixed(2), '×' + Y[i].toFixed(2), 'h')}</g>`;
+    });
+    host.querySelector('.wk-d').innerHTML = svgw(id, 560, 316, 470, s);
+    host.querySelector('.wk-o').innerHTML = col ? T('特徵崩塌：每個通道的強度都差不多（約 5），除以平均後 N 全部接近 1，沒有誰被突顯。這表示很多通道在做同一件事，浪費容量。GRN 讓這種情況在訓練中受到「懲罰」，逼通道走向不同分工。', 'Feature collapse: every channel has about the same strength (~5), so N is about 1 for all and nothing stands out. Many channels do the same job and waste capacity. GRN penalises this during training and pushes channels to specialise.') : T(`「邊緣」強度 8，是平均 ${m.toFixed(1)} 的 ${N[0].toFixed(1)} 倍，被放大到 ×${Y[0].toFixed(2)}；「紋理」只有 2，N = ${N[1].toFixed(1)}。就像相對評分：分數除以全班平均，表現突出的通道更突出。跟 SE 不同，GRN 不用學全連接層，只是做除法。`, `"edges" has strength 8, ${N[0].toFixed(1)}× the mean ${m.toFixed(1)}, so it is scaled ×${Y[0].toFixed(2)}; "texture" has only 2, N = ${N[1].toFixed(1)}. Like grading on a curve: divide by the class average and standout channels stand out more. Unlike SE, GRN learns no FC layers; it just divides.`);
+  }
+  reg(draw);
+})();
+
+/* ===== 8. MetaFormer ===== */
+(function(){
+  const host = $('#wk-mf'); if (!host) return;
+  const MX = {
+    attn: [T('注意力', 'Attention'), 'Attention', 'Transformer（ViT）', T('每個 token 和所有 token 比對相似度，再加權平均：全員自由發言。效果好但計算量隨 token 數平方增加。CAFormer（前段卷積、後段注意力）在 ImageNet 達到 85.5%。', 'Each token compares itself with every token and takes a weighted average: an open floor. Strong but cost grows with the square of the token count. CAFormer (conv early, attention late) reaches 85.5% on ImageNet.')],
+    pool: [T('池化', 'Pooling'), 'Pooling', 'PoolFormer', T('每個 token 只取周圍 3×3 的平均再減掉自己：只和鄰居討論，而且沒有任何可學參數。仍然達到 82.1%。', 'Each token takes the 3×3 average around it minus itself: talk to neighbours only, with no learnable parameters. Still reaches 82.1%.')],
+    conv: [T('卷積', 'Conv'), 'Separable conv', 'ConvFormer', T('用可學的深度可分離卷積混合附近的 token：和鄰居討論，但會學該聽誰多一點。表現勝過 ConvNeXt。', 'A learnable depthwise separable conv mixes nearby tokens: talk to neighbours, learning whom to weight. It beats ConvNeXt.')],
+    rand: [T('隨機', 'Random'), 'Random (fixed)', 'RandFormer', T('用一個隨機產生、固定不學的矩陣混合 token：亂數決定跟誰交流。仍超過 81%。', 'Tokens are mixed by a random, frozen matrix: chance decides who talks to whom. Still above 81%.')],
+    id: [T('不交流', 'Identity'), 'Identity', 'IdentityFormer', T('token mixer 什麼都不做（恆等）：完全不交流，只靠 MLP 和框架。仍超過 80%，證明框架本身就很強。', 'The token mixer does nothing (identity): no talking, only the MLP and the frame. Still above 80%, showing the frame itself is strong.')]};
+  let cur = 'pool';
+  host.innerHTML = `<div class="ctl wk-pick"></div><div class="wk-x"></div>`;
+  const parts = [
+    {zh: '輸入', en: 'Input', sub: 'tokens', cls: 'g', w: 70, dz: '輸入是一格一格的 token（影像切成的小塊特徵）。', de: 'The input is a grid of tokens (features of image patches).'},
+    {zh: 'Norm', en: 'Norm', cls: 'b', w: 66, dz: '先正規化，讓數值穩定。', de: 'Normalise first to keep values stable.'},
+    {zh: 'Token mixer', en: 'Token mixer', sub: '', cls: 'p', w: 118, h: 64, tag: ['開會：交換意見', 'meeting: exchange views'], dz: '', de: ''},
+    {zh: 'Norm', en: 'Norm', cls: 'b', w: 66, dz: '第一條捷徑在這裡加回來：X = X + TokenMixer(Norm(X))。再正規化一次。', de: 'The first shortcut is added here: X = X + TokenMixer(Norm(X)). Then normalise again.'},
+    {zh: 'Channel MLP', en: 'Channel MLP', sub: '×4 → ×1', cls: 'b', w: 108, tag: ['整理自己的筆記', 'tidy own notes'], dz: '每個 token 自己做一個兩層 MLP（擴張 4 倍再壓回），只混合自己的通道，不看別的位置。', de: 'Each token runs its own two-layer MLP (expand 4×, reduce), mixing its own channels without looking elsewhere.'},
+    {zh: '輸出', en: 'Output', cls: 'g', w: 70, dz: '第二條捷徑：X = X + MLP(Norm(X))。這整個流程就是 MetaFormer；只要框架對了，token mixer 換成什麼都不會太差。', de: 'Second shortcut: X = X + MLP(Norm(X)). This whole flow is the MetaFormer; with the frame right, almost any token mixer works reasonably.'}];
+  const set = k => { const m = MX[k]; parts[2].sub = m[1]; parts[2].tz = 'Token mixer：' + m[2]; parts[2].te = 'Token mixer: ' + m[2]; parts[2].dz = m[3].match(/<span class="zh">(.*?)<\/span>/)[1]; parts[2].de = m[3].match(/<span class="en">(.*?)<\/span>/)[1]; };
+  set(cur);
+  const ex = explorer(host.querySelector('.wk-x'), {id: 'mfx', W: 620, H: 200, minw: 580, sel: 2, skips: [[0, 3], [3, 5]], parts});
+  pick(host.querySelector('.wk-pick'), Object.keys(MX).map(k => [k, MX[k][0]]), cur, k => { cur = k; set(k); ex.set(2); });
+})();
+})();
+
+/* 比較表、誤解、測驗 */
+(function(){
+  const C = [
+    ['SENet', '2017', T('所有通道權重相同', 'All channels weighted equally'), T('Squeeze-Excitation 通道注意力', 'Squeeze-excitation channel attention'), T('注意力模組', 'Attention module')],
+    ['ResNeSt', '2020', T('通道注意力無法在不同表示之間選擇', 'Channel attention cannot choose between representations'), T('Split-Attention：K 組 × R 分支 + r-softmax', 'Split-attention: K groups × R splits + r-softmax'), T('注意力模組', 'Attention module')],
+    ['RegNet', '2020', T('手工設計或 NAS 只得到單一模型、難解釋', 'Manual design or NAS yields one opaque model'), T('逐步收斂設計空間，寬度遵守量化直線', 'Progressively narrowed design space; widths follow a quantized line'), T('設計方法', 'Design method')],
+    ['RepVGG', '2021', T('多分支好訓練但推論慢', 'Multi-branch trains well but infers slowly'), T('訓練多分支，推論合併成單一 3×3', 'Train multi-branch, merge into one 3×3 for inference'), T('重參數化', 'Re-parameterization')],
+    ['RepLKNet', '2022', T('疊小卷積核的有效感受野太小', 'Stacked small kernels have tiny effective fields'), T('31×31 depthwise 大卷積核 + 小核重參數化', '31×31 depthwise kernels + small-kernel re-param'), T('卷積核設計', 'Kernel design')],
+    ['ConvNeXt', '2022', T('Transformer 超越了 ResNet', 'Transformers surpassed ResNets'), T('把 Swin 的設計細節搬到 ResNet', "Port Swin's design details to a ResNet"), T('架構現代化', 'Modernization')],
+    ['ConvNeXt V2', '2023', T('MAE 自監督不適用於卷積；特徵崩塌', 'MAE does not fit ConvNets; feature collapse'), T('FCMAE（稀疏卷積）+ GRN', 'FCMAE (sparse conv) + GRN'), T('預訓練 + 正規化', 'Pre-training + norm')],
+    ['MetaFormer', '2022–24', T('不清楚 Transformer 強在哪裡', 'Unclear what makes Transformers strong'), T('抽象出 token mixer + MLP 的通用框架', 'Abstract a general token mixer + MLP frame'), T('架構抽象化', 'Abstraction')]
+  ];
+  $('#cmp').innerHTML = C.map(r => `<tr><td><a href="#${r[0].toLowerCase().replace(/[^a-z0-9]/g, '')}">${r[0]}</a></td><td class="n">${r[1]}</td><td class="bi">${r[2]}</td><td class="bi">${r[3]}</td><td class="bi">${r[4]}</td></tr>`).join('');
+  const MS = [
+    [T('SENet 是一個新的骨幹網路', 'SENet is a new backbone'), T('SE 是可以插進任何網路的<b>模組</b>；SENet 是把它插進 ResNet / ResNeXt 的結果', 'SE is a <b>module</b> that plugs into any network; SENet is ResNet/ResNeXt with SE inserted')],
+    [T('RepVGG 推論時還保留三條分支', 'RepVGG keeps three branches at inference'), T('推論前就合併成單一 3×3 卷積，部署的網路是純直筒結構', 'They are merged into one 3×3 conv before deployment; the deployed net is plain')],
+    [T('RegNet 是用 NAS 搜尋出來的單一模型', 'RegNet is one model found by NAS'), T('RegNet 是一個<b>設計空間</b>（一族模型），用簡單規則描述，不同計算量各有一個成員', 'RegNet is a <b>design space</b> (a family) described by simple rules, with a member for each compute budget')],
+    [T('大卷積核一定很慢', 'Large kernels are always slow'), T('用 depthwise 卷積加上專門優化的實作，31×31 的速度可以接受', 'With depthwise convs and optimized kernels, 31×31 is practical')],
+    [T('ConvNeXt 證明卷積比注意力好', 'ConvNeXt proves convolution beats attention'), T('它證明的是：在相同訓練方法和設計細節下，純卷積可以和 Swin 打平或略勝；不是誰絕對比較好', 'It shows that with matched training and design details a pure ConvNet can match or edge out Swin, not that one is absolutely better')],
+    [T('MetaFormer 說注意力沒用', 'MetaFormer says attention is useless'), T('它說整體框架很重要，簡單的 mixer 也能有好結果；但最強的 CAFormer 仍在後段使用注意力', 'It says the frame matters and simple mixers do well, but the best model, CAFormer, still uses attention in later stages')]
+  ];
+  $('#mis').innerHTML = MS.map(r => `<tr><td class="bi">${r[0]}</td><td class="bi">${r[1]}</td></tr>`).join('');
+  const Q = [
+    [T('SE 模組的 Squeeze 步驟做什麼？', 'What does the SE squeeze step do?'), [T('3×3 卷積', '3×3 conv'), T('每個通道做全域平均池化', 'Global average pooling per channel'), T('把通道數減半', 'Halve the channels'), T('空間注意力', 'Spatial attention')], 1, T('H×W×C 變成長度 C 的向量，接著 Excitation 算出每個通道的權重。', 'H×W×C becomes a length-C vector; excitation then computes per-channel weights.')],
+    [T('ResNeSt 中 K = 1、R = 2 最接近哪個設計？', 'In ResNeSt, K = 1 and R = 2 is closest to?'), ['ResNeXt', 'SKNet', 'VGG', 'RegNet'], 1, T('在兩個分支之間用 softmax 選擇，就是 SKNet 的想法。', 'Choosing between two branches with a softmax is the SKNet idea.')],
+    [T('RegNet 發現好網路的寬度大致遵守什麼規則？', 'What rule do good networks’ widths follow in RegNet?'), [T('每層一樣寬', 'Constant width'), T('量化後的直線（線性成長）', 'A quantized linear function'), T('隨機', 'Random'), T('每層減半', 'Halving each layer')], 1, 'u_j = w₀ + w_a·j'],
+    [T('RepVGG 推論時一個區塊包含什麼？', 'What is one RepVGG block at inference?'), [T('三條分支', 'Three branches'), T('一個 3×3 卷積 + ReLU', 'One 3×3 conv + ReLU'), T('注意力', 'Attention'), T('31×31 卷積', '31×31 conv')], 1, T('3×3、1×1 和恆等三個分支的卷積核相加成一個。', 'The 3×3, 1×1 and identity kernels sum into one.')],
+    [T('RepLKNet 為什麼在大卷積核旁邊放一個 5×5？', 'Why does RepLKNet add a parallel 5×5?'), [T('增加推論速度', 'Faster inference'), T('讓訓練比較容易，推論時再併進大卷積核', 'Easier training, merged into the large kernel later'), T('做下採樣', 'Downsampling'), T('做注意力', 'Attention')], 1, T('和 RepVGG 同樣的重參數化想法。', 'The same re-parameterization idea as RepVGG.')],
+    [T('ConvNeXt 中，光是換成現代訓練方法，ResNet-50 從 76.1% 升到多少？', 'In ConvNeXt, the modern training recipe alone lifts ResNet-50 from 76.1% to?'), ['77.0%', '78.8%', '81.3%', '82.0%'], 1, T('很多「Transformer 比較強」的差距其實來自訓練方法。', 'Much of the "Transformers are better" gap came from training recipes.')],
+    [T('ConvNeXt V2 的 GRN 做什麼？', 'What does GRN in ConvNeXt V2 do?'), [T('取代卷積', 'Replace convs'), T('用每個通道的全域強度除以平均，讓通道互相競爭', 'Divide each channel’s global strength by the mean so channels compete'), T('遮住影像', 'Mask the image'), T('下採樣', 'Downsample')], 1, 'N_i = G_i / mean(G)'],
+    [T('PoolFormer 的 token mixer 是什麼？', 'What is PoolFormer’s token mixer?'), [T('自注意力', 'Self-attention'), T('3×3 平均池化減去輸入', '3×3 average pooling minus the input'), 'MLP', T('31×31 卷積', '31×31 conv')], 1, T('沒有可學參數，仍達到 82.1%。', 'No learnable parameters, still 82.1%.')]
+  ];
+  let ok = 0, done = 0;
+  $('#qz').innerHTML = Q.map((q, i) => `<div class="q" data-i="${i}"><div class="bi"><b>${i + 1}.</b> ${q[0]}</div><div class="opts">${q[1].map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('');
+  $('#qz').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || b.disabled) return; const box = b.closest('.q'), q = Q[+box.dataset.i], j = +b.dataset.j;
+    box.querySelectorAll('.opt').forEach((o, k) => { o.disabled = true; if (k === q[2]) o.classList.add('ok'); });
+    if (j !== q[2]) b.classList.add('no'); else ok++;
+    done++; const ex = document.createElement('div'); ex.className = 'ex bi'; ex.innerHTML = q[3]; box.appendChild(ex);
+    $('#qs').innerHTML = T(`已作答 ${done} / ${Q.length}，答對 ${ok}`, `Answered ${done} / ${Q.length}, correct ${ok}`);
+  });
+})();
+}
+</script>
+</body>
+</html>
